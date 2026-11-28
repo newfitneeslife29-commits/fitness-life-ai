@@ -22,11 +22,11 @@ m.SCENES = [
         ("Part of my routine now", MED, 44, 1590, 0.6, 5.5, "small"),
     ]),
     ("c4.mp4", 5.0, [
-        ("BUNDLE & SAVE", XB, 40, 215, 0.1, 5.0, "pill"),
-        ("1 jar  $14.99", B, 56, 300, 0.3, 5.0, "card"),
-        ("2 jars  $24.99", B, 66, 395, 0.5, 5.0, "hl"),
-        ("4 jars  $39.99", B, 56, 500, 0.7, 5.0, "card"),
-        ("Free shipping  ·  kavirostore.store", XB, 38, 610, 1.0, 5.0, "pill_accent"),
+        ("BUY 2, GET 1 FREE", XB, 44, 215, 0.1, 5.0, "pill"),
+        ("1 jar  $19.99", B, 54, 305, 0.3, 5.0, "card"),
+        ("3 jars  $39.98", B, 68, 400, 0.5, 5.0, "hl"),
+        ("6 jars  $79.96", B, 54, 510, 0.7, 5.0, "card"),
+        ("Free shipping  ·  kavirostore.store", XB, 38, 620, 1.0, 5.0, "pill_accent"),
     ]),
 ]
 m.main(*sys.argv[1:])
