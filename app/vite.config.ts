@@ -24,7 +24,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         globIgnores: ['descargar.html'],
-        navigateFallbackDenylist: [/stripe-return\.html/, /descargar\.html/],
+        // AI Clip Studio lives in /clip-studio/ on the same site: never answer it with this app.
+        navigateFallbackDenylist: [/stripe-return\.html/, /descargar\.html/, /\/clip-studio\//],
       },
       manifest: {
         name: 'Fitness Life',

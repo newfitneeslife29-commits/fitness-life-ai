@@ -1,11 +1,12 @@
-# Publishes app/ to GitHub Pages on every push to main.
+# Publishes app/ to GitHub Pages on every push to main,
+# with AI Clip Studio (clip-studio/) in the /clip-studio/ subfolder.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 name: Deploy app
 
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/app-deploy.yml']
+    paths: ['app/**', 'clip-studio/**', '.github/workflows/app-deploy.yml']
   workflow_dispatch:
 
 permissions:
@@ -48,6 +49,13 @@ jobs:
           VITE_RC_ANDROID_KEY: ${{ vars.VITE_RC_ANDROID_KEY }}
           VITE_RC_WEB_KEY: ${{ vars.VITE_RC_WEB_KEY }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+      - name: Build AI Clip Studio into /clip-studio/
+        working-directory: clip-studio
+        run: |
+          npm ci
+          npm run build
+          rm -rf ../app/dist/clip-studio
+          cp -r dist ../app/dist/clip-studio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
