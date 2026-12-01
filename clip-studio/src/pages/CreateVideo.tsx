@@ -116,9 +116,10 @@ export default function CreateVideo() {
     <div>
       <PageHeader title={t('Crear video con IA', 'Create AI video')} desc={t('Escribe una idea: la IA crea el guion, la voz, las escenas, la música y los subtítulos. Luego puedes editarlo todo.', 'Write an idea: AI creates the script, voice, scenes, music and captions. Then edit anything.')} />
       {!project && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="mx-auto max-w-3xl space-y-4">
           <div className="card space-y-5 p-5">
-            <h2 className="font-bold">1. {t('Describe tu video o pega tu guion', 'Describe your video or paste your script')}</h2>
+            <h2 className="text-lg font-bold">{t('Escribe lo que quieres y la IA hace todo', 'Write what you want and AI does everything')}</h2>
+            <p className="text-sm text-muted">{t('Guion, voz, imágenes de cada escena, música, efectos, subtítulos y el MP4 final listo para subir. Todo automático.', 'Script, voice, images for every scene, music, effects, captions and the final MP4 ready to upload. All automatic.')}</p>
             {!custom && (
               <>
                 <textarea className="input min-h-32" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('Ej.: Un video sobre cómo se construyeron las pirámides de Egipto, con datos sorprendentes y tono de documental. O pega aquí tu guion completo y se narrará tal cual.', 'E.g.: A video about how the Egyptian pyramids were built, with surprising facts and a documentary tone. Or paste your full script and it will be narrated as written.')} />
@@ -130,8 +131,6 @@ export default function CreateVideo() {
                 )}
                 {!useVerbatim && <div><span className="label">{t('Duración', 'Length')}</span><div className="flex flex-wrap gap-1.5">{DURATIONS.map((d) => <button key={d} onClick={() => setDuration(d)} className={`chip ${duration === d ? 'chip-on' : ''}`}>{d < 60 ? `${d}s` : `${d / 60} min`}</button>)}</div></div>}
                 {useVerbatim && <p className="text-xs text-muted">{t(`Tu texto se narrará palabra por palabra (≈ ${Math.round(wordCount(topic) / 2.5)} s). La IA solo elige las imágenes de cada frase.`, `Your text will be narrated word for word (≈ ${Math.round(wordCount(topic) / 2.5)} s). AI only picks the images for each sentence.`)}</p>}
-                <LlmPicker />
-                <Notice>{t('Al pulsar “Generar video” se hace todo automáticamente: guion, voz, imágenes, música, subtítulos, montaje y el MP4 final listo para publicar.', 'Pressing “Generate video” does everything automatically: script, voice, images, music, captions, editing and the final MP4 ready to publish.')}</Notice>
                 <button className="btn-ghost btn-sm" onClick={() => setCustom(true)}>{t('Prefiero escribir o revisar el guion antes', 'I’d rather write or review the script first')}</button>
               </>
             )}
@@ -142,30 +141,6 @@ export default function CreateVideo() {
                 <button className="btn-ghost btn-sm" onClick={() => setCustom(false)}>{t('Volver al modo automático', 'Back to automatic mode')}</button>
               </>
             )}
-          </div>
-          <div className="card space-y-5 p-5">
-            <h2 className="font-bold">2. {t('Estilo del video', 'Video style')}</h2>
-            <div><span className="label">{t('Formato', 'Format')}</span><Segmented value={aspect} onChange={setAspect} options={[{ value: '9:16', label: t('Vertical 9:16', 'Vertical 9:16') }, { value: '16:9', label: t('Horizontal 16:9', 'Landscape 16:9') }, { value: '1:1', label: t('Cuadrado 1:1', 'Square 1:1') }]} /></div>
-            <div><span className="label">{t('Voz', 'Voice')}</span><VoiceControls value={voice} onChange={setVoice} lang={scriptLang} /></div>
-            <ImageSourcePicker value={images} onChange={setImages} />
-            {(images.provider === 'pollinations' || images.provider === 'local') && (
-              <div><span className="label">{t('Estilo visual', 'Visual style')}</span><div className="flex flex-wrap gap-1.5">{Object.keys(STYLES).map((s) => <button key={s} onClick={() => setStyle(s as keyof typeof STYLES)} className={`chip ${style === s ? 'chip-on' : ''}`}>{s}</button>)}</div></div>
-            )}
-            <div>
-              <span className="label">{t('Música', 'Music')}</span>
-              <div className="flex flex-wrap gap-1.5">
-                <button onClick={() => setMood('none')} className={`chip ${mood === 'none' ? 'chip-on' : ''}`}>{t('Sin música', 'No music')}</button>
-                {MOODS.map((m) => <button key={m.id} onClick={() => setMood(m.id)} className={`chip ${mood === m.id ? 'chip-on' : ''}`}>{m[lang]}</button>)}
-              </div>
-              {mood !== 'none' && <div className="mt-3"><Slider label={t('Volumen de la música', 'Music volume')} value={musicVolume} min={0.05} max={0.6} onChange={setMusicVolume} format={(v) => `${Math.round(v * 100)}%`} /></div>}
-            </div>
-            <div><span className="label">{t('Subtítulos', 'Captions')}</span><div className="flex flex-wrap gap-1.5">{[...Object.keys(CAPTION_PRESETS), 'off'].map((c) => <button key={c} onClick={() => setCaptions(c as keyof typeof CAPTION_PRESETS | 'off')} className={`chip ${captions === c ? 'chip-on' : ''}`}>{c === 'off' ? t('Sin subtítulos', 'None') : c}</button>)}</div></div>
-            <div><span className="label">{t('Transiciones', 'Transitions')}</span><div className="flex flex-wrap gap-1.5">{(['mixed', 'fade', 'zoom', 'slide-left', 'slide-up', 'wipe', 'blur', 'none'] as const).map((x) => <button key={x} onClick={() => setTransition(x)} className={`chip ${transition === x ? 'chip-on' : ''}`}>{x === 'mixed' ? t('Variadas', 'Mixed') : x}</button>)}</div></div>
-            <div className="space-y-2 text-sm">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={showTitle} onChange={(e) => setShowTitle(e.target.checked)} />{t('Título gancho al inicio', 'Hook title at the start')}</label>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={soundFx} onChange={(e) => setSoundFx(e.target.checked)} />{t('Efectos de sonido (impacto, transiciones, tensión final)', 'Sound effects (impact, transitions, final build-up)')}</label>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={polish} onChange={(e) => setPolish(e.target.checked)} />{t('Acabado profesional (barra de progreso, viñeta, cierre con llamada a la acción)', 'Pro finish (progress bar, vignette, call-to-action end card)')}</label>
-            </div>
             {!prog && !scriptBusy && <button className="btn-primary w-full py-3 text-base" disabled={custom && !script} onClick={create}><Wand2 className="size-5" />{custom && !script ? t('Primero genera o escribe un guion', 'First generate or write a script') : t('Generar video', 'Generate video')}</button>}
             {scriptBusy && <div className="flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin text-brand" />{t('Escribiendo el guion…', 'Writing the script…')}</div>}
             {prog && (
@@ -187,6 +162,33 @@ export default function CreateVideo() {
             )}
             <ErrorText error={error} />
           </div>
+          <details className="card p-5">
+            <summary className="cursor-pointer text-sm font-semibold">{t('Personalizar (opcional): formato, voz, imágenes, música, subtítulos…', 'Customize (optional): format, voice, images, music, captions…')}</summary>
+            <div className="mt-5 space-y-5">
+            <div><span className="label">{t('Formato', 'Format')}</span><Segmented value={aspect} onChange={setAspect} options={[{ value: '9:16', label: t('Vertical 9:16', 'Vertical 9:16') }, { value: '16:9', label: t('Horizontal 16:9', 'Landscape 16:9') }, { value: '1:1', label: t('Cuadrado 1:1', 'Square 1:1') }]} /></div>
+            <div><span className="label">{t('Voz', 'Voice')}</span><VoiceControls value={voice} onChange={setVoice} lang={scriptLang} /></div>
+            <ImageSourcePicker value={images} onChange={setImages} />
+            {(images.provider === 'pollinations' || images.provider === 'local') && (
+              <div><span className="label">{t('Estilo visual', 'Visual style')}</span><div className="flex flex-wrap gap-1.5">{Object.keys(STYLES).map((s) => <button key={s} onClick={() => setStyle(s as keyof typeof STYLES)} className={`chip ${style === s ? 'chip-on' : ''}`}>{s}</button>)}</div></div>
+            )}
+            <div>
+              <span className="label">{t('Música', 'Music')}</span>
+              <div className="flex flex-wrap gap-1.5">
+                <button onClick={() => setMood('none')} className={`chip ${mood === 'none' ? 'chip-on' : ''}`}>{t('Sin música', 'No music')}</button>
+                {MOODS.map((m) => <button key={m.id} onClick={() => setMood(m.id)} className={`chip ${mood === m.id ? 'chip-on' : ''}`}>{m[lang]}</button>)}
+              </div>
+              {mood !== 'none' && <div className="mt-3"><Slider label={t('Volumen de la música', 'Music volume')} value={musicVolume} min={0.05} max={0.6} onChange={setMusicVolume} format={(v) => `${Math.round(v * 100)}%`} /></div>}
+            </div>
+            <div><span className="label">{t('Subtítulos', 'Captions')}</span><div className="flex flex-wrap gap-1.5">{[...Object.keys(CAPTION_PRESETS), 'off'].map((c) => <button key={c} onClick={() => setCaptions(c as keyof typeof CAPTION_PRESETS | 'off')} className={`chip ${captions === c ? 'chip-on' : ''}`}>{c === 'off' ? t('Sin subtítulos', 'None') : c}</button>)}</div></div>
+            <div><span className="label">{t('Transiciones', 'Transitions')}</span><div className="flex flex-wrap gap-1.5">{(['mixed', 'fade', 'zoom', 'slide-left', 'slide-up', 'wipe', 'blur', 'none'] as const).map((x) => <button key={x} onClick={() => setTransition(x)} className={`chip ${transition === x ? 'chip-on' : ''}`}>{x === 'mixed' ? t('Variadas', 'Mixed') : x}</button>)}</div></div>
+            <div className="space-y-2 text-sm">
+              <label className="flex items-center gap-2"><input type="checkbox" checked={showTitle} onChange={(e) => setShowTitle(e.target.checked)} />{t('Título gancho al inicio', 'Hook title at the start')}</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={soundFx} onChange={(e) => setSoundFx(e.target.checked)} />{t('Efectos de sonido (impacto, transiciones, tensión final)', 'Sound effects (impact, transitions, final build-up)')}</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={polish} onChange={(e) => setPolish(e.target.checked)} />{t('Acabado profesional (barra de progreso, viñeta, cierre con llamada a la acción)', 'Pro finish (progress bar, vignette, call-to-action end card)')}</label>
+            </div>
+    <LlmPicker />
+            </div>
+          </details>
         </div>
       )}
       {project && (
