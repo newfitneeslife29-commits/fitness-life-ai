@@ -48,7 +48,10 @@ export default function Ideas() {
         onToken: (tok) => { setBusy(t('Escribiendo ideas…', 'Writing ideas…')); setStream((x) => x + tok); },
       });
       setIdeas(res);
-    } catch (e) { setError((e as Error).message); } finally { setBusy(null); setStream(''); }
+    } catch (e) {
+      setError(t('No se pudo conectar con la IA de texto; estas ideas vienen de plantillas.', 'Could not reach the text AI; these ideas come from templates.') + ` (${(e as Error).message})`);
+      setIdeas(templateIdeas(cat, lang, 6, Date.now(), topic ? [topic] : trendTitles.length ? trendTitles.slice(0, 8) : undefined));
+    } finally { setBusy(null); setStream(''); }
   }
 
   const toScript = (i: Idea) => { setHandoff({ idea: i }); nav('/script'); };

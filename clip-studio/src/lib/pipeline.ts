@@ -1,12 +1,13 @@
 import type { Script, Scene } from './ai/script';
-import { splitScenes } from './ai/script';
+import { splitScenes, templatePublish } from './ai/script';
+import { makeSfx } from './audio/sfx';
 import { synthesize } from './ai/tts';
 import { generateImage, STYLES, type ImageSettings } from './ai/images';
 import { composeMusic, type Mood } from './audio/music';
 import { audioBufferToWav } from './audio/wav';
 import { wordsFromText } from './render/captions';
 import { addMedia, saveProject } from './db';
-import { CAPTION_PRESETS, mediaClip, newProject, textClip, type Aspect, type Project, type TransitionType, type Word } from './project';
+import { CAPTION_PRESETS, defaultFilters, mediaClip, newProject, textClip, type Aspect, type Project, type TransitionType, type Word } from './project';
 import type { VoiceSettings } from '../components/VoiceControls';
 import { rng, pick } from './util';
 
@@ -21,6 +22,10 @@ export interface VideoPlan {
   captions: keyof typeof CAPTION_PRESETS | 'off';
   transition: TransitionType | 'mixed';
   showTitle: boolean;
+  /** Whooshes on cuts, an impact on the hook and a riser before the ending. */
+  soundFx?: boolean;
+  /** Progress bar, vignette and end card. */
+  polish?: boolean;
 }
 
 export type Step = 'scenes' | 'voice' | 'images' | 'music' | 'assemble';
@@ -101,11 +106,30 @@ export async function buildVideo(plan: VideoPlan, onProgress: (p: PipelineProgre
     const from = { x: 0.5 + (r() - 0.5) * 0.12, y: 0.5 + (r() - 0.5) * 0.12, scale: zoomIn ? 1 : 1.18 };
     const to = { x: 0.5 + (r() - 0.5) * 0.12, y: 0.5 + (r() - 0.5) * 0.12, scale: zoomIn ? 1.18 : 1 };
     const tr: TransitionType = plan.transition === 'mixed' ? pick(r, transitions) : plan.transition;
-    videoTr.clips.push(mediaClip('image', imageIds[i], start, end - start, { kenBurns: { from, to }, transition: i === 0 ? undefined : { type: tr, duration: xf } }));
+    videoTr.clips.push(mediaClip('image', imageIds[i], start, end - start, { kenBurns: { from, to }, filters: { ...defaultFilters(), contrast: 1.06, saturation: 1.1 }, transition: i === 0 ? undefined : { type: tr, duration: xf } }));
     const vid = voices[i].mediaId;
     if (vid) voiceTr.clips.push(mediaClip('audio', vid, starts[i], voices[i].duration));
   });
   if (musicId) musicTr.clips.push(mediaClip('audio', musicId, 0, total, { volume: plan.musicVolume, fadeIn: 0.5, fadeOut: 1.5 }));
+  if (plan.soundFx !== false) {
+    // Sound design: the details that make it feel edited by a professional.
+    const sfxTrack = { id: `sfx-${p.id}`, kind: 'audio' as const, name: 'Efectos', clips: [] as ReturnType<typeof mediaClip>[] };
+    const whoosh = (await addMedia(audioBufferToWav(await makeSfx('whoosh', { intensity: 0.6 })), 'Whoosh', 'sfx')).id;
+    const impact = (await addMedia(audioBufferToWav(await makeSfx('impact', { intensity: 0.5, duration: 2.5 })), 'Impacto', 'sfx')).id;
+    sfxTrack.clips.push(mediaClip('audio', impact, 0, 2.5, { volume: 0.45 }));
+    for (let i = 1; i < scenes.length; i++) sfxTrack.clips.push(mediaClip('audio', whoosh, Math.max(0, starts[i] - xf / 2 - 0.5), 1, { volume: 0.3 }));
+    if (scenes.length > 2) {
+      const riser = (await addMedia(audioBufferToWav(await makeSfx('riser', { intensity: 0.4, duration: 2 })), 'Riser', 'sfx')).id;
+      sfxTrack.clips.push(mediaClip('audio', riser, Math.max(0, starts[scenes.length - 1] - 2), 2, { volume: 0.25, fadeOut: 0.2 }));
+    }
+    p.tracks.push(sfxTrack);
+  }
+  if (plan.polish !== false) {
+    p.overlays = { progressBar: true, vignette: true, accent: '#ffb066' };
+    const cta = plan.script.cta?.trim() || (plan.script.lang === 'es' ? '¡Síguenos para más!' : 'Follow for more!');
+    const endStart = Math.max(0, total - 2.8);
+    textTr.clips.push(textClip(cta.length > 40 ? (plan.script.lang === 'es' ? '¡Síguenos para más!' : 'Follow for more!') : cta, endStart, total - endStart, { y: 0.14, size: plan.aspect === '16:9' ? 56 : 62, bg: '#ffb066', color: '#0a0a0a', strokeWidth: 0, anim: 'pop', shadow: false }));
+  }
   if (plan.showTitle && plan.script.title) {
     textTr.clips.push(textClip(plan.script.title, 0, Math.min(3, voices[0]?.duration ?? 3), { y: plan.aspect === '16:9' ? 0.18 : 0.16, size: plan.aspect === '16:9' ? 64 : 70, bg: 'rgba(0,0,0,0.45)', strokeWidth: 0, anim: 'pop' }));
   }
@@ -124,7 +148,7 @@ export async function buildVideo(plan: VideoPlan, onProgress: (p: PipelineProgre
   p.captions.words = words;
   if (plan.captions === 'off') p.captions.enabled = false;
   else p.captions.style = { ...p.captions.style, ...CAPTION_PRESETS[plan.captions], preset: plan.captions, y: plan.aspect === '16:9' ? 0.82 : 0.7 };
-  p.meta = { script: plan.script, voiceError, imageFallbacks: fellBack };
+  p.meta = { script: plan.script, voiceError, imageFallbacks: fellBack, publish: plan.script.publish?.description ? plan.script.publish : templatePublish(plan.script) };
   await saveProject(p);
   onProgress({ step: 'assemble', done: 1, total: 1 });
   return p;

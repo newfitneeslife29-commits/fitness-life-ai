@@ -12,11 +12,14 @@ export function LlmPicker({ onChange }: { onChange?: (s: LlmSettings) => void })
     <div className="space-y-2">
       <span className="label">{t('Motor de IA', 'AI engine')}</span>
       <Segmented value={s.provider} onChange={(provider) => set({ provider })} options={[
-        { value: 'templates', label: t('Rápido', 'Fast') },
+        { value: 'auto', label: t('Automático (recomendado)', 'Automatic (recommended)') },
+        { value: 'cloud', label: t('IA en la nube gratis', 'Free cloud AI') },
         { value: 'browser', label: t('IA en el navegador', 'In-browser AI') },
         { value: 'ollama', label: 'Ollama (PC)' },
+        { value: 'templates', label: t('Plantillas sin conexión', 'Offline templates') },
       ]} />
-      {s.provider === 'templates' && <Notice>{t('Instantáneo y sin descargas: usa estructuras probadas de videos virales. Para textos con datos reales y únicos, elige “IA en el navegador”.', 'Instant, no downloads: uses proven viral structures. For unique, fact-based text choose “In-browser AI”.')}</Notice>}
+      {(s.provider === 'auto' || s.provider === 'cloud') && <Notice>{t('Escribe guiones e ideas sobre exactamente lo que pides, con datos reales, usando modelos abiertos gratuitos de Pollinations.ai (sin cuenta). Tiene límite de velocidad; en automático, si no responde, usa la IA de tu dispositivo cuando es posible.', 'Writes scripts and ideas about exactly what you ask, with real facts, using free open models from Pollinations.ai (no account). Rate-limited; in automatic mode, if it does not respond, it uses on-device AI when possible.')}</Notice>}
+      {s.provider === 'templates' && <Notice tone="warn">{t('Sin conexión: solo da una estructura genérica, no contenido real sobre tu tema. Úsalo únicamente si no tienes internet, o pega tu propio guion.', 'Offline: only gives a generic structure, not real content about your topic. Use it only without internet, or paste your own script.')}</Notice>}
       {s.provider === 'browser' && (
         <Notice>
           {t('Qwen2.5 (código abierto) corre en tu dispositivo. Descarga única de ~0,5 GB (modelo normal) o ~1,2 GB (avanzado). Más rápido con WebGPU (Chrome/Edge recientes); en teléfonos puede tardar.', 'Qwen2.5 (open source) runs on your device. One-time download of ~0.5 GB (standard) or ~1.2 GB (advanced). Fastest with WebGPU (recent Chrome/Edge); slower on phones.')}

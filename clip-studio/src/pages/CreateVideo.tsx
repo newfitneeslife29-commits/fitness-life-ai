@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Wand2, Film, Check, Loader2, X } from 'lucide-react';
-import { aiScript, templateScript, type Script } from '../lib/ai/script';
+import { Wand2, Film, Check, Loader2, X, Copy } from 'lucide-react';
+import { aiScript, scriptFromText, scriptText, templateScript, wordCount, type Script, type PublishKit } from '../lib/ai/script';
 import { getLlmSettings } from '../lib/ai/llm';
 import { CATEGORIES } from '../lib/ai/ideas';
 import { STYLES, getImageSettings, setImageSettings, type ImageProvider, type ImageSettings } from '../lib/ai/images';
@@ -49,6 +49,12 @@ export default function CreateVideo() {
   const [duration, setDuration] = useState(30);
   const [custom, setCustom] = useState(!!h.script);
   const [scriptBusy, setScriptBusy] = useState(false);
+  const [verbatim, setVerbatim] = useState<boolean | null>(null);
+  const [scriptNote, setScriptNote] = useState<string | null>(null);
+  const [soundFx, setSoundFx] = useState(true);
+  const [polish, setPolish] = useState(true);
+  const looksLikeScript = wordCount(topic) >= 35;
+  const useVerbatim = verbatim ?? looksLikeScript;
   const cat = CATEGORIES.find((c) => c.id === (script?.category ?? h.idea?.category));
   const [aspect, setAspect] = useState<Aspect>('9:16');
   const [voice, setVoice] = useState<VoiceSettings>(defaultVoice(script?.lang ?? lang));
@@ -71,18 +77,27 @@ export default function CreateVideo() {
     setError(null); setProject(null);
     // One click: if there's no script yet, write it from the idea first.
     let sc = custom ? script : null;
+    setScriptNote(null);
     if (!sc) {
       if (!topic.trim()) { setError(t('Escribe de qué trata tu video.', 'Write what your video is about.')); return; }
       setScriptBusy(true);
       try {
-        sc = getLlmSettings().provider === 'templates'
-          ? { ...templateScript(topic, lang, duration, h.idea?.hook, h.idea?.title), category: h.idea?.category }
-          : await aiScript(topic, lang, duration, { hook: h.idea?.hook, title: h.idea?.title, category: h.idea?.category });
+        const scriptLangGuess = /\b(the|and|is|of|you)\b/i.test(topic) && !/\b(el|la|que|de|los|es)\b/i.test(topic) ? 'en' : lang;
+        if (useVerbatim) sc = await scriptFromText(topic, scriptLangGuess);
+        else {
+          try {
+            sc = await aiScript(topic, scriptLangGuess, duration, { hook: h.idea?.hook, title: h.idea?.title, category: h.idea?.category });
+          } catch (e) {
+            if (getLlmSettings().provider !== 'templates') setScriptNote(t('No se pudo conectar con la IA de texto, así que se usó una plantilla genérica. Revisa tu conexión o pega tu propio guion para un resultado exacto.', 'Could not reach the text AI, so a generic template was used. Check your connection or paste your own script for an exact result.') + ` (${(e as Error).message})`);
+            sc = { ...templateScript(topic, scriptLangGuess, duration, h.idea?.hook, h.idea?.title), category: h.idea?.category };
+          }
+        }
         setScript(sc);
+        if (sc.lang !== voice.voiceId.slice(0, 2)) setVoice(defaultVoice(sc.lang));
       } catch (e) { setError((e as Error).message); return; } finally { setScriptBusy(false); }
     }
     abort.current = new AbortController();
-    const plan: VideoPlan = { script: sc, aspect, voice, images, style, mood, musicVolume, captions, transition, showTitle };
+    const plan: VideoPlan = { script: sc, aspect, voice: sc.lang !== voice.voiceId.slice(0, 2) ? defaultVoice(sc.lang) : voice, images, style, mood, musicVolume, captions, transition, showTitle, soundFx, polish };
     try { setProject(await buildVideo(plan, setProg, abort.current.signal)); }
     catch (e) { if ((e as Error).name !== 'AbortError') setError((e as Error).message); }
     finally { setProg(null); }
@@ -103,11 +118,18 @@ export default function CreateVideo() {
       {!project && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="card space-y-5 p-5">
-            <h2 className="font-bold">1. {t('¿De qué trata tu video?', 'What is your video about?')}</h2>
+            <h2 className="font-bold">1. {t('Describe tu video o pega tu guion', 'Describe your video or paste your script')}</h2>
             {!custom && (
               <>
-                <textarea className="input min-h-24" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('p. ej. El misterio del triángulo de las Bermudas', 'e.g. The mystery of the Bermuda Triangle')} />
-                <div><span className="label">{t('Duración', 'Length')}</span><div className="flex flex-wrap gap-1.5">{DURATIONS.map((d) => <button key={d} onClick={() => setDuration(d)} className={`chip ${duration === d ? 'chip-on' : ''}`}>{d < 60 ? `${d}s` : `${d / 60} min`}</button>)}</div></div>
+                <textarea className="input min-h-32" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('Ej.: Un video sobre cómo se construyeron las pirámides de Egipto, con datos sorprendentes y tono de documental. O pega aquí tu guion completo y se narrará tal cual.', 'E.g.: A video about how the Egyptian pyramids were built, with surprising facts and a documentary tone. Or paste your full script and it will be narrated as written.')} />
+                {topic.trim().length > 0 && (
+                  <Segmented value={useVerbatim ? 'verbatim' : 'ai'} onChange={(v) => setVerbatim(v === 'verbatim')} options={[
+                    { value: 'ai', label: t('La IA escribe el guion con mi idea', 'AI writes the script from my idea') },
+                    { value: 'verbatim', label: t('Narrar mi texto tal cual', 'Narrate my text as written') },
+                  ]} />
+                )}
+                {!useVerbatim && <div><span className="label">{t('Duración', 'Length')}</span><div className="flex flex-wrap gap-1.5">{DURATIONS.map((d) => <button key={d} onClick={() => setDuration(d)} className={`chip ${duration === d ? 'chip-on' : ''}`}>{d < 60 ? `${d}s` : `${d / 60} min`}</button>)}</div></div>}
+                {useVerbatim && <p className="text-xs text-muted">{t(`Tu texto se narrará palabra por palabra (≈ ${Math.round(wordCount(topic) / 2.5)} s). La IA solo elige las imágenes de cada frase.`, `Your text will be narrated word for word (≈ ${Math.round(wordCount(topic) / 2.5)} s). AI only picks the images for each sentence.`)}</p>}
                 <LlmPicker />
                 <Notice>{t('Al pulsar “Generar video” se hace todo automáticamente: guion, voz, imágenes, música, subtítulos, montaje y el MP4 final listo para publicar.', 'Pressing “Generate video” does everything automatically: script, voice, images, music, captions, editing and the final MP4 ready to publish.')}</Notice>
                 <button className="btn-ghost btn-sm" onClick={() => setCustom(true)}>{t('Prefiero escribir o revisar el guion antes', 'I’d rather write or review the script first')}</button>
@@ -139,7 +161,11 @@ export default function CreateVideo() {
             </div>
             <div><span className="label">{t('Subtítulos', 'Captions')}</span><div className="flex flex-wrap gap-1.5">{[...Object.keys(CAPTION_PRESETS), 'off'].map((c) => <button key={c} onClick={() => setCaptions(c as keyof typeof CAPTION_PRESETS | 'off')} className={`chip ${captions === c ? 'chip-on' : ''}`}>{c === 'off' ? t('Sin subtítulos', 'None') : c}</button>)}</div></div>
             <div><span className="label">{t('Transiciones', 'Transitions')}</span><div className="flex flex-wrap gap-1.5">{(['mixed', 'fade', 'zoom', 'slide-left', 'slide-up', 'wipe', 'blur', 'none'] as const).map((x) => <button key={x} onClick={() => setTransition(x)} className={`chip ${transition === x ? 'chip-on' : ''}`}>{x === 'mixed' ? t('Variadas', 'Mixed') : x}</button>)}</div></div>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showTitle} onChange={(e) => setShowTitle(e.target.checked)} />{t('Mostrar el título al inicio', 'Show the title at the start')}</label>
+            <div className="space-y-2 text-sm">
+              <label className="flex items-center gap-2"><input type="checkbox" checked={showTitle} onChange={(e) => setShowTitle(e.target.checked)} />{t('Título gancho al inicio', 'Hook title at the start')}</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={soundFx} onChange={(e) => setSoundFx(e.target.checked)} />{t('Efectos de sonido (impacto, transiciones, tensión final)', 'Sound effects (impact, transitions, final build-up)')}</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={polish} onChange={(e) => setPolish(e.target.checked)} />{t('Acabado profesional (barra de progreso, viñeta, cierre con llamada a la acción)', 'Pro finish (progress bar, vignette, call-to-action end card)')}</label>
+            </div>
             {!prog && !scriptBusy && <button className="btn-primary w-full py-3 text-base" disabled={custom && !script} onClick={create}><Wand2 className="size-5" />{custom && !script ? t('Primero genera o escribe un guion', 'First generate or write a script') : t('Generar video', 'Generate video')}</button>}
             {scriptBusy && <div className="flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin text-brand" />{t('Escribiendo el guion…', 'Writing the script…')}</div>}
             {prog && (
@@ -169,6 +195,9 @@ export default function CreateVideo() {
           <div className="card space-y-5 p-5">
             <Notice tone="ok">{t('Montaje listo. El MP4 final se está creando automáticamente y se guarda en tu biblioteca; luego puedes descargarlo o compartirlo directo a TikTok, Reels, Shorts o Facebook.', 'Edit ready. The final MP4 is being created automatically and saved to your library; then download it or share it straight to TikTok, Reels, Shorts or Facebook.')}</Notice>
             {project.meta?.voiceError ? <Notice tone="warn">{t('No se pudo descargar la voz (¿sin conexión?), así que el video se creó sin narración, con subtítulos. Conéctate y vuelve a generarlo para añadir la voz.', 'The voice could not be downloaded (offline?), so the video was made without narration, with captions. Connect and generate again to add the voice.')} ({String(project.meta.voiceError)})</Notice> : null}
+            {scriptNote && <Notice tone="warn">{scriptNote}</Notice>}
+            <PublishKitCard kit={project.meta?.publish as PublishKit | undefined} />
+            {script && <details className="rounded-xl bg-panel2 p-3 text-sm"><summary className="cursor-pointer font-semibold">{t('Ver guion narrado', 'See narrated script')}</summary><p className="mt-2 whitespace-pre-line text-muted">{scriptText(script)}</p></details>}
             {Number(project.meta?.imageFallbacks) > 0 && <Notice>{t('Algunas imágenes se tomaron de una fuente alternativa gratuita porque la elegida no respondió.', 'Some images came from a free alternative source because the chosen one did not respond.')}</Notice>}
             <div className="flex flex-wrap gap-2">
               <button className="btn-primary" onClick={() => nav(`/editor/${project.id}`)}><Film className="size-4" />{t('Abrir en el editor', 'Open in editor')}</button>
@@ -178,6 +207,21 @@ export default function CreateVideo() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function PublishKitCard({ kit }: { kit?: PublishKit }) {
+  const { t } = useI18n();
+  if (!kit) return null;
+  const all = `${kit.title}\n\n${kit.description}\n\n${kit.hashtags.join(' ')}`;
+  const copy = (txt: string) => { navigator.clipboard?.writeText(txt).catch(() => {}); };
+  return (
+    <div className="space-y-2 rounded-xl border border-brand/40 bg-brand/5 p-4">
+      <div className="flex items-center justify-between"><span className="label mb-0">{t('Listo para publicar', 'Ready to post')}</span><button className="btn-ghost btn-sm" onClick={() => copy(all)}><Copy className="size-3.5" />{t('Copiar todo', 'Copy all')}</button></div>
+      <p className="font-bold">{kit.title}</p>
+      {kit.description && <p className="text-sm text-muted">{kit.description}</p>}
+      <p className="text-sm text-brand">{kit.hashtags.join(' ')}</p>
     </div>
   );
 }

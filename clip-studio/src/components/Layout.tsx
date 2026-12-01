@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Home, Menu, X, Settings, LogOut, Globe } from 'lucide-react';
+import { Home, Menu, X, Settings, LogOut, Globe, WifiOff } from 'lucide-react';
 import { TOOLS } from '../lib/tools';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
@@ -51,8 +51,23 @@ function UserBox() {
   );
 }
 
+/** Checks once whether the AI engines (models, voices, images) can be reached from here. */
+function useEnginesReachable() {
+  const [ok, setOk] = useState<boolean | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    fetch('https://huggingface.co/api/models?limit=1', { signal: ctrl.signal, cache: 'no-store' })
+      .then((r) => setOk(r.ok)).catch(() => setOk(false)).finally(() => clearTimeout(timer));
+    return () => ctrl.abort();
+  }, []);
+  return ok;
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const reachable = useEnginesReachable();
+  const { t } = useI18n();
   const loc = useLocation();
   const full = loc.pathname.startsWith('/editor/');
   return (
@@ -74,6 +89,12 @@ export function Layout({ children }: { children: ReactNode }) {
               <div className="flex-1"><Nav onNavigate={() => setOpen(false)} /></div>
               <UserBox />
             </div>
+          </div>
+        )}
+        {reachable === false && (
+          <div className="flex items-start gap-2 border-b border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-100">
+            <WifiOff className="mt-0.5 size-4 shrink-0" />
+            <span>{t('No hay conexión con los motores de IA (voces, imágenes, guiones). Aquí los videos saldrán sin voz y con fondos genéricos. Revisa tu internet o abre la app desde su dirección propia, no desde una vista previa.', 'The AI engines (voices, images, scripts) cannot be reached. Videos made here will have no voice and generic backgrounds. Check your internet or open the app from its own address, not from a preview.')}</span>
           </div>
         )}
         <main className={full ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8'}>{children}</main>

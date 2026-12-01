@@ -119,7 +119,8 @@ export async function generateImage(prompt: string, w: number, h: number, seed: 
       if (p === 'pollinations') return { ...(await pollinations(prompt, w, h, seed)), fellBack: p !== s.provider };
       if (p === 'local') return { ...(await localSD(prompt, w, h, seed, s.localUrl)), fellBack: p !== s.provider };
       if (p === 'stock') {
-        const q = prompt.split(',')[0].split(' ').slice(0, 4).join(' ');
+        // Main subject words of the prompt, without style words.
+        const q = prompt.split(',')[0].replace(/\b(close-up|wide shot|aerial view|of|the|a|an|in|on|at|with|cinematic|photo|shot)\b/gi, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 4).join(' ');
         const res = await searchStock(q, 6);
         if (res.length) return { ...(await fetchStock(res[seed % res.length])), fellBack: p !== s.provider };
       }

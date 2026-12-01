@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { aiScript, estimateSeconds, scriptText, templateScript, wordCount, type Script } from '../lib/ai/script';
+import { aiScript, estimateSeconds, scriptFromText, scriptText, templateScript, wordCount, type Script } from '../lib/ai/script';
 import { getLlmSettings } from '../lib/ai/llm';
 import type { Category } from '../lib/ai/ideas';
 import { useI18n } from '../lib/i18n';
@@ -26,19 +26,25 @@ export function ScriptGenerator({ initial, onScript, category }: { initial?: { t
     if (s.provider === 'templates') { onScript({ ...templateScript(topic, lang, duration, initial?.hook, initial?.title), category }); return; }
     setBusy(t('Escribiendo guion…', 'Writing script…'));
     try {
+      if (wordCount(topic) >= 35 && confirmVerbatim) { onScript(await scriptFromText(topic, lang)); return; }
       const sc = await aiScript(topic, lang, duration, { hook: initial?.hook, title: initial?.title, tone, category }, {
         onProgress: (p) => { setBusy(aiProgressLabel(p, t)); setProg(p.stage === 'download' && p.total ? p.loaded / p.total : null); },
         onToken: (tok) => { setBusy(t('Escribiendo guion…', 'Writing script…')); setProg(null); setStream((x) => x + tok); },
       });
       onScript(sc);
-    } catch (e) { setError((e as Error).message); } finally { setBusy(null); setStream(''); }
+    } catch (e) {
+      setError(t('No se pudo conectar con la IA de texto; se usó una plantilla genérica. Revisa tu conexión.', 'Could not reach the text AI; a generic template was used. Check your connection.') + ` (${(e as Error).message})`);
+      onScript({ ...templateScript(topic, lang, duration, initial?.hook, initial?.title), category });
+    } finally { setBusy(null); setStream(''); }
   }
+  const [confirmVerbatim, setConfirmVerbatim] = useState(true);
 
   return (
     <div className="space-y-4">
-      <Field label={t('Idea o tema del video', 'Video idea or topic')}>
+      <Field label={t('Idea, tema o tu guion completo', 'Idea, topic or your full script')}>
         <textarea className="input min-h-20" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('p. ej. Por qué los pulpos tienen tres corazones', 'e.g. Why octopuses have three hearts')} />
       </Field>
+      {wordCount(topic) >= 35 && <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={confirmVerbatim} onChange={(e) => setConfirmVerbatim(e.target.checked)} />{t('Usar mi texto como narración exacta', 'Use my text as the exact narration')}</label>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <span className="label">{t('Duración', 'Length')}</span>

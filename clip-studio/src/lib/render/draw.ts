@@ -1,5 +1,5 @@
 import type { Clip, Filters, MediaClip, Project, TextClip } from '../project';
-import { clipEnd } from '../project';
+import { clipEnd, projectDuration } from '../project';
 import { drawCaptions, groupWords, roundRect, type CaptionGroup } from './captions';
 import { clamp, lerp } from '../util';
 
@@ -203,6 +203,18 @@ export function renderFrame(ctx: CanvasRenderingContext2D, p: Project, t: number
     }
     ctx.restore();
   }
+  const ov = p.overlays;
+  if (ov?.vignette) {
+    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
   if (p.captions.enabled && p.captions.words.length) drawCaptions(ctx, captionGroups(p), p.captions.style, t, W, H);
+  if (ov?.progressBar) {
+    const total = projectDuration(p);
+    const h = Math.max(4, 7 * unit);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(0, 0, W, h);
+    ctx.fillStyle = ov.accent || '#ffb066'; ctx.fillRect(0, 0, W * clamp(t / Math.max(0.1, total), 0, 1), h);
+  }
   ctx.restore();
 }

@@ -140,6 +140,8 @@ export interface Project {
   tracks: Track[];
   captions: Captions;
   background: Background;
+  /** Finishing touches drawn over everything. */
+  overlays?: { progressBar?: boolean; vignette?: boolean; accent?: string };
   /** Small JPEG data URL for the project list. */
   thumb?: string;
   /** Free-form origin info (script, idea...). */

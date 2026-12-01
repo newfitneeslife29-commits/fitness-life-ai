@@ -16,6 +16,7 @@ export interface Script {
   category?: Category;
   topic: string;
   scenes?: Scene[];
+  publish?: PublishKit;
 }
 
 /** Spoken words per second used to size scripts (natural narration ≈ 2.5 w/s). */
@@ -78,30 +79,68 @@ export function templateScript(topic: string, lang: Lang, duration: number, hook
   return { title: title || (lang === 'es' ? `La verdad sobre ${t}` : `The truth about ${t}`), hook: h, body, ending, cta, duration, lang, topic: t };
 }
 
+export interface PublishKit { title: string; description: string; hashtags: string[] }
+
+const VISUAL_RULES = 'Each "visual" is a detailed English prompt for an AI image generator that shows EXACTLY what that part of the narration talks about: the concrete subject, place, era, action, lighting and camera framing (e.g. "close-up of an old sailor reading a map by lantern light inside a wooden ship cabin, 1700s, cinematic, dramatic side lighting"). Never abstract, never text or logos, keep the same visual style in every scene.';
+
 export async function aiScript(topic: string, lang: Lang, duration: number, extra: { hook?: string; title?: string; tone?: string; category?: Category }, cb: { onProgress?: (p: AiProgress) => void; onToken?: (t: string) => void; settings?: LlmSettings } = {}): Promise<Script> {
   const words = Math.round(duration * WORDS_PER_SEC);
-  const scenes = Math.max(3, Math.round(duration / 5));
+  const scenes = Math.max(3, Math.round(duration / 4.5));
   const sys = lang === 'es'
-    ? 'Eres guionista experto en videos cortos virales. Escribes narraciones naturales para voz en off, en español neutro. Respondes SOLO con JSON válido.'
-    : 'You are an expert scriptwriter for viral short videos. You write natural voice-over narration in English. Reply ONLY with valid JSON.';
-  const user = (lang === 'es'
-    ? `Escribe un guion de ${duration} segundos (unas ${words} palabras en total) sobre: "${topic}".${extra.title ? ` Título: ${extra.title}.` : ''}${extra.hook ? ` Gancho sugerido: ${extra.hook}.` : ''}${extra.tone ? ` Tono: ${extra.tone}.` : ''}
-Reglas: el gancho debe atrapar en los primeros 3 segundos; frases cortas; datos concretos y verdaderos; final interesante; llamada a la acción breve.
-Divide la narración en ${scenes} escenas y describe en inglés la imagen ideal de cada una (para generar imágenes con IA).
-JSON: {"title":"","hook":"","body":["frase", "frase"],"ending":"","cta":"","scenes":[{"text":"parte exacta de la narración","visual":"english image prompt, cinematic"}]}`
-    : `Write a ${duration}-second script (about ${words} words total) about: "${topic}".${extra.title ? ` Title: ${extra.title}.` : ''}${extra.hook ? ` Suggested hook: ${extra.hook}.` : ''}${extra.tone ? ` Tone: ${extra.tone}.` : ''}
-Rules: the hook must grab attention in the first 3 seconds; short sentences; concrete true facts; interesting ending; short call to action.
-Split the narration into ${scenes} scenes and describe the ideal image for each (for AI image generation).
-JSON: {"title":"","hook":"","body":["sentence","sentence"],"ending":"","cta":"","scenes":[{"text":"exact part of the narration","visual":"image prompt, cinematic"}]}`);
-  const text = await chat([{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: Math.min(1800, words * 4 + 400), ...cb });
-  const j = parseJsonLoose<Partial<Script> & { body?: unknown }>(text);
+    ? 'Eres un guionista profesional de videos cortos virales (TikTok, Reels, Shorts) con experiencia en documentales. Escribes narraciones para voz en off en español neutro, con datos concretos, verificables y específicos del tema pedido (nombres, fechas, cifras, lugares). Nunca rellenas con frases genéricas. Respondes SOLO con JSON válido.'
+    : 'You are a professional scriptwriter for viral short videos (TikTok, Reels, Shorts) with documentary experience. You write voice-over narration in English with concrete, verifiable facts specific to the requested topic (names, dates, numbers, places). Never generic filler. Reply ONLY with valid JSON.';
+  const user = lang === 'es'
+    ? `Pedido del usuario (síguelo al pie de la letra): "${topic}".${extra.title ? ` Título: ${extra.title}.` : ''}${extra.hook ? ` Gancho sugerido: ${extra.hook}.` : ''}${extra.tone ? ` Tono: ${extra.tone}.` : ''}
+Escribe un guion de ${duration} segundos: entre ${Math.round(words * 0.85)} y ${words} palabras habladas en total (hook + body + ending + cta).
+Estructura: "hook" atrapa en los primeros 3 segundos con una pregunta o dato impactante sobre ESTE tema; "body" son frases cortas que desarrollan la historia o explicación con datos reales; "ending" es un cierre con giro o revelación; "cta" es una llamada a la acción breve.
+Divide TODA la narración en ${scenes} escenas consecutivas: el texto de las escenas, unido, debe ser exactamente la narración completa.
+${VISUAL_RULES}
+También genera para publicar: "description" (2 frases atractivas) y "hashtags" (8, relevantes al tema).
+JSON: {"title":"","hook":"","body":["",""],"ending":"","cta":"","scenes":[{"text":"","visual":""}],"description":"","hashtags":["#"]}`
+    : `User request (follow it exactly): "${topic}".${extra.title ? ` Title: ${extra.title}.` : ''}${extra.hook ? ` Suggested hook: ${extra.hook}.` : ''}${extra.tone ? ` Tone: ${extra.tone}.` : ''}
+Write a ${duration}-second script: between ${Math.round(words * 0.85)} and ${words} spoken words in total (hook + body + ending + cta).
+Structure: "hook" grabs attention in 3 seconds with a question or striking fact about THIS topic; "body" is short sentences developing the story or explanation with real facts; "ending" closes with a twist or reveal; "cta" is a short call to action.
+Split ALL the narration into ${scenes} consecutive scenes: joined, the scene texts must be exactly the full narration.
+${VISUAL_RULES}
+Also generate for posting: "description" (2 catchy sentences) and "hashtags" (8, relevant).
+JSON: {"title":"","hook":"","body":["",""],"ending":"","cta":"","scenes":[{"text":"","visual":""}],"description":"","hashtags":["#"]}`;
+  const text = await chat([{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: Math.min(3000, words * 6 + 900), json: true, ...cb });
+  const j = parseJsonLoose<Partial<Script> & { body?: unknown; description?: string; hashtags?: unknown }>(text);
   if (!j || !j.hook) throw new Error(lang === 'es' ? 'La IA no devolvió un guion válido. Inténtalo otra vez.' : 'The AI did not return a valid script. Try again.');
   const body = Array.isArray(j.body) ? j.body.map(String) : typeof j.body === 'string' ? [j.body] : [];
   return {
     title: String(j.title || extra.title || topic), hook: String(j.hook), body, ending: String(j.ending ?? ''), cta: String(j.cta ?? ''),
     duration, lang, topic, category: extra.category,
-    scenes: Array.isArray(j.scenes) ? j.scenes.filter((s) => s && s.text).map((s) => ({ text: String(s.text), visual: String(s.visual ?? '') })) : undefined,
+    scenes: Array.isArray(j.scenes) ? j.scenes.filter((x) => x && x.text).map((x) => ({ text: String(x.text), visual: String(x.visual ?? '') })) : undefined,
+    publish: { title: String(j.title || topic), description: String(j.description ?? ''), hashtags: Array.isArray(j.hashtags) ? j.hashtags.map(String).slice(0, 12) : [] },
   };
+}
+
+/** Uses the user's own text as the exact narration; AI only plans scenes and visuals. */
+export async function scriptFromText(text: string, lang: Lang, cb: { onProgress?: (p: AiProgress) => void; settings?: LlmSettings } = {}): Promise<Script> {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  const sentences = clean.match(/[^.!?…]+[.!?…]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
+  const base: Script = { title: sentences[0].slice(0, 70), hook: sentences[0], body: sentences.slice(1), ending: '', cta: '', duration: Math.max(15, Math.round(estimateSeconds(clean))), lang, topic: sentences[0].slice(0, 80) };
+  try {
+    const sceneDraft = splitScenes(base);
+    const numbered = sceneDraft.map((sc, i) => `${i + 1}. ${sc.text}`).join('\n');
+    const prompt = (lang === 'es'
+      ? `Este es el guion exacto de un video, dividido en escenas numeradas. NO cambies el texto.\n${numbered}\n\nPara cada escena escribe el campo "visual". ${VISUAL_RULES}\nDevuelve también "title" (título viral, máx. 60 caracteres, en español), "description" (2 frases) y "hashtags" (8).\nJSON: {"title":"","visuals":["escena 1 en inglés","..."],"description":"","hashtags":["#"]}`
+      : `This is the exact script of a video, split into numbered scenes. Do NOT change the text.\n${numbered}\n\nFor each scene write the "visual" field. ${VISUAL_RULES}\nAlso return "title" (viral title, max 60 chars), "description" (2 sentences) and "hashtags" (8).\nJSON: {"title":"","visuals":["scene 1","..."],"description":"","hashtags":["#"]}`);
+    const out = await chat([{ role: 'user', content: prompt }], { maxTokens: 1500, json: true, ...cb });
+    const j = parseJsonLoose<{ title?: string; visuals?: string[]; description?: string; hashtags?: string[] }>(out);
+    if (j?.visuals?.length) {
+      base.scenes = sceneDraft.map((sc, i) => ({ text: sc.text, visual: String(j.visuals![i] ?? j.visuals![j.visuals!.length - 1] ?? sc.visual) }));
+      if (j.title) base.title = String(j.title);
+      base.publish = { title: base.title, description: String(j.description ?? ''), hashtags: (j.hashtags ?? []).map(String).slice(0, 12) };
+    }
+  } catch { /* keep keyword-based visuals */ }
+  return base;
+}
+
+export function templatePublish(s: Script): PublishKit {
+  const tags = keywords(scriptText(s), 6).map((k) => '#' + k);
+  return { title: s.title, description: s.hook, hashtags: [...tags, s.lang === 'es' ? '#parati' : '#fyp', '#shorts', '#viral'] };
 }
 
 const STOP = new Set('el la los las un una unos unas de del al y o que en por para con sin se su sus es son lo le les ya muy mas más pero como cuando donde esto esta este eso esa tu te tus mi me no si sí the a an of to and or in on for with is are it its this that you your be was were as at by from not but so we they he she his her them our'.split(' '));
