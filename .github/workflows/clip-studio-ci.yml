@@ -1,0 +1,30 @@
+name: AI Clip Studio CI
+
+# Tests and build for clip-studio/ (does not affect the other apps).
+on:
+  push:
+    paths: ['clip-studio/**', '.github/workflows/clip-studio-ci.yml']
+  pull_request:
+    paths: ['clip-studio/**', '.github/workflows/clip-studio-ci.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clip-studio
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: clip-studio/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-studio-web
+          path: clip-studio/dist
