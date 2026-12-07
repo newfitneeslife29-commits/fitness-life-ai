@@ -4,7 +4,7 @@ import { toast } from '../components/feedback';
 import { Sheet } from '../components/ui';
 import { BackgroundVideo, Logo } from '../components/Welcome';
 import { t } from '../i18n';
-import { AuthFailure, enabledProviders, PASSWORD_RECOVERY_EVENT, sendPasswordReset, signInWithEmail, signInWithProvider, signUpWithEmail, updatePassword, type OAuthProvider, type Providers } from '../lib/auth';
+import { AuthFailure, enabledProviders, knownProviders, PASSWORD_RECOVERY_EVENT, sendPasswordReset, signInWithEmail, signInWithProvider, signUpWithEmail, updatePassword, type OAuthProvider, type Providers } from '../lib/auth';
 import { waitForSync } from '../lib/cloud';
 import { LEGAL_URL } from '../lib/premium';
 import { useStore } from '../store/store';
@@ -37,9 +37,11 @@ interface Props {
     onDone: () => void;
     onSkip?: () => void; // "continue without an account"
     onBack?: () => void;
+    // Right after the plan questions: "save your plan" rather than "create your account".
+    savePlan?: boolean;
 }
 
-export default function AuthScreen({ initialMode = 'signUp', onDone, onSkip, onBack }: Props) {
+export default function AuthScreen({ initialMode = 'signUp', onDone, onSkip, onBack, savePlan = false }: Props) {
     const account = useStore(s => s.account);
     const [mode, setMode] = useState(initialMode);
     const [email, setEmail] = useState('');
@@ -51,7 +53,7 @@ export default function AuthScreen({ initialMode = 'signUp', onDone, onSkip, onB
     // A new account waiting for its e-mail to be confirmed: signs in by itself
     // as soon as it's confirmed (when the user comes back to the app).
     const [pending, setPending] = useState<{ email: string; password: string } | null>(null);
-    const [providers, setProviders] = useState<Providers>({ google: false, apple: false, facebook: false });
+    const [providers, setProviders] = useState<Providers>(() => knownProviders() ?? { google: false, apple: false, facebook: false });
 
     useEffect(() => {
         void enabledProviders().then(setProviders);
@@ -149,7 +151,7 @@ export default function AuthScreen({ initialMode = 'signUp', onDone, onSkip, onB
         );
     }
 
-    const title = mode === 'signUp' ? t('auth.titleSignUp') : t('auth.titleSignIn');
+    const title = mode === 'signUp' ? t(savePlan ? 'auth.titleSavePlan' : 'auth.titleSignUp') : t('auth.titleSignIn');
     return (
         <main className="relative min-h-dvh overflow-hidden bg-ink">
             <BackgroundVideo shade="strong" />
@@ -162,7 +164,7 @@ export default function AuthScreen({ initialMode = 'signUp', onDone, onSkip, onB
                 <div className="welcome-in flex flex-col items-center text-center">
                     <Logo size={64} />
                     <h1 className="mt-4 text-[1.9rem] font-extrabold tracking-tight">{title}</h1>
-                    <p className="mt-2 flex max-w-xs items-start gap-2 text-sm text-white/60"><Cloud size={16} className="mt-0.5 shrink-0 text-brand" /> {t('auth.subtitle')}</p>
+                    <p className="mt-2 flex max-w-xs items-start gap-2 text-sm text-white/60"><Cloud size={16} className="mt-0.5 shrink-0 text-brand" /> {t(savePlan ? 'auth.subtitleSavePlan' : 'auth.subtitle')}</p>
                 </div>
 
                 <div className="welcome-in mt-7 space-y-2.5" style={{ animationDelay: '80ms' }}>
@@ -230,7 +232,7 @@ export default function AuthScreen({ initialMode = 'signUp', onDone, onSkip, onB
                 </button>
 
                 <div className="mt-auto pt-8 text-center">
-                    {onSkip && <button onClick={onSkip} className="btn w-full text-white/60 hover:text-white">{t('auth.skip')}</button>}
+                    {onSkip && <button onClick={onSkip} className="btn w-full text-white/60 hover:text-white">{t(savePlan ? 'auth.later' : 'auth.skip')}</button>}
                     <p className="mt-2 text-[11px] text-white/40">
                         {t('welcome.legal')} <a href={LEGAL_URL} target="_blank" rel="noopener noreferrer" className="underline">{t('premium.terms')}</a>
                     </p>

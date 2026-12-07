@@ -69,9 +69,11 @@ const reconcile = async (account: Account, fresh: boolean) => {
     const local = getState();
     if (!row?.data?.profile) {
         if (!local.profile) return;
-        // A brand-new account while this phone already has a plan: keep it in
-        // the account, or start over with the questions. Closing the dialog keeps it.
-        const startOver = fresh && await confirm({
+        // A brand-new account while this phone already has workouts or meals:
+        // keep them in the account, or start over with the questions. Closing
+        // the dialog keeps them. A plan just made (the account is created right
+        // after the questions) is simply kept.
+        const startOver = fresh && hasData(local) && await confirm({
             title: t('account.newTitle'),
             message: t('account.newMessage'),
             confirmLabel: t('account.startFresh'),

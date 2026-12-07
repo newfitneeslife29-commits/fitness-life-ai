@@ -1,3 +1,4 @@
+import { logRegistration } from './metaEvents';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { AuthError, User } from '@supabase/supabase-js';
 import { confirm } from '../components/feedback';
@@ -110,6 +111,7 @@ export const startAuth = () => {
                     if (account && account.id === getState().account?.id) void syncAccount(account, false);
                     else onAccount(account);
                 } else if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+                    if (event === 'SIGNED_IN' && session?.user) logRegistration(session.user);
                     onAccount(toAccount(session?.user));
                 }
             }, 0);
@@ -271,13 +273,33 @@ export interface Providers {
 let providers: Promise<Providers> | null = null;
 
 // Which sign-in buttons to show: what the Supabase project has turned on.
+// The last answer is kept, so a slow or failed check (weak signal on the
+// first open) still shows the Google and Apple buttons seen before.
+const PROVIDERS_KEY = 'fitness-life:auth-providers';
+export const knownProviders = (): Providers | null => {
+    try {
+        const v = JSON.parse(localStorage.getItem(PROVIDERS_KEY) ?? 'null');
+        return v && typeof v === 'object' ? { google: Boolean(v.google), apple: Boolean(v.apple), facebook: Boolean(v.facebook) } : null;
+    } catch {
+        return null;
+    }
+};
+const fetchProviders = () => fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '' } })
+    .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((s: { external?: Record<string, boolean> }) => ({ google: Boolean(s.external?.google), apple: Boolean(s.external?.apple), facebook: Boolean(s.external?.facebook) }));
 export const enabledProviders = () => {
-    providers ??= fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '' } })
-        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-        .then((s: { external?: Record<string, boolean> }) => ({ google: Boolean(s.external?.google), apple: Boolean(s.external?.apple), facebook: Boolean(s.external?.facebook) }))
+    providers ??= fetchProviders()
+        // One more try after a moment: the first request on a fresh install often fails.
+        .catch(() => new Promise<Providers>((resolve, reject) => window.setTimeout(() => fetchProviders().then(resolve, reject), 1500)))
+        .then(p => {
+            try {
+                localStorage.setItem(PROVIDERS_KEY, JSON.stringify(p));
+            } catch { /* private mode */ }
+            return p;
+        })
         .catch(() => {
             providers = null; // try again next time
-            return { google: false, apple: false, facebook: false };
+            return knownProviders() ?? { google: false, apple: false, facebook: false };
         });
     return providers;
 };
