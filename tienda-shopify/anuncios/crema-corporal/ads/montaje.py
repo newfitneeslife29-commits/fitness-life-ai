@@ -128,8 +128,8 @@ ADS = {
     "E": dict(voice="vozE.mp3", phrases=[
         ([0, 1], "Long day... dry skin...", "dry", "v0"),
         ([2], "and zero time for me?", "me?", "v0"),
-        ([3], "My 2-minute after-shower ritual", "2-minute", "v1"),
-        ([4], "This 4-in-1 body cream melts right in", "4-in-1", "v2"),
+        ([3], "My 2-minute after-shower ritual", "2-minute", "v2"),
+        ([4], "This 4-in-1 body cream melts right in", "4-in-1", "v5"),
         ([5, 6], "Waist, legs, arms", "Waist,", "v3"),
         ([7, 8, 9], "Smooth, soft, firmer-looking skin", "firmer-looking", "v6"),
         ([10, 11], "My little moment of confidence", "confidence", "v3b"),
