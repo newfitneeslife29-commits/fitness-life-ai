@@ -296,7 +296,6 @@ test('switch language in onboarding and settings', async ({ page }) => {
     await page.getByRole('radio', { name: /English/ }).click();
     await expect(page.getByText('Language changed to English')).toBeVisible();
     await page.getByRole('button', { name: 'Start for free' }).click();
-    await page.getByRole('button', { name: 'Continue without an account' }).click();
     await expect(page.getByRole('heading', { name: 'Your strength plan in 1 minute' })).toBeVisible();
     await page.getByRole('button', { name: 'Next' }).click();
     // In English, pounds and feet.
@@ -305,11 +304,13 @@ test('switch language in onboarding and settings', async ({ page }) => {
     await page.getByLabel('Current weight').fill('150');
     await page.getByLabel('Height').fill('5');
     await page.locator('#about-in').fill('6');
-    for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).click();
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('radio', { name: 'Maintain' }).click();
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByRole('heading', { name: 'First steps at the gym' })).toBeVisible();
     await page.getByRole('button', { name: 'Start with this plan' }).click();
+    await expect(page.getByRole('heading', { name: 'Save your plan' })).toBeVisible();
+    await page.getByRole('button', { name: 'Not now' }).click();
     await expect(page.getByRole('heading', { name: '0 of 3 workouts this week' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Nutrition', exact: true })).toBeVisible();
 
@@ -1249,8 +1250,8 @@ test('community: read, like, comment and post', async ({ page }) => {
     await page.getByLabel('Correo electrónico').fill('sebas@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('secreto123');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
-    // The new account keeps the plan this phone already has.
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar mis datos' }).click();
+    // The new account keeps the plan this phone already has, without asking.
+    await expect(page.getByRole('link', { name: 'Crear cuenta o iniciar sesión' })).toHaveCount(0);
     await page.getByRole('link', { name: 'Comunidad', exact: true }).click();
 
     // Like.
@@ -1302,7 +1303,8 @@ const signUpWithAccount = async (page: Page) => {
     await page.getByLabel('Correo electrónico').fill('sebas@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('secreto123');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar mis datos' }).click();
+    // A plan just made goes to the new account without asking.
+    await expect(page.getByRole('link', { name: 'Crear cuenta o iniciar sesión' })).toHaveCount(0);
 };
 
 test('community: stories, following someone with a private profile, and my own private profile', async ({ page }) => {
