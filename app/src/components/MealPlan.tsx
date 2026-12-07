@@ -1,7 +1,7 @@
 import { Bell, Check, Plus, RotateCcw, ShoppingCart, Sparkles, Trash2, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { AiUsageLine, PremiumLock, useAiErrorHandler } from './AiParts';
+import { AiUsageLine, PremiumLock, TrialLine, useAiErrorHandler, useAiTrial } from './AiParts';
 import { confirm, toast } from './feedback';
 import { ReportAiButton } from './ReportAi';
 import { Chips, Photo, Sheet } from './ui';
@@ -13,7 +13,7 @@ import { fmtDate, fmtNumber } from '../lib/format';
 import { uid } from '../lib/id';
 import { dayTotals, loggedKeys, mealDate, planDayOf, planKey } from '../lib/mealplan';
 import { isNative } from '../lib/native';
-import { resyncPremium, usePremiumActive } from '../lib/premium';
+import { resyncPremium } from '../lib/premium';
 import { actions, useStore } from '../store/store';
 import type { MealPlan, PlannedMeal } from '../store/types';
 
@@ -69,7 +69,8 @@ const MealPlanBusy = () => {
 };
 
 const MealPlanSheet = ({ open, onClose, context }: { open: boolean; onClose: () => void; context: CoachContext }) => {
-    const premium = usePremiumActive();
+    // Free users can make one plan a month to try it.
+    const { canUse: premium } = useAiTrial('mealplan');
     const onAiError = useAiErrorHandler();
     const [perDay, setPerDay] = useState(4);
     const [request, setRequest] = useState('');
@@ -120,6 +121,7 @@ const MealPlanSheet = ({ open, onClose, context }: { open: boolean; onClose: () 
                 <MealPlanBusy />
             ) : (
                 <>
+                    <TrialLine action="mealplan" className="mb-4" />
                     <p className="mb-4 text-sm text-white/60">{t('mealPlan.createHint')}</p>
                     <p className="label mb-2">{t('mealPlan.perDay')}</p>
                     <div className="mb-4">

@@ -19,9 +19,10 @@ export const ANNUAL_SAVING = Math.round((1 - PRICES.annual / (PRICES.monthly * 1
 // supabase/functions/nutrition-coach (the server is what enforces it).
 // Free users get no AI.
 export const PREMIUM_AI_USES = 300;
-// Free users can try the personal trainer this many times a month; keep in
-// sync with FREE_TRAINER_LIMIT in the nutrition-coach function.
-export const FREE_TRAINER_TRIES = 3;
+// Free users try each AI feature this many times a month before the paywall;
+// keep in sync with FREE_TRIALS in the nutrition-coach function.
+export const FREE_TRIALS = { trainer: 10, chat: 5, estimate: 3, photo: 3, routine: 1, mealplan: 1 } as const;
+export type AiTrialAction = keyof typeof FREE_TRIALS;
 
 export const money = (amount: number, currency = 'USD') =>
     new Intl.NumberFormat(locale(), { style: 'currency', currency }).format(amount);

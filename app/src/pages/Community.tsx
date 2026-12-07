@@ -1,4 +1,4 @@
-import { Camera, Clapperboard, Flame, HeartHandshake, ImageIcon, MessageSquarePlus, RefreshCw, Send, ShieldAlert, Trophy, UserPlus, Users, X } from 'lucide-react';
+import { Camera, Clapperboard, Flame, HeartHandshake, ImageIcon, MessageSquarePlus, RefreshCw, Send, ShieldAlert, Sparkles, Trophy, UserPlus, Users, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
@@ -7,7 +7,8 @@ import { acceptRules, PostList } from '../components/community/Posts';
 import { KIND_STYLE, weeklyTopic } from '../components/community/kinds';
 import { StoriesBar, StoryComposer, StoryViewer } from '../components/community/Stories';
 import { PageBackdrop, Photo, Section, Sheet } from '../components/ui';
-import { t, type Key } from '../i18n';
+import { getLang, t, type Key } from '../i18n';
+import { otherLanguage } from '../lib/textLang';
 import { authAvailable } from '../lib/auth';
 import { createPost, fetchFeed, fetchFollowRequests, fetchStories, PAGE_SIZE, POST_KINDS, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, type Post, type PostKind, type StoryGroup } from '../lib/community';
 import { pickImage, resizeImage } from '../lib/image';
@@ -155,6 +156,9 @@ export default function Community() {
     const [composing, setComposing] = useState<PostKind | null>(null);
     const [filter, setFilter] = useState<PostKind | 'all'>('all');
     const topic = weeklyTopic();
+    // The main feed keeps to the app's language; people followed show as they are.
+    const lang = getLang();
+    const shown = (posts ?? []).filter(p => tab === 'following' || !otherLanguage(p.body, lang));
     const [stories, setStories] = useState<StoryGroup[] | null>(null);
     const [storyAt, setStoryAt] = useState<number | null>(null);
     const [addingStory, setAddingStory] = useState(false);
@@ -270,18 +274,19 @@ export default function Community() {
                 </div>
             </Section>
 
-            {member && (
-                <Section>
-                    <div className="grid grid-cols-2 gap-2">
+            {/* The challenges first, for everyone: something to do even when few people post yet. */}
+            <Section>
+                <div className={`grid gap-2 ${member ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    <Link to="/retos" className="card flex items-center gap-2 p-3 text-sm font-semibold hover:bg-ink-3">
+                        <Flame size={18} className="shrink-0 text-brand" /> <span className="min-w-0">{t('challenges.title')}</span>
+                    </Link>
+                    {member && (
                         <Link to="/comunidad/ranking" className="card flex items-center gap-2 p-3 text-sm font-semibold hover:bg-ink-3">
                             <Trophy size={18} className="shrink-0 text-amber-400" /> <span className="min-w-0">{t('ranking.title')}</span>
                         </Link>
-                        <Link to="/retos" className="card flex items-center gap-2 p-3 text-sm font-semibold hover:bg-ink-3">
-                            <Flame size={18} className="shrink-0 text-brand" /> <span className="min-w-0">{t('challenges.title')}</span>
-                        </Link>
-                    </div>
-                </Section>
-            )}
+                    )}
+                </div>
+            </Section>
 
             {requests > 0 && (
                 <Section>
@@ -344,7 +349,19 @@ export default function Community() {
                             </div>
                         ))}
                     </div>
-                ) : posts.length === 0 ? (
+                ) : shown.length === 0 && !failed && tab === 'all' && filter === 'all' ? (
+                    // Just starting: an invitation, not an empty page.
+                    <div className="card relative overflow-hidden p-6 text-center">
+                        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(80%_100%_at_50%_0%,rgb(var(--brand)/0.25),transparent_75%)]" />
+                        <span className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-fuchsia-500 text-snow shadow-lg shadow-brand/30"><Sparkles size={26} /></span>
+                        <p className="relative text-lg font-bold">{t('community.startTitle')}</p>
+                        <p className="relative mt-1 text-sm text-white/60">{t('community.empty')}</p>
+                        {member
+                            ? <button className="btn-primary relative mt-4 w-full" onClick={() => setComposing(topic.kind)}><MessageSquarePlus size={16} /> {t('community.shareFirst')}</button>
+                            : <Link to="/cuenta" className="btn-primary relative mt-4 w-full">{t('community.topicJoin')}</Link>}
+                        <Link to="/retos" className="btn-ghost relative mt-2 w-full"><Flame size={16} /> {t('community.seeChallenges')}</Link>
+                    </div>
+                ) : shown.length === 0 ? (
                     <div className="card p-8 text-center">
                         <ShieldAlert size={28} className="mx-auto mb-2 text-white/30" />
                         <p className="text-sm text-white/60">{failed ? t('community.loadFailed') : tab === 'following' ? t('community.followingEmpty') : filter !== 'all' ? t(`community.emptyKind.${filter}`) : t('community.empty')}</p>
@@ -356,8 +373,14 @@ export default function Community() {
                     </div>
                 ) : (
                     <>
-                        <PostList posts={posts} setPosts={setPosts} />
+                        <PostList posts={shown} setPosts={setPosts} />
                         {more && <button className="btn-ghost mt-3 w-full" onClick={() => void loadMore()}>{t('community.more')}</button>}
+                        {!more && member && shown.length < 4 && (
+                            <button onClick={() => setComposing(topic.kind)} className="card mt-3 flex w-full items-center gap-3 border-dashed border-brand/40 p-3 text-left hover:bg-ink-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><MessageSquarePlus size={18} /></span>
+                                <span className="min-w-0 flex-1 text-sm"><span className="block font-semibold">{t('community.startTitle')}</span><span className="block text-white/55">{t('community.topicShare')}</span></span>
+                            </button>
+                        )}
                     </>
                 )}
             </Section>

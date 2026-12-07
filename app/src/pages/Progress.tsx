@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Bike, ChevronRight, Columns2, Footprints, LineChart as ChartIcon, Minus, Moon, Play, Scale, Share2, Trash2, Trophy } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Bike, ChevronRight, Columns2, Footprints, LineChart as ChartIcon, Minus, Moon, Play, Scale, Share2, Sparkles, Trash2, Trophy } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { LineChart, TrainingCalendar, VolumeBars, WeekBars } from '../components/Charts';
@@ -105,7 +105,19 @@ const compact = (n: number) => new Intl.NumberFormat(locale(), { notation: 'comp
 const MonthCompare = ({ unit }: { unit: Unit }) => {
     const sessions = useStore(s => s.sessions);
     const { current, previous } = useMemo(() => monthCompare(sessions), [sessions]);
+    // Compared only when both months have workouts: a first month (nothing
+    // before) or a month just begun would only show red, discouraging numbers.
+    const ready = previous.workouts > 0 && current.workouts > 0;
     const item = (label: string, now: number, before: number, fmt: (n: number) => string) => {
+        if (!ready) {
+            return (
+                <div className="min-w-0 rounded-2xl bg-ink-3/60 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{label}</p>
+                    <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{fmt(now)}</p>
+                    <p className="truncate text-[11px] text-white/45">{t('progress.thisMonth')}</p>
+                </div>
+            );
+        }
         const diff = before > 0 ? (now - before) / before : now > 0 ? 1 : 0;
         const pct = Math.round(diff * 100);
         const tone = pct > 0 ? 'text-good bg-good/15' : pct < 0 ? 'text-rose-400 bg-rose-500/15' : 'text-white/50 bg-white/10';
@@ -129,7 +141,9 @@ const MonthCompare = ({ unit }: { unit: Unit }) => {
                 {item(t('progress.minutes'), current.minutes, previous.minutes, n => fmtNumber(n))}
                 {item(t('progress.volume'), current.volumeKg, previous.volumeKg, n => `${compact(kgToDisplay(n, unit))} ${unit}`)}
             </div>
-            <p className="px-1 pt-2 text-[11px] text-white/40">{t('progress.monthHint')}</p>
+            {ready
+                ? <p className="px-1 pt-2 text-[11px] text-white/40">{t('progress.monthHint')}</p>
+                : <p className="flex items-center gap-1.5 px-1 pt-2 text-xs font-medium text-good"><Sparkles size={14} className="shrink-0" /> {t(previous.workouts === 0 ? 'progress.firstMonth' : 'progress.newMonth')}</p>}
         </div>
     );
 };

@@ -141,9 +141,9 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
     );
 }
 
-export const Stat = ({ value, label }: { value: ReactNode; label: string }) => (
-    <div className="card px-4 py-3">
-        <div className="text-xl font-bold tabular-nums">{value}</div>
+export const Stat = ({ value, label, big = false }: { value: ReactNode; label: string; big?: boolean }) => (
+    <div className={`card ${big ? 'px-3 py-4' : 'px-4 py-3'}`}>
+        <div className={`${big ? 'text-2xl font-extrabold' : 'text-xl font-bold'} tabular-nums`}>{value}</div>
         <div className="text-xs text-white/50">{label}</div>
     </div>
 );

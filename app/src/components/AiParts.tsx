@@ -1,8 +1,8 @@
-import { Crown, Lock } from 'lucide-react';
+import { Crown, Gift, Lock } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { t } from '../i18n';
 import { AiError, type AiReport } from '../lib/ai';
-import { fallbackPlan } from '../lib/premium';
+import { fallbackPlan, FREE_TRIALS, usePremiumActive, type AiTrialAction } from '../lib/premium';
 import { useStore } from '../store/store';
 import { toast } from './feedback';
 import { ReportAiButton } from './ReportAi';
@@ -28,13 +28,37 @@ export const AiUsageLine = () => {
     return <p className="text-xs text-white/50">{t('ai.usage.premium', { left, limit: usage.limit })}</p>;
 };
 
+// Free users try each AI feature a few times a month (counted by the server)
+// before the paywall. Before the server answers, the trial is assumed there;
+// a server without per-feature trials only has the trainer's.
+export const useAiTrial = (action: AiTrialAction) => {
+    const premium = usePremiumActive();
+    const usage = useStore(s => s.aiUsage);
+    const trial = usage?.trials?.[action] ?? (action === 'trainer' ? usage?.trial : undefined) ?? (usage ? null : { used: 0, limit: FREE_TRIALS[action] });
+    const left = trial ? Math.max(0, trial.limit - trial.used) : 0;
+    return { premium, trial, left, canUse: premium || left > 0 };
+};
+
+// "Free try: N of M left this month", for free users.
+export const TrialLine = ({ action, className = '' }: { action: AiTrialAction; className?: string }) => {
+    const { premium, trial, left } = useAiTrial(action);
+    if (premium || !trial) return null;
+    return (
+        <div className={`flex items-center gap-2 rounded-xl bg-good/10 px-3 py-2 text-xs font-medium text-white/80 ring-1 ring-inset ring-good/25 ${className}`}>
+            <Gift size={15} className="shrink-0 text-good" />
+            <span className="min-w-0 flex-1">{t('ai.trialLeft', { n: left, limit: trial.limit })}</span>
+            <Link to="/premium" className="shrink-0 font-bold text-brand">Premium</Link>
+        </div>
+    );
+};
+
 // What free users see where the AI would be: what it does and how to get it.
 export const PremiumLock = ({ text, onOpen }: { text: string; onOpen?: () => void }) => (
     <div className="rounded-2xl border border-brand/30 bg-brand-soft p-4 text-center">
         <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-snow"><Lock size={18} /></span>
         <p className="text-sm text-white/80">{text}</p>
         <Link to="/premium" onClick={onOpen} className="btn-primary mt-3 w-full"><Crown size={18} /> {t('ai.locked.cta')}</Link>
-        <p className="mt-2 text-xs text-white/55">{t('ai.locked.from', { price: fallbackPlan('annual').perMonth })}</p>
+        <p className="mt-2 text-xs text-white/55">{t('ai.locked.from', { monthly: fallbackPlan('monthly').price, annual: fallbackPlan('annual').price })}</p>
     </div>
 );
 

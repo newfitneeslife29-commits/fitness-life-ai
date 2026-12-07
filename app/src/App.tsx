@@ -1,4 +1,4 @@
-import { Apple, House, LineChart, ListChecks, Settings as SettingsIcon, Timer, Users } from 'lucide-react';
+import { Apple, ChevronDown, ChevronUp, House, LineChart, ListChecks, Settings as SettingsIcon, Timer, Users } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppGuide, guideSeen } from './components/AppGuide';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -98,17 +98,37 @@ const BottomNav = () => (
     </nav>
 );
 
-// Shown on every tab while a workout is running, so it is never lost.
+// Shown on every tab while a workout is running, so it is never lost: a slim
+// pill that can be folded down to a small round button in the corner.
+const BANNER_KEY = 'fitness-life:active-banner-small';
 const ActiveBanner = () => {
     const active = useStore(s => s.active);
     const navigate = useNavigate();
+    const [small, setSmall] = useState(() => {
+        try { return sessionStorage.getItem(BANNER_KEY) === '1'; } catch { return false; }
+    });
     if (!active) return null;
+    const fold = (value: boolean) => {
+        setSmall(value);
+        try { sessionStorage.setItem(BANNER_KEY, value ? '1' : '0'); } catch { /* stays for this screen */ }
+    };
+    const place = 'fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40';
+    if (small) {
+        return (
+            <div className={`${place} right-3 flex items-center rounded-full bg-brand text-ink shadow-lg shadow-black/40`}>
+                <button onClick={() => fold(false)} aria-label={t('active.expand')} className="py-2.5 pl-2.5 pr-1"><ChevronUp size={16} /></button>
+                <button onClick={() => navigate('/entreno')} aria-label={`${t('active.banner')}: ${sessionName(active)}`} className="flex h-10 w-10 items-center justify-center"><Timer size={20} /></button>
+            </div>
+        );
+    }
     return (
-        <button onClick={() => navigate('/entreno')}
-            className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between rounded-2xl bg-brand px-4 py-3 text-left text-ink shadow-lg shadow-black/40">
-            <span className="flex items-center gap-2 font-semibold"><Timer size={18} /> {t('active.banner')}</span>
-            <span className="text-sm font-medium">{sessionName(active)} →</span>
-        </button>
+        <div className={`${place} inset-x-3 mx-auto flex max-w-md items-center rounded-full bg-brand text-ink shadow-lg shadow-black/40`}>
+            <button onClick={() => navigate('/entreno')} className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left text-sm">
+                <Timer size={16} className="shrink-0" /> <span className="shrink-0 font-semibold">{t('active.banner')}</span>
+                <span className="truncate font-medium opacity-80">· {sessionName(active)}</span>
+            </button>
+            <button onClick={() => fold(true)} aria-label={t('active.collapse')} className="shrink-0 py-2 pl-2 pr-3.5"><ChevronDown size={18} /></button>
+        </div>
     );
 };
 
@@ -117,7 +137,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
     const hasActive = useStore(s => s.active !== null);
     return (
         // Extra bottom room while the "workout in progress" banner is showing.
-        <div className={`pt-safe mx-auto min-h-dvh max-w-lg ${hasActive ? 'pb-[calc(9rem+env(safe-area-inset-bottom))]' : 'pb-nav'}`}>
+        <div className={`pt-safe mx-auto min-h-dvh max-w-lg ${hasActive ? 'pb-[calc(7.5rem+env(safe-area-inset-bottom))]' : 'pb-nav'}`}>
             <UpdateBanner className="relative z-10 mx-4 mt-3" />
             <OfflineNotice className="relative z-10 mx-4 mt-3" />
             <div key={pathname} className="animate-fade"><ErrorBoundary>{children}</ErrorBoundary></div>

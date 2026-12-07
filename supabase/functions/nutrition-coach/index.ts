@@ -20,7 +20,7 @@
 //       → { name, note, days: [{ meals: [{ slot, time, name, foods, kcal, protein, carbs, fat }] }] × 7, usage }
 //       (always HTTP 200 once it starts: an error then comes as { error, status } in the body)
 // Errors: 401 no session · 402 AI is Premium-only (offer Premium; free users get
-// FREE_TRAINER_LIMIT trainer questions a month first, in usage.trial) · 429 Premium limit
+// a few uses of each feature a month first, in usage.trials) · 429 Premium limit
 //         · 422 declined · 400 bad input · 502/503 model errors.
 import Anthropic from 'npm:@anthropic-ai/sdk@0.132.1';
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
@@ -39,8 +39,19 @@ const MODEL = 'claude-haiku-5-5';
 // limit against abuse; normal use stays far below it.
 const FREE_MONTHLY_LIMIT = Number(Deno.env.get('FREE_MONTHLY_LIMIT') ?? 0);
 const PREMIUM_MONTHLY_LIMIT = Number(Deno.env.get('PREMIUM_MONTHLY_LIMIT') ?? 300);
-// Free users can try the personal trainer: this many questions a month.
-const FREE_TRAINER_LIMIT = Number(Deno.env.get('FREE_TRAINER_LIMIT') ?? 3);
+// Free users try every AI feature before the paywall: this many uses a month
+// of each one (the trainer and the nutrition coach answer more than once, so
+// they get a real conversation). 0 turns a trial off.
+const trialLimit = (name: string, fallback: number) => Number(Deno.env.get(name) ?? fallback);
+const FREE_TRIALS: Record<string, number> = {
+  trainer: trialLimit('FREE_TRAINER_LIMIT', 10),
+  chat: trialLimit('FREE_COACH_LIMIT', 5),
+  estimate: trialLimit('FREE_ESTIMATE_LIMIT', 3),
+  photo: trialLimit('FREE_PHOTO_LIMIT', 3),
+  routine: trialLimit('FREE_ROUTINE_LIMIT', 1),
+  mealplan: trialLimit('FREE_MEALPLAN_LIMIT', 1),
+};
+const FREE_TRAINER_LIMIT = FREE_TRIALS.trainer;
 const REVENUECAT_SECRET_KEY = Deno.env.get('REVENUECAT_SECRET_KEY') ?? '';
 const ENTITLEMENT = Deno.env.get('REVENUECAT_ENTITLEMENT') ?? 'premium';
 const MAX_MESSAGES = 20;
@@ -332,8 +343,11 @@ interface Usage {
   used: number;
   limit: number;
   premium: boolean;
-  // Free users: the personal trainer questions they can still try this month.
+  // Free users: the personal trainer questions they can still try this month
+  // (kept for app versions before `trials`).
   trial?: { used: number; limit: number };
+  // Free users: each AI feature's uses this month, by action.
+  trials?: Record<string, { used: number; limit: number }>;
 }
 
 // Requests this month (all AI actions, or the ones matching `action`).
@@ -353,7 +367,12 @@ const usedThisMonth = async (userId: string, action = 'nutrition_%') => {
 async function usageOf(userId: string, smokeTest: boolean): Promise<Usage> {
   const [premium, used] = await Promise.all([smokeTest || isPremium(userId), usedThisMonth(userId)]);
   const usage: Usage = { used, limit: premium ? PREMIUM_MONTHLY_LIMIT : FREE_MONTHLY_LIMIT, premium };
-  if (!premium && FREE_TRAINER_LIMIT > 0) usage.trial = { used: await usedThisMonth(userId, 'nutrition_trainer'), limit: FREE_TRAINER_LIMIT };
+  if (!premium) {
+    const actions = Object.entries(FREE_TRIALS).filter(([, limit]) => limit > 0);
+    const counts = await Promise.all(actions.map(([action]) => usedThisMonth(userId, `nutrition_${action}`)));
+    usage.trials = Object.fromEntries(actions.map(([action, limit], i) => [action, { used: counts[i], limit }]));
+    if (FREE_TRAINER_LIMIT > 0) usage.trial = usage.trials.trainer;
+  }
   return usage;
 }
 
@@ -365,14 +384,14 @@ const checkQuota = (usage: Usage) => {
 // Counts this request before asking the model, so many requests at once can't
 // go past the limit. Returns how to give it back if the model fails.
 const reserve = async (userId: string, usage: Usage, action: string) => {
-  // A free user trying the trainer: counted against the trial, not the plan.
-  const trial = action === 'trainer' && !usage.premium && usage.trial ? usage.trial : null;
+  // A free user trying a feature: counted against its trial, not the plan.
+  const trial = !usage.premium ? usage.trials?.[action] ?? null : null;
   const quota: Usage = trial ? { used: trial.used, limit: trial.limit, premium: false } : usage;
   checkQuota(quota);
   const { data, error } = await admin.from('ai_usage').insert({ user_id: userId, action: `nutrition_${action}` }).select('id').single();
   if (error) throw error;
   const release = async () => { await admin.from('ai_usage').delete().eq('id', data.id); };
-  if (await usedThisMonth(userId, trial ? 'nutrition_trainer' : 'nutrition_%') > quota.limit) {
+  if (await usedThisMonth(userId, trial ? `nutrition_${action}` : 'nutrition_%') > quota.limit) {
     await release();
     checkQuota({ ...quota, used: quota.limit });
   }
@@ -384,6 +403,7 @@ const after = (usage: Usage, action: string): Usage => ({
   ...usage,
   used: usage.used + 1,
   ...(usage.trial && action === 'trainer' ? { trial: { ...usage.trial, used: usage.trial.used + 1 } } : {}),
+  ...(usage.trials?.[action] ? { trials: { ...usage.trials, [action]: { ...usage.trials[action], used: usage.trials[action].used + 1 } } } : {}),
 });
 
 // ---------- Handler ----------
