@@ -375,7 +375,7 @@ test('light by default, dark can be chosen, and System follows the phone', async
 
 // Fake Supabase: anonymous sign-in plus the nutrition-coach function.
 // Free users get no AI (the server answers 402); Premium users get 300 uses a month.
-const mockAi = async (page: Page, calls: Record<string, unknown>[], opts: { premium?: boolean; reports?: Record<string, unknown>[]; feedback?: Record<string, unknown>[] } = {}) => {
+const mockAi = async (page: Page, calls: Record<string, unknown>[], opts: { premium?: boolean; trials?: Record<string, { used: number; limit: number }>; reports?: Record<string, unknown>[]; feedback?: Record<string, unknown>[] } = {}) => {
     // RevenueCat is not reachable in tests: the paywall falls back to the default price.
     await page.route('https://api.revenuecat.com/**', route => route.abort());
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -393,7 +393,7 @@ const mockAi = async (page: Page, calls: Record<string, unknown>[], opts: { prem
         }
         if (url.includes('/functions/v1/nutrition-coach')) {
             const body = req.postDataJSON();
-            const usage = opts.premium ? { used: calls.length, limit: 300, premium: true } : { used: 0, limit: 0, premium: false };
+            const usage = opts.premium ? { used: calls.length, limit: 300, premium: true } : { used: 0, limit: 0, premium: false, trials: opts.trials };
             if (body.action === 'status') return route.fulfill({ headers: cors, json: { usage } });
             calls.push(body);
             if (!opts.premium) return route.fulfill({ status: 402, headers: cors, json: { error: 'premium required', usage } });
@@ -823,7 +823,7 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
     await onboard(page);
     await startPlan(page);
     await page.getByRole('link', { name: /pasos hoy/ }).first().click();
-    await expect(page.getByRole('heading', { name: 'Actividad' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Actividad', exact: true })).toBeVisible();
     await expect(page.getByLabel('0 pasos hoy')).toBeVisible();
 
     // A walking plan, and its first walk recorded with the GPS.
@@ -944,6 +944,21 @@ test('the AI trainer is Premium-only', async ({ page }) => {
     await startPlan(page);
     await openAiTrainer(page);
     await expect(page.getByText(/Tu entrenador personal con IA es parte de Premium/)).toBeVisible();
+    await expect(page.getByLabel('Pregúntale a tu entrenador…')).toHaveCount(0);
+});
+
+test('free users try each AI feature before the paywall', async ({ page }) => {
+    const calls: Record<string, unknown>[] = [];
+    await mockAi(page, calls, { trials: { chat: { used: 2, limit: 5 }, trainer: { used: 10, limit: 10 } } });
+    await onboard(page);
+    await startPlan(page);
+    // The nutrition coach: three questions left this month.
+    await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
+    await expect(page.getByLabel('Escribe tu pregunta')).toBeVisible();
+    await expect(page.getByText('Prueba gratis: te quedan 3 de 5 este mes.')).toBeVisible();
+    // The trainer's tries are used up: Premium, saying why.
+    await openAiTrainer(page);
+    await expect(page.getByText(/Ya usaste tus 10 preguntas gratis de este mes/)).toBeVisible();
     await expect(page.getByLabel('Pregúntale a tu entrenador…')).toHaveCount(0);
 });
 
