@@ -44,7 +44,7 @@ With the Gold Kintsugi Repair Kit, a broken cup becomes a piece of art. It follo
 
 👉 https://kavirostore.store/products/kintsugi-repair-kit
 
-### 04 · Mochila pañalera (04-mochila.mp4). Nota: tiene un árbol de Navidad, así que úsala antes del 25.
+### 04 · Mochila pañalera (04-mochila.mp4), versión sin árbol de Navidad
 The bag every parent actually uses 🎒
 Hands-free and stroller-ready, with a changing pad, insulated bottle pockets and room for everything. Made for moms and dads.
 
