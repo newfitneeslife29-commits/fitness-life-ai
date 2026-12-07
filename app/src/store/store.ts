@@ -8,7 +8,7 @@ import { applyTheme, DEFAULT_THEME, type Theme } from '../lib/theme';
 import { advancePlan, buildPlan } from '../lib/plan';
 import { localDay } from '../lib/activity';
 import { sessionsThisWeek, weekStart } from '../lib/stats';
-import { activeExerciseFrom, createActiveWorkout, endRest, finishWorkout } from '../lib/workout';
+import { activeExerciseFrom, AUTO_CLOSE_MS, createActiveWorkout, endRest, finishWorkout, lastActivityAt, tidySession } from '../lib/workout';
 import { adjustForFeel, type Feel } from '../lib/feel';
 import { currentPause, endPause } from '../lib/pause';
 import { workoutAround } from '../data/programs';
@@ -31,11 +31,15 @@ const EMPTY: AppState = {
 
 const unitOf = (s: AppState) => s.profile?.unit ?? 'kg';
 
+// Fixes workouts saved with impossible durations (left open for days).
+const tidyState = <T extends Pick<AppState, 'sessions'>>(s: T): T =>
+    (Array.isArray(s.sessions) ? { ...s, sessions: s.sessions.map(tidySession) } : s);
+
 const parse = (raw: string | null): AppState | null => {
     if (!raw) return null;
     try {
         const parsed = JSON.parse(raw);
-        return parsed?.version === 1 ? { ...EMPTY, ...parsed } : null;
+        return parsed?.version === 1 ? tidyState({ ...EMPTY, ...parsed }) : null;
     } catch {
         return null;
     }
@@ -271,6 +275,15 @@ export const actions = {
 
     discardWorkout() {
         set(s => ({ ...s, active: null }));
+    },
+
+    // A workout left open with no set done for hours closes on its own: saved
+    // when it has completed sets, dropped otherwise. Returns 'saved',
+    // 'discarded' or null when nothing was open or it is still recent.
+    closeStaleWorkout(now = Date.now()): 'saved' | 'discarded' | null {
+        const active = state.active;
+        if (!active || now - lastActivityAt(active) < AUTO_CLOSE_MS) return null;
+        return actions.finishWorkout() ? 'saved' : 'discarded';
     },
 
     // Saves the workout and moves the plan to its next day. Returns the
@@ -699,7 +712,7 @@ export const actions = {
 
     // Replaces the training data with the account's copy; keeps this device's settings.
     restoreSnapshot(data: Partial<AppState>, syncedAt: string) {
-        set(s => ({
+        set(s => tidyState({
             ...EMPTY, ...data, version: 1, active: s.active, cardioActive: s.cardioActive,
             lang: s.lang, theme: s.theme, account: s.account, authPrompted: true, cloudSyncedAt: syncedAt,
             aiUsage: s.aiUsage, premium: s.premium,
@@ -718,7 +731,7 @@ export const actions = {
         }
         const { exportedAt: _ignored, ...rest } = data as AppState & { exportedAt?: string };
         // Premium comes from the store on this device, never from a file.
-        set(s => ({
+        set(s => tidyState({
             ...EMPTY, ...rest, active: null, cardioActive: null, account: s.account, authPrompted: s.authPrompted, cloudSyncedAt: s.cloudSyncedAt,
             premium: s.premium, aiUsage: s.aiUsage,
         }));

@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LauncherIconPlugin.class);
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(RestLivePlugin.class);
+        registerPlugin(MetaEventsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

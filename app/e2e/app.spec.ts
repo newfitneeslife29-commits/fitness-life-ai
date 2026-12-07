@@ -21,8 +21,14 @@ interface PlanAnswers { goal?: RegExp; days?: string; setup?: RegExp; level?: Re
 const onboard = async (page: Page, opts: PlanAnswers = {}) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Empezar gratis' }).click();
-    await page.getByRole('button', { name: 'Continuar sin cuenta' }).click();
     await answerPlanQuestions(page, opts);
+};
+
+// The plan is ready: start it, and leave the account for later.
+const startPlan = async (page: Page) => {
+    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await expect(page.getByRole('heading', { name: 'Guarda tu plan' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ahora no' }).click();
 };
 
 const answerPlanQuestions = async (page: Page, opts: PlanAnswers = {}) => {
@@ -40,7 +46,6 @@ const answerPlanQuestions = async (page: Page, opts: PlanAnswers = {}) => {
     for (const limit of opts.limits ?? []) await page.getByRole('checkbox', { name: limit }).click();
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('radio', { name: opts.level ?? /Intermedio/ }).click();
-    await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('radio', { name: opts.days ?? '3', exact: true }).click();
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('radio', { name: opts.setup ?? /Gimnasio/ }).click();
@@ -83,7 +88,7 @@ test('onboarding builds a plan that matches the answers', async ({ page }) => {
     await onboard(page, { days: '4' });
     await expect(page.getByRole('heading', { name: 'Torso / Pierna' })).toBeVisible();
     await expect(page.getByText('Día 4')).toBeVisible();
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await expect(page.getByRole('heading', { name: '0 de 4 entrenos esta semana' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Torso fuerza' })).toBeVisible();
 });
@@ -107,7 +112,7 @@ test('beginner at home with sore knees: guided plan, guides, programs and the vo
     // Squats and lunges are swapped for knee-friendly moves.
     await expect(page.getByText(/Sentadilla sin peso/)).toHaveCount(0);
     await expect(page.getByText(/Puente de glúteo/).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
 
     // Progress: the weight goal. Home: the beginner guide.
     await page.getByRole('link', { name: 'Progreso', exact: true }).click();
@@ -143,7 +148,7 @@ test('beginner at home with sore knees: guided plan, guides, programs and the vo
 
 test('log a workout, get a heavier suggestion next time, and keep data after reload', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
 
     // First exercise of "Cuerpo completo A" for an intermediate: squat 3 x 6-10.
@@ -203,7 +208,7 @@ test('log a workout, get a heavier suggestion next time, and keep data after rel
 
 test('create a custom routine and train it', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Rutinas', exact: true }).click();
     await page.getByRole('link', { name: 'Nueva' }).click();
     await page.getByLabel('Nombre').fill('Brazos');
@@ -221,7 +226,7 @@ test('create a custom routine and train it', async ({ page }) => {
 
 test('export a backup from settings', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Exportar' }).click();
@@ -231,7 +236,7 @@ test('export a backup from settings', async ({ page }) => {
 
 test('exercise library search and detail', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Rutinas', exact: true }).click();
     await page.getByRole('link', { name: /^Ejercicios/ }).click();
     await page.getByLabel('Buscar ejercicio').fill('dominada');
@@ -248,7 +253,7 @@ test('plate calculator, achievements, notes and body weight', async ({ page }) =
     // Daytime, so the night-owl medal does not unlock too.
     await page.clock.setFixedTime(new Date('2026-10-07T10:00:00'));
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
 
     const squat = page.getByRole('region', { name: 'Sentadilla con barra' });
@@ -291,7 +296,6 @@ test('switch language in onboarding and settings', async ({ page }) => {
     await page.getByRole('radio', { name: /English/ }).click();
     await expect(page.getByText('Language changed to English')).toBeVisible();
     await page.getByRole('button', { name: 'Start for free' }).click();
-    await page.getByRole('button', { name: 'Continue without an account' }).click();
     await expect(page.getByRole('heading', { name: 'Your strength plan in 1 minute' })).toBeVisible();
     await page.getByRole('button', { name: 'Next' }).click();
     // In English, pounds and feet.
@@ -300,11 +304,13 @@ test('switch language in onboarding and settings', async ({ page }) => {
     await page.getByLabel('Current weight').fill('150');
     await page.getByLabel('Height').fill('5');
     await page.locator('#about-in').fill('6');
-    for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).click();
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('radio', { name: 'Maintain' }).click();
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByRole('heading', { name: 'First steps at the gym' })).toBeVisible();
     await page.getByRole('button', { name: 'Start with this plan' }).click();
+    await expect(page.getByRole('heading', { name: 'Save your plan' })).toBeVisible();
+    await page.getByRole('button', { name: 'Not now' }).click();
     await expect(page.getByRole('heading', { name: '0 of 3 workouts this week' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Nutrition', exact: true })).toBeVisible();
 
@@ -327,9 +333,8 @@ test('welcome screen leads to onboarding and back', async ({ page }) => {
     const video = await page.request.get('./welcome.mp4');
     expect(video.ok()).toBe(true);
     expect((await video.body()).length).toBeGreaterThan(100_000);
+    // Straight to the questions: the account is offered once the plan is ready.
     await page.getByRole('button', { name: 'Empezar gratis' }).click();
-    await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
-    await page.getByRole('button', { name: 'Continuar sin cuenta' }).click();
     await expect(page.getByRole('heading', { name: 'Tu plan de fuerza en 1 minuto' })).toBeVisible();
     await page.getByRole('button', { name: 'Volver' }).click();
     await expect(page.getByRole('button', { name: 'Empezar gratis' })).toBeVisible();
@@ -339,7 +344,7 @@ test('light by default, dark can be chosen, and System follows the phone', async
     // Even on a phone set to dark, the app starts light.
     await page.emulateMedia({ colorScheme: 'dark' });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     const html = page.locator('html');
     await expect(html).toHaveClass(/light/);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f5f7');
@@ -444,7 +449,7 @@ test('tour: new users see the app guide once, and Ajustes has it, feedback, priv
     const feedback: Record<string, unknown>[] = [];
     await mockAi(page, [], { feedback });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
 
     // The tour, right after setting up the plan.
     const tour = page.getByRole('dialog', { name: 'Guía de la app' });
@@ -505,7 +510,7 @@ test('nutrition: targets, meals by hand and with AI, and the AI coach (Premium)'
     const reports: Record<string, unknown>[] = [];
     await mockAi(page, calls, { premium: true, reports });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
 
     // From the sign-up answers (man, 30, 180 cm, 80 kg, a bit active, "Ganar músculo"):
@@ -570,7 +575,7 @@ test('AI meal plan (Premium): made for the user, shown by day in order, and logg
     const calls: Record<string, unknown>[] = [];
     await mockAi(page, calls, { premium: true });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
 
     await page.getByRole('button', { name: /Crea tu plan de comidas con IA/ }).click();
@@ -631,7 +636,7 @@ test('AI meal plan (Premium): made for the user, shown by day in order, and logg
 
 test('nutrition: water for the day and saved recipes', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
 
     // 80 kg × 35 ml = 2800 → 3 L (12 glasses); the "muscle" diet is 2 g/kg of protein: +250 ml.
@@ -669,7 +674,7 @@ test('nutrition: water for the day and saved recipes', async ({ page }) => {
 test('nutrition: intermittent fasting with a plan, the time to the goal and the history', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-10-20T20:00:00') });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await goPremium(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
 
@@ -758,7 +763,7 @@ test('weekly ranking with the people I follow', async ({ page }) => {
 
 test('30-day challenges: join, progress on the home screen, leaderboard and leaving', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Progreso', exact: true }).click();
     await page.getByRole('link', { name: /Retos de 30 días/ }).click();
     await expect(page.getByRole('heading', { name: 'Retos de 30 días' })).toBeVisible();
@@ -786,7 +791,7 @@ test('30-day challenges: join, progress on the home screen, leaderboard and leav
 
 test('nutrition: shopping list of a free plan, checked as you shop', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await goPremium(page);
     await page.goto('/#/nutricion/planes');
     await page.getByRole('link', { name: 'Lista de compras' }).click();
@@ -810,7 +815,7 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({ latitude: 40.4168, longitude: -3.7038, accuracy: 5 });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: /pasos hoy/ }).first().click();
     await expect(page.getByRole('heading', { name: 'Movimiento' })).toBeVisible();
     await expect(page.getByLabel('0 pasos hoy')).toBeVisible();
@@ -869,7 +874,7 @@ test('AI personal trainer (Premium): chat with the plan as context and a routine
     const reports: Record<string, unknown>[] = [];
     await mockAi(page, calls, { premium: true, reports });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: /Entrenador IA/ }).click();
     await expect(page.getByRole('heading', { name: /Entrenador IA/ })).toBeVisible();
 
@@ -908,7 +913,7 @@ test('ai permission: asked before the first question, nothing sent on "no", aske
     const calls: Record<string, unknown>[] = [];
     await mockAi(page, calls, { premium: true });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: /Entrenador IA/ }).click();
 
     await page.getByRole('button', { name: '¿Qué entreno hoy y con cuánto peso?' }).click();
@@ -930,7 +935,7 @@ test('the AI trainer is Premium-only', async ({ page }) => {
     const calls: Record<string, unknown>[] = [];
     await mockAi(page, calls);
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: /Entrenador IA/ }).click();
     await expect(page.getByText(/Tu entrenador personal con IA es parte de Premium/)).toBeVisible();
     await expect(page.getByLabel('Pregúntale a tu entrenador…')).toHaveCount(0);
@@ -940,7 +945,7 @@ test('free users: AI is Premium-only, with yearly and monthly plans', async ({ p
     const calls: Record<string, unknown>[] = [];
     await mockAi(page, calls);
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
 
     // The coach shows what Premium unlocks instead of the chat.
@@ -983,7 +988,7 @@ test('free users: AI is Premium-only, with yearly and monthly plans', async ({ p
 test('AI refused by the server opens Premium and keeps the question', async ({ page }) => {
     await mockAi(page, []);
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.evaluate(() => {
         const s = JSON.parse(localStorage.getItem('fitness-life:v1')!);
         s.premium = { active: true, expiresAt: null, willRenew: false, manageUrl: null, checkedAt: new Date().toISOString() };
@@ -1011,7 +1016,7 @@ test('food table: a packaged food by its barcode (Open Food Facts)', async ({ pa
         });
     });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await goPremium(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
     await page.getByRole('link', { name: 'Escanear código de barras' }).click();
@@ -1035,7 +1040,7 @@ test('food table: a packaged food by its barcode (Open Food Facts)', async ({ pa
 
 test('food table: search, filter, details and add to today', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
     await page.getByRole('link', { name: /Ver los \d+ alimentos/ }).click();
     await expect(page.getByRole('heading', { name: 'Tabla de alimentos' })).toBeVisible();
@@ -1096,7 +1101,16 @@ test('a new account can start from scratch instead of keeping this phone\'s data
     const cloud: { row: Record<string, unknown> | null; pushed: Record<string, unknown>[] } = { row: null, pushed: [] };
     await mockAccount(page, cloud);
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
+    // This phone already has a workout.
+    await page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem('fitness-life:v1')!);
+        const at = new Date(Date.now() - 3600_000).toISOString();
+        s.sessions = [{ id: 'old', routineId: null, routineName: 'Entreno libre', startedAt: at, endedAt: new Date().toISOString(),
+            sets: [{ id: 'x', exerciseId: 'press-banca', setIndex: 1, weightKg: 60, reps: 10, completedAt: at }] }];
+        localStorage.setItem('fitness-life:v1', JSON.stringify(s));
+    });
+    await page.reload();
     await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
     await page.getByRole('link', { name: /Crear cuenta o iniciar sesión/ }).click();
     await page.getByLabel('Correo electrónico').fill('sebas@example.com');
@@ -1113,18 +1127,19 @@ test('a new account can start from scratch instead of keeping this phone\'s data
 test('account: sign up, cloud copy, and sign in on another phone', async ({ page, browser }) => {
     const cloud: { row: Record<string, unknown> | null; pushed: Record<string, unknown>[] } = { row: null, pushed: [] };
     await mockAccount(page, cloud);
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Empezar gratis' }).click();
-    await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
+    // The questions first; once the plan is ready, the account saves it.
+    await onboard(page);
+    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await expect(page.getByRole('heading', { name: 'Guarda tu plan' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continuar con Google' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continuar con Facebook' })).toBeVisible();
     await page.getByLabel('Correo electrónico').fill('sebas@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('secreto123');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
-    // A new account has nothing in the cloud yet: the plan questions follow.
-    await answerPlanQuestions(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    // The plan just made goes to the new account, without asking anything.
+    await expect(page.getByRole('link', { name: 'Ajustes', exact: true })).toBeVisible();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
     await expect(page.getByText('sebas@example.com').first()).toBeVisible();
     await expect(page.getByText('Sesión iniciada con correo')).toBeVisible();
@@ -1160,7 +1175,7 @@ test('meal from a photo (Premium) and a profile picture', async ({ page }) => {
     const calls: Record<string, unknown>[] = [];
     await mockAi(page, calls, { premium: true });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
 
     await page.getByRole('button', { name: 'Añadir comida' }).click();
@@ -1224,7 +1239,7 @@ test('community: read, like, comment and post', async ({ page }) => {
 
     // Without an account: read only.
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Comunidad', exact: true }).click();
     await expect(page.getByText('¡Nuevo récord en sentadilla! 100 kg')).toBeVisible();
     await expect(page.getByText('Únete a la comunidad')).toBeVisible();
@@ -1235,8 +1250,8 @@ test('community: read, like, comment and post', async ({ page }) => {
     await page.getByLabel('Correo electrónico').fill('sebas@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('secreto123');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
-    // The new account keeps the plan this phone already has.
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar mis datos' }).click();
+    // The new account keeps the plan this phone already has, without asking.
+    await expect(page.getByRole('link', { name: 'Crear cuenta o iniciar sesión' })).toHaveCount(0);
     await page.getByRole('link', { name: 'Comunidad', exact: true }).click();
 
     // Like.
@@ -1281,14 +1296,15 @@ test('community: read, like, comment and post', async ({ page }) => {
 // Onboarding, then an account made from the community (keeping this phone's plan).
 const signUpWithAccount = async (page: Page) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Comunidad', exact: true }).click();
     await page.getByRole('link', { name: 'Crear cuenta o iniciar sesión' }).click();
     await page.getByRole('button', { name: '¿No tienes cuenta? Créala gratis' }).click();
     await page.getByLabel('Correo electrónico').fill('sebas@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('secreto123');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar mis datos' }).click();
+    // A plan just made goes to the new account without asking.
+    await expect(page.getByRole('link', { name: 'Crear cuenta o iniciar sesión' })).toHaveCount(0);
 };
 
 test('community: stories, following someone with a private profile, and my own private profile', async ({ page }) => {
@@ -1417,7 +1433,7 @@ test('tabs work when scrollTo returns a Promise, like newer Chrome', async ({ pa
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     for (const tab of ['Rutinas', 'Progreso', 'Nutrición', 'Ajustes', 'Inicio']) {
         await page.getByRole('link', { name: tab, exact: true }).click();
         await expect(page.getByRole('navigation').getByRole('link', { name: tab, exact: true })).toHaveClass(/text-brand/);
@@ -1435,7 +1451,7 @@ test('legal page has terms and privacy in three languages', async ({ page }) => 
 
 test('workout extras: repeat the last set, machine taken, then recovery, activity, BMI and share cards', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
 
     const squat = page.getByRole('region', { name: 'Sentadilla con barra' });
@@ -1488,7 +1504,7 @@ test('workout extras: repeat the last set, machine taken, then recovery, activit
 
 test('women\'s section builds her own plan to lose or keep weight', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Rutinas', exact: true }).click();
     await page.getByRole('link', { name: /Entrenamiento para mujeres/ }).click();
     await page.getByRole('radio', { name: 'Mantener y tonificar' }).click();
@@ -1501,7 +1517,7 @@ test('women\'s section builds her own plan to lose or keep weight', async ({ pag
 
 test('before and after: two photos together with the watermark', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.goto('/#/antes-despues');
     for (const which of ['Antes', 'Después']) {
         const chooser = page.waitForEvent('filechooser');
@@ -1516,7 +1532,7 @@ test('before and after: two photos together with the watermark', async ({ page }
 
 test('offline: says nothing is lost, and the rest sound can be turned off', async ({ page, context }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await context.setOffline(true);
     await expect(page.getByText(/Sin conexión: todo se guarda en el teléfono/)).toBeVisible();
     await context.setOffline(false);
@@ -1532,7 +1548,7 @@ test('offline: says nothing is lost, and the rest sound can be turned off', asyn
 
 test('completing the week refreshes the plan\'s routines', async ({ page }) => {
     await onboard(page, { days: '2' });
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     for (let i = 0; i < 2; i++) {
         await page.getByRole('button', { name: 'Empezar entreno' }).click();
         await page.getByLabel('Marcar serie 1 como hecha').first().click();
@@ -1550,7 +1566,7 @@ test('completing the week refreshes the plan\'s routines', async ({ page }) => {
 
 test('Gym Wrapped: gym background by default, or the user\'s own photo', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.goto('/#/wrapped');
     await expect(page.getByRole('radio', { name: 'Gym' })).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('img', { name: 'Vista previa de la tarjeta' })).toBeVisible();
@@ -1564,7 +1580,7 @@ test('Gym Wrapped: gym background by default, or the user\'s own photo', async (
 
 test('the app icon color can be changed in Settings', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
     const icons = page.getByRole('radiogroup', { name: 'Ícono de la app' });
     await expect(icons.getByRole('radio')).toHaveCount(9);
@@ -1581,7 +1597,7 @@ test('the app icon color can be changed in Settings', async ({ page }) => {
 
 test('workout: switch to pounds, adjust with the − / + buttons, and the next set starts from the weight lifted', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
     await expect(page.getByText('Ejercicio 1 de 6')).toBeVisible();
 
@@ -2130,7 +2146,7 @@ test('trainer programs: the trainer creates one from their routines', async ({ p
 
 test('guided: fat burning keeps an active clock that only stops in the rests', async ({ page }) => {
     await onboard(page, { goal: /Perder grasa/, setup: /En casa sin material/ });
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
     await page.getByRole('button', { name: '¡Empezar!' }).click();
     await page.getByRole('button', { name: '¡Empezar ya!' }).click();
@@ -2172,7 +2188,7 @@ test('guided: fat burning keeps an active clock that only stops in the rests', a
 
 test('workout music: the music apps and my own playlist', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
     await page.getByRole('button', { name: 'Más opciones' }).first().click();
     await page.getByRole('dialog', { name: 'Más opciones' }).getByRole('button', { name: 'Poner música' }).click();
@@ -2194,7 +2210,7 @@ test('workout music: the music apps and my own playlist', async ({ page }) => {
 
 test('guided: cover, get ready, the exercise full screen, a full-screen rest, then save', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
 
     // The cover of the session with its exercises.
@@ -2246,7 +2262,7 @@ test('guided: cover, get ready, the exercise full screen, a full-screen rest, th
 
 test('injury mode: workouts avoid the sore zone and it can be ended; then a rest', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
     await page.getByRole('button', { name: /Descanso o lesión/ }).click();
     await page.getByRole('radio', { name: 'Modo lesión' }).click();
@@ -2280,7 +2296,7 @@ test('weekly summary: the page, its tip and the Sunday notification switch', asy
     // A Monday: only the workouts read 0/3 (steps and water count the days so far).
     await page.clock.install({ time: new Date('2026-10-19T10:00:00') });
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     // Opened from Sunday's notification (and from Progress once there are workouts).
     await page.goto('/#/resumen');
     // Free: the summary is part of Premium, and so is its notification.
@@ -2300,7 +2316,7 @@ test('weekly summary: the page, its tip and the Sunday notification switch', asy
 
 test('badges: an earned medal becomes a story to share', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.goto('/#/logros');
     // The first weigh-in (at sign-up) is a medal.
     await page.getByRole('button', { name: 'Compartir: Punto de partida' }).click();
@@ -2330,7 +2346,7 @@ test('guided: hands-free, the voice moves the workout on', async ({ page }) => {
     });
     const say = (text: string) => page.evaluate(t => (window as unknown as { __say: (t: string) => void }).__say(t), text);
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await goPremium(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
     await page.getByTestId('hands-free').click();
@@ -2359,7 +2375,7 @@ test('guided: hands-free, the voice moves the workout on', async ({ page }) => {
 test('the Fitness Life Edition store opens from the home screen and from settings', async ({ page, context }) => {
     await context.route(/fitnesslifeedition\.com/, route => route.fulfill({ body: '<title>Fitness Life Edition</title>' }));
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     const fromHome = page.waitForEvent('popup');
     await expect(page.getByText('10% de descuento por usar la app · APP10')).toBeVisible();
     await page.getByRole('button', { name: /Tienda Fitness Life Edition/ }).click();
@@ -2378,7 +2394,7 @@ test('the Fitness Life Edition store opens from the home screen and from setting
 
 test('steps: log a past day by hand and see it in the history', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.goto('/#/movimiento');
     await page.getByRole('button', { name: 'Registrar pasos' }).click();
     const sheet = page.getByRole('dialog', { name: 'Registrar pasos' });
@@ -2403,7 +2419,7 @@ test('steps: log a past day by hand and see it in the history', async ({ page })
 test('a finished 30-day challenge earns a store discount, and the streak protector covers one missed day', async ({ page, context }) => {
     await context.route(/fitnesslifeedition\.com/, route => route.fulfill({ body: '<title>Fitness Life Edition</title>' }));
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     // 26 days in a row with the app, except the day before yesterday, and the consistency challenge joined 29 days ago.
     await page.evaluate(() => {
         const key = 'fitness-life:v1';
@@ -2433,7 +2449,7 @@ test('a finished 30-day challenge earns a store discount, and the streak protect
 
 test('first week: welcome challenge, travel workouts and the trial offer', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     // The welcome challenge: four steps in the first 7 days.
     await expect(page.getByText('Reto de bienvenida')).toBeVisible();
     await expect(page.getByText('0 de 4 hechos · quedan 7 días')).toBeVisible();
@@ -2456,7 +2472,7 @@ test('first week: welcome challenge, travel workouts and the trial offer', async
 test('december: the advent mini workout, how you feel today and the gym calculator', async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 11, 3, 10));
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
 
     // Dec 3: today's 10-minute mini workout and the "25 days to Christmas" challenge.
     await expect(page.getByText('25 días hasta Navidad 🎄')).toBeVisible();
@@ -2492,9 +2508,9 @@ test('december: the advent mini workout, how you feel today and the gym calculat
     await expect(page.getByRole('article', { name: '25 días hasta Navidad' })).toBeVisible();
 });
 
-test('guided: how an exercise is done, step by step; a workout left open asks what to do', async ({ page }) => {
+test('guided: how an exercise is done, step by step; a workout left open closes on its own', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('button', { name: 'Empezar entreno' }).click();
     await page.getByRole('button', { name: '¡Empezar!' }).click();
     await page.getByRole('button', { name: '¡Empezar ya!' }).click();
@@ -2509,7 +2525,8 @@ test('guided: how an exercise is done, step by step; a workout left open asks wh
     await how.getByRole('button', { name: 'Cerrar' }).click();
     await squat.getByRole('button', { name: 'Serie hecha' }).click();
 
-    // Left open since yesterday: opening it offers to save it.
+    // Left open since yesterday: the app saves and closes it on its own,
+    // without counting the hours it sat open.
     await page.evaluate(() => {
         const s = JSON.parse(localStorage.getItem('fitness-life:v1')!);
         const old = new Date(Date.now() - 26 * 3600_000).toISOString();
@@ -2519,10 +2536,14 @@ test('guided: how an exercise is done, step by step; a workout left open asks wh
         localStorage.setItem('fitness-life:v1', JSON.stringify(s));
     });
     await page.reload();
-    const ask = page.getByRole('alertdialog');
-    await expect(ask).toContainText('Tienes un entreno sin terminar');
-    await ask.getByRole('button', { name: 'Guardar y terminar' }).click();
-    await expect(page).toHaveURL(/sesion\//);
+    await expect(page.getByText('Tu entreno llevaba horas sin actividad: lo guardamos y lo cerramos por ti.')).toBeVisible();
+    const saved = await page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem('fitness-life:v1')!);
+        const last = s.sessions[0];
+        return { open: s.active !== null, minutes: (Date.parse(last.endedAt) - Date.parse(last.startedAt)) / 60_000 };
+    });
+    expect(saved.open).toBe(false);
+    expect(saved.minutes).toBeLessThan(60);
 });
 
 test('every health number links to its sources (App Store 1.4.1)', async ({ page }) => {
@@ -2532,7 +2553,7 @@ test('every health number links to its sources (App Store 1.4.1)', async ({ page
     await expect(page.getByRole('dialog', { name: 'Fuentes y referencias' }).getByRole('link', { name: /Mifflin/ })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver todas las fuentes' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Cerrar' }).click();
-    await page.getByRole('button', { name: 'Empezar con este plan' }).click();
+    await startPlan(page);
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
     // Calories and protein: the formula and the guidelines behind them.
     await page.getByRole('button', { name: 'Fuentes' }).first().click();

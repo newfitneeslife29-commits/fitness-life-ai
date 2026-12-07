@@ -186,11 +186,25 @@ export default function App() {
         document.addEventListener('visibilitychange', mark);
         return () => document.removeEventListener('visibilitychange', mark);
     }, []);
+    // A workout left open for hours (phone in the pocket, app forgotten) is
+    // closed on its own, so its clock doesn't keep running for days.
+    useEffect(() => {
+        const check = () => {
+            if (document.visibilityState !== 'visible') return;
+            const closed = actions.closeStaleWorkout();
+            if (closed) toast(t(closed === 'saved' ? 'workout.autoClosed' : 'workout.autoDiscarded'), 5000);
+        };
+        check();
+        document.addEventListener('visibilitychange', check);
+        const timer = window.setInterval(check, 5 * 60_000);
+        return () => { document.removeEventListener('visibilitychange', check); window.clearInterval(timer); };
+    }, []);
     if (!hasProfile) return <><Onboarding /><FeedbackHost /><PasswordRecovery />{splash}</>;
-    // People who used the app before accounts existed: offer one, once.
+    // Right after the plan questions (and people who used the app before
+    // accounts existed): offer an account, once, to keep the plan safe.
     if (askAccount) {
         const done = () => actions.setAuthPrompted();
-        return <><AuthScreen onDone={done} onSkip={done} /><FeedbackHost />{splash}</>;
+        return <><AuthScreen onDone={done} onSkip={done} savePlan={newUser} /><FeedbackHost />{splash}</>;
     }
     return (
         <>

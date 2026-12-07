@@ -26,13 +26,14 @@ const BACKDROPS = [
     { src: './covers/hombros-1.webp', position: '46% 30%' },
 ];
 
-// Name and goal → about you → day to day and injuries → experience → days →
-// where → weight goal → the plan.
-const STEPS = 8;
+// Name and goal → about you → day to day and injuries → experience and days →
+// where → weight goal (can be skipped) → the plan. The account is offered
+// after the plan (App.tsx), once there is something worth saving.
+const STEPS = 7;
 
 export default function Onboarding() {
     useStore(s => s.lang); // re-render when the language changes
-    // Welcome → (create account or sign in) → plan questions.
+    // Welcome → plan questions (or sign in, for someone who has an account).
     const signedIn = useStore(s => s.account !== null && s.account !== undefined);
     // Signed in with Apple (or Google): the name comes from there, it isn't asked.
     const account = useStore(s => s.account);
@@ -68,7 +69,9 @@ export default function Onboarding() {
     const programDays = adaptDays(program, limitations);
     const last = step === STEPS - 1;
     // Steps that need an answer before going on.
-    const blocked = (step === 1 && !parsed) || (step === 6 && goalValue === undefined);
+    // The weight goal can be left for later; a target written wrong can't.
+    const goalEmpty = weightGoal.dir !== 'mantener' && !weightGoal.target.trim();
+    const blocked = (step === 1 && !parsed) || (step === 5 && goalValue === undefined && !goalEmpty);
 
     const profileDraft = {
         name: (askName ? name : givenName).trim(), goal, level, daysPerWeek: days, setup, homeGear: setup === 'gimnasio' ? [] : homeGear, unit, activity, limitations,
@@ -84,7 +87,7 @@ export default function Onboarding() {
     if (stage === 'welcome') {
         return (
             <Welcome
-                onStart={() => { setUnit(getLang() === 'en' ? 'lbs' : 'kg'); setStage(authAvailable() ? 'signUp' : 'plan'); }}
+                onStart={() => { setUnit(getLang() === 'en' ? 'lbs' : 'kg'); setStage('plan'); }}
                 onSignIn={authAvailable() ? () => setStage('signIn') : undefined} />
         );
     }
@@ -153,12 +156,8 @@ export default function Onboarding() {
                             { value: 'intermedio', label: t('level.intermedio'), hint: t('level.intermedio.hint') },
                             { value: 'avanzado', label: t('level.avanzado'), hint: t('level.avanzado.hint') },
                         ]} />
-                    </>
-                )}
-                {step === 4 && (
-                    <>
-                        <h1 className="mb-2 text-2xl font-bold">{t('onboarding.daysQuestion')}</h1>
-                        <p className="mb-6 text-white/60">{t('onboarding.daysHint')}</p>
+                        <h2 className="mb-2 mt-8 text-xl font-bold">{t('onboarding.daysQuestion')}</h2>
+                        <p className="mb-4 text-white/60">{t('onboarding.daysHint')}</p>
                         <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t('settings.days')}>
                             {[2, 3, 4, 5, 6].map(d => (
                                 <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)}
@@ -169,7 +168,7 @@ export default function Onboarding() {
                         </div>
                     </>
                 )}
-                {step === 5 && (
+                {step === 4 && (
                     <>
                         <h1 className="mb-6 text-2xl font-bold">{t('onboarding.setupQuestion')}</h1>
                         <Choice label={t('settings.setup')} value={setup} onChange={setSetup} options={[
@@ -186,7 +185,7 @@ export default function Onboarding() {
                         )}
                     </>
                 )}
-                {step === 6 && (
+                {step === 5 && (
                     <>
                         <h1 className="mb-6 text-2xl font-bold">{t('weightGoal.question')}</h1>
                         <GoalFields value={weightGoal} onChange={setWeightGoal} currentKg={parsed?.weightKg ?? null} unit={unit} />
@@ -221,7 +220,9 @@ export default function Onboarding() {
                 {last ? (
                     <button className="btn-primary flex-1" onClick={finish}><Check size={18} /> {t('onboarding.start')}</button>
                 ) : (
-                    <button className="btn-primary flex-1" disabled={blocked} onClick={() => setStep(s => s + 1)}>{t('common.next')} <ArrowRight size={18} /></button>
+                    <button className="btn-primary flex-1" disabled={blocked} onClick={() => setStep(s => s + 1)}>
+                        {step === 5 && goalEmpty ? t('onboarding.skipGoal') : t('common.next')} <ArrowRight size={18} />
+                    </button>
                 )}
             </div>
         </main>

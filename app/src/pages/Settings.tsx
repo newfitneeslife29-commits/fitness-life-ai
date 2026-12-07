@@ -59,6 +59,7 @@ export default function Settings() {
     const premiumSwitch = (apply: (on: boolean) => void) => (on: boolean) => (premium ? apply(on) : navigate('/premium'));
     const plan = useStore(s => s.plan);
     const sessionsCount = useStore(s => s.sessions.length);
+    const signedIn = useStore(s => Boolean(s.account));
     const theme = useStore(s => s.theme ?? DEFAULT_THEME);
     const fileRef = useRef<HTMLInputElement>(null);
 
@@ -221,7 +222,7 @@ export default function Settings() {
 
             <Section title={t('settings.data')}>
                 <div className="card space-y-3 p-4">
-                    <p className="text-sm text-white/60">{tp('settings.dataInfo', sessionsCount)}</p>
+                    <p className="text-sm text-white/60">{tp(signedIn ? 'settings.dataInfoCloud' : 'settings.dataInfo', sessionsCount)}</p>
                     <div className="grid grid-cols-2 gap-2">
                         <button onClick={download} className="btn-ghost"><Download size={16} /> {t('settings.export')}</button>
                         <button onClick={() => fileRef.current?.click()} className="btn-ghost"><Upload size={16} /> {t('settings.import')}</button>
@@ -428,7 +429,7 @@ const PremiumCard = () => {
                     <p className="text-sm text-white/55">
                         {active
                             ? premium?.expiresAt ? t(premium.willRenew ? 'premium.renews' : 'premium.endsOn', { date: fmtDate(premium.expiresAt) }) : t('premium.noExpiry')
-                            : t('settings.premiumPitch', { price: fallbackPlan('annual').perMonth })}
+                            : t('settings.premiumPitch', { monthly: fallbackPlan('monthly').price, annual: fallbackPlan('annual').price })}
                     </p>
                 </div>
                 <ChevronRight className="shrink-0 text-white/40" />

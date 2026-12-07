@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Routine, Session } from '../store/types';
-import { activeSeconds, createActiveWorkout, endRest, finishWorkout, isBurnWorkout, restSeconds } from './workout';
+import { activeSeconds, createActiveWorkout, endRest, finishWorkout, isBurnWorkout, lastActivityAt, restSeconds, tidySession } from './workout';
 
 const routine: Routine = {
     id: 'r1',
@@ -47,7 +47,7 @@ describe('createActiveWorkout', () => {
 
 describe('finishWorkout', () => {
     it('keeps only completed sets and numbers them per exercise', () => {
-        const active = createActiveWorkout(routine, history);
+        const active = createActiveWorkout(routine, history, new Date('2026-10-07T18:00:00.000Z'));
         active.exercises[0].sets[0].done = true;
         active.exercises[0].sets[2].done = true;
         active.exercises[1].sets[1].done = true;
@@ -100,5 +100,47 @@ describe('active clock', () => {
         expect(isBurnWorkout(base, 'grasa')).toBe(true);
         expect(isBurnWorkout({ ...base, dayKey: 'premium-home-burn:0' })).toBe(true);
         expect(isBurnWorkout({ ...base, exercises: [{ ...base.exercises[0], exerciseId: 'caminadora' }] })).toBe(true);
+    });
+});
+
+describe('tidySession (a workout left open)', () => {
+    it('keeps a normal session as it is', () => {
+        expect(tidySession(history[0])).toBe(history[0]);
+    });
+    it('cuts the days a forgotten workout sat open to the time actually trained', () => {
+        const left: Session = { ...history[0], endedAt: '2026-10-06T06:21:00.000Z', activeSec: 400_000, restSec: 5_000 };
+        const fixed = tidySession(left);
+        const min = (Date.parse(fixed.endedAt) - Date.parse(fixed.startedAt)) / 60_000;
+        // 18:05 → 18:20 between the sets, plus 5 minutes before the first and after the last.
+        expect(min).toBe(25);
+        expect(fixed.startedAt).toBe('2026-10-01T18:00:00.000Z');
+        expect(fixed.activeSec).toBeLessThanOrEqual(25 * 60);
+        expect((fixed.activeSec ?? 0) + (fixed.restSec ?? 0)).toBeLessThanOrEqual(25 * 60);
+        expect(fixed.sets).toEqual(left.sets);
+    });
+    it('counts at most 15 minutes for a long gap between two sets', () => {
+        const left: Session = {
+            ...history[0], endedAt: '2026-10-03T19:00:00.000Z',
+            sets: [history[0].sets[0], { ...history[0].sets[1], completedAt: '2026-10-03T18:00:00.000Z' }],
+        };
+        const fixed = tidySession(left);
+        expect((Date.parse(fixed.endedAt) - Date.parse(fixed.startedAt)) / 60_000).toBe(5 + 15 + 5);
+    });
+    it('a session with no sets keeps at most 15 minutes', () => {
+        const fixed = tidySession({ ...history[0], sets: [], endedAt: '2026-10-05T19:00:00.000Z' });
+        expect((Date.parse(fixed.endedAt) - Date.parse(fixed.startedAt)) / 60_000).toBe(15);
+    });
+    it('an end before the start is repaired too', () => {
+        const fixed = tidySession({ ...history[0], endedAt: '2026-09-30T18:00:00.000Z' });
+        expect(Date.parse(fixed.endedAt)).toBeGreaterThanOrEqual(Date.parse(fixed.startedAt));
+    });
+});
+
+describe('lastActivityAt', () => {
+    it('is the last set done, or the start', () => {
+        const a = createActiveWorkout(routine, [], new Date('2026-10-01T18:00:00.000Z'));
+        expect(lastActivityAt(a)).toBe(Date.parse('2026-10-01T18:00:00.000Z'));
+        a.exercises[0].sets[0].completedAt = '2026-10-01T18:30:00.000Z';
+        expect(lastActivityAt(a)).toBe(Date.parse('2026-10-01T18:30:00.000Z'));
     });
 });

@@ -329,9 +329,6 @@ const Stat = ({ icon, label, value }: { icon: ReactNode; label: string; value: s
     </div>
 );
 
-// A workout untouched this long was left open: opening it asks what to do.
-const STALE_AFTER_MS = 6 * 3600_000;
-
 // Guided (full screen, one exercise at a time) or the list of every set.
 const VIEW_KEY = 'fitness-life:workout-view';
 const savedView = (): 'guided' | 'list' => {
@@ -389,28 +386,6 @@ export default function Workout() {
     }, [restEndsAt]);
     useEffect(() => () => void endRestLive(), []);
 
-    const staleChecked = useRef(false);
-    useEffect(() => {
-        if (!active || staleChecked.current) return;
-        staleChecked.current = true;
-        const last = Math.max(Date.parse(active.startedAt), ...active.exercises.flatMap(e => e.sets).map(s => (s.completedAt ? Date.parse(s.completedAt) : 0)));
-        if (!Number.isFinite(last) || Date.now() - last < STALE_AFTER_MS) return;
-        const anyDone = active.exercises.some(e => e.sets.some(s => s.done));
-        const date = new Date(active.startedAt).toLocaleDateString(document.documentElement.lang || undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-        void confirm({
-            title: t('workout.stale.title'), message: t('workout.stale.message', { date }),
-            confirmLabel: anyDone ? t('workout.stale.save') : t('common.discard'), cancelLabel: t('today.continue'),
-        }).then(ok => {
-            if (!ok) return;
-            if (!anyDone) {
-                actions.discardWorkout();
-                return;
-            }
-            finishing.current = true;
-            const id = actions.finishWorkout();
-            navigate(id ? `/sesion/${id}?nuevo=1` : '/', { replace: true });
-        });
-    }, [active?.id]);
     if (!active) return null;
 
     const sets = active.exercises.flatMap(e => e.sets);
