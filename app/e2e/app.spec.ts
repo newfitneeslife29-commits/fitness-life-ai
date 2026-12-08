@@ -277,6 +277,8 @@ test('full exercise library: search in two languages, steps, animation, and add 
     const item = page.locator('a[href$="/ejercicios/lib-3-4-sit-up"]');
     await expect(item).toBeVisible();
     await item.click();
+    await expect(page).toHaveURL(/\/ejercicios\/lib-3-4-sit-up$/);
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Ejercicios');
 
     const name = (await page.getByRole('heading', { level: 1 }).textContent())!.trim();
     expect(name.length).toBeGreaterThan(3);
