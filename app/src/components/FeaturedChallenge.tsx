@@ -53,10 +53,10 @@ export const FeaturedInvite = ({ onClose }: { onClose: () => void }) => {
         <div role="dialog" aria-modal aria-labelledby="featured-title" className="fixed inset-0 z-50 flex flex-col bg-ink px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(2rem+env(safe-area-inset-top))]">
             <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                 <div className="absolute -left-20 -top-24 h-80 w-80 rounded-full bg-brand/40 blur-3xl" />
-                <div className="absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-violet-600/30 blur-3xl" />
+                <div className="absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-orange-600/30 blur-3xl" />
             </div>
             <div className="relative flex flex-1 flex-col items-center justify-center text-center">
-                <span className="mb-6 flex h-28 w-28 items-center justify-center rounded-[2rem] bg-gradient-to-br from-brand to-rose-500 text-6xl shadow-xl shadow-brand/40" aria-hidden>{def.emoji}</span>
+                <span className="mb-6 flex h-28 w-28 items-center justify-center rounded-[2rem] bg-gradient-to-br from-brand to-orange-600 text-6xl shadow-xl shadow-brand/40" aria-hidden>{def.emoji}</span>
                 <p className="text-sm font-bold uppercase tracking-widest text-brand">{t('featured.eyebrow')}</p>
                 <h1 id="featured-title" className="mt-2 text-4xl font-black tracking-tight">{challengeName(def.id)}</h1>
                 <p className="mt-3 max-w-xs text-lg text-white/75">{challengeGoal(def.id)}</p>
@@ -87,7 +87,7 @@ export const FeaturedCard = ({ placement }: { placement: 'top' | 'progress' }) =
 
     if (!mine) {
         return (
-            <section aria-label={challengeName(def.id)} className="welcome-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-orange-500 to-rose-500 p-4 text-snow shadow-lg shadow-brand/30">
+            <section aria-label={challengeName(def.id)} className="welcome-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-orange-500 to-orange-600 p-4 text-snow shadow-lg shadow-brand/30">
                 <div className="flex items-center gap-3">
                     <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-snow/20 text-3xl" aria-hidden>{def.emoji}</span>
                     <span className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export const FeaturedCard = ({ placement }: { placement: 'top' | 'progress' }) =
     return (
         <Link to="/retos" aria-label={challengeName(def.id)} className="card block p-4 active:scale-[0.99]">
             <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-rose-500 text-2xl" aria-hidden>{def.emoji}</span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-orange-600 text-2xl" aria-hidden>{def.emoji}</span>
                 <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{challengeName(def.id)}</span>
                     <span className="block text-sm text-white/60">

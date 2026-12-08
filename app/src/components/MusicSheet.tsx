@@ -6,7 +6,7 @@ import { actions, useStore } from '../store/store';
 import { toast } from './feedback';
 import { Sheet } from './ui';
 
-const COLORS: Record<string, string> = { spotify: 'bg-[#1DB954] text-ink', apple: 'bg-gradient-to-br from-rose-500 to-pink-500 text-snow', youtube: 'bg-red-600 text-snow' };
+const COLORS: Record<string, string> = { spotify: 'bg-[#1DB954] text-ink', apple: 'bg-gradient-to-br from-orange-500 to-orange-600 text-snow', youtube: 'bg-red-600 text-snow' };
 
 // Music for the workout: the music apps, and the person's own playlist.
 export const MusicButton = ({ className = '' }: { className?: string }) => {

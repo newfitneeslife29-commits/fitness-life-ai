@@ -22,9 +22,9 @@ import { SourcesLink } from '../components/SourcesLink';
 // (recorded with GPS or typed in) and walking plans.
 
 const KINDS: { kind: CardioKind; icon: ReactNode; gradient: string }[] = [
-    { kind: 'walk', icon: <Footprints size={22} />, gradient: 'from-emerald-500 to-teal-500 shadow-emerald-500/30' },
-    { kind: 'bike', icon: <Bike size={22} />, gradient: 'from-sky-500 to-indigo-500 shadow-sky-500/30' },
-    { kind: 'run', icon: <Zap size={22} />, gradient: 'from-orange-500 to-rose-500 shadow-orange-500/30' },
+    { kind: 'walk', icon: <Footprints size={22} />, gradient: 'from-orange-500 to-orange-600 shadow-orange-500/30' },
+    { kind: 'bike', icon: <Bike size={22} />, gradient: 'from-orange-500 to-orange-600 shadow-orange-500/30' },
+    { kind: 'run', icon: <Zap size={22} />, gradient: 'from-orange-500 to-orange-600 shadow-orange-500/30' },
 ];
 
 const dayShort = (d: Date) => d.toLocaleDateString(locale(), { weekday: 'narrow' });
@@ -137,7 +137,7 @@ const StepsHistory = ({ onEdit }: { onEdit: (day: string) => void }) => {
             <div className="flex gap-1 p-2">
                 {([7, 30] as const).map(n => (
                     <button key={n} onClick={() => { setRange(n); setMore(false); }}
-                        className={`flex-1 rounded-xl py-2 text-sm font-semibold transition ${range === n ? 'bg-emerald-500 text-snow shadow-md shadow-emerald-500/30' : 'text-white/60 hover:bg-ink-3'}`}>
+                        className={`flex-1 rounded-xl py-2 text-sm font-semibold transition ${range === n ? 'bg-orange-500 text-snow shadow-md shadow-orange-500/30' : 'text-white/60 hover:bg-ink-3'}`}>
                         {t('steps.range', { n })}
                     </button>
                 ))}
@@ -163,17 +163,17 @@ const StepsHistory = ({ onEdit }: { onEdit: (day: string) => void }) => {
                             <button onClick={() => onEdit(d)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-ink-3">
                                 <span className="w-28 shrink-0 truncate text-sm font-medium">{dayTitle(d)}</span>
                                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink-4">
-                                    <span className={`block h-full rounded-full ${v >= goal ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-emerald-500/50'}`} style={{ width: `${Math.max(v ? 3 : 0, (v / max) * 100)}%` }} />
+                                    <span className={`block h-full rounded-full ${v >= goal ? 'bg-gradient-to-r from-orange-500 to-orange-500' : 'bg-orange-500/50'}`} style={{ width: `${Math.max(v ? 3 : 0, (v / max) * 100)}%` }} />
                                 </span>
                                 <span className="w-16 shrink-0 text-right text-sm font-bold tabular-nums">{v ? fmtNumber(v) : '–'}</span>
-                                {v >= goal ? <Check size={16} className="shrink-0 text-emerald-400" /> : <Pencil size={14} className="shrink-0 text-white/30" />}
+                                {v >= goal ? <Check size={16} className="shrink-0 text-orange-400" /> : <Pencil size={14} className="shrink-0 text-white/30" />}
                             </button>
                         </li>
                     );
                 })}
             </ul>
             {!more && (
-                <button onClick={() => setMore(true)} className="w-full border-t border-line py-3 text-sm font-semibold text-emerald-400 hover:bg-ink-3">
+                <button onClick={() => setMore(true)} className="w-full border-t border-line py-3 text-sm font-semibold text-orange-400 hover:bg-ink-3">
                     {t('steps.seeMore', { n: HISTORY_DAYS })}
                 </button>
             )}
@@ -203,16 +203,16 @@ const StepsCard = ({ onLog }: { onLog: () => void }) => {
 
     return (
         <div className="card overflow-hidden">
-            <div className="flex items-center gap-4 bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-transparent p-4">
+            <div className="flex items-center gap-4 bg-gradient-to-br from-orange-500/20 via-orange-500/10 to-transparent p-4">
                 <div className="relative h-32 w-32 shrink-0">
                     <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden>
                         <circle cx={60} cy={60} r={r} fill="none" className="stroke-ink-4" strokeWidth={12} />
                         <circle cx={60} cy={60} r={r} fill="none" strokeWidth={12} strokeLinecap="round" stroke="url(#steps-grad)"
                             strokeDasharray={`${pct * c} ${c}`} className="transition-[stroke-dasharray] duration-700" />
-                        <defs><linearGradient id="steps-grad"><stop offset="0%" stopColor="#10b981" /><stop offset="100%" stopColor="#2dd4bf" /></linearGradient></defs>
+                        <defs><linearGradient id="steps-grad"><stop offset="0%" stopColor="#f26b1d" /><stop offset="100%" stopColor="#fdba74" /></linearGradient></defs>
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <Footprints size={18} className="text-emerald-400" />
+                        <Footprints size={18} className="text-orange-400" />
                         <span className="text-2xl font-extrabold tabular-nums" aria-label={t('steps.todayLabel', { n: fmtNumber(steps) })}>{fmtNumber(steps)}</span>
                         <span className="text-[11px] text-white/50">{t('steps.of', { goal: fmtNumber(goal) })}</span>
                     </div>
@@ -220,12 +220,12 @@ const StepsCard = ({ onLog }: { onLog: () => void }) => {
                 <div className="min-w-0 flex-1 space-y-2">
                     <p className="text-lg font-bold leading-tight">{steps >= goal ? t('steps.goalDone') : t('steps.toGo', { n: fmtNumber(goal - steps) })}</p>
                     <p className="text-sm text-white/60">≈ {fmtDist(meters, unit)}</p>
-                    <button onClick={onLog} className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-sm font-bold text-snow shadow-md shadow-emerald-500/30"><Plus size={15} /> {t('steps.log')}</button>
-                    {!state.walkPlan && <button onClick={() => setEditGoal(true)} className="block text-sm font-semibold text-emerald-400">{t('steps.changeGoal')}</button>}
+                    <button onClick={onLog} className="flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1.5 text-sm font-bold text-snow shadow-md shadow-orange-500/30"><Plus size={15} /> {t('steps.log')}</button>
+                    {!state.walkPlan && <button onClick={() => setEditGoal(true)} className="block text-sm font-semibold text-orange-400">{t('steps.changeGoal')}</button>}
                 </div>
             </div>
             <div className="px-4 pb-4">
-                <WeekBars values={week} goal={goal} color="bg-gradient-to-t from-emerald-500 to-teal-400" label={v => fmtNumber(v)} />
+                <WeekBars values={week} goal={goal} color="bg-gradient-to-t from-orange-500 to-orange-500" label={v => fmtNumber(v)} />
             </div>
             {!counting && (
                 <div className="border-t border-line p-4 text-sm">
@@ -283,9 +283,9 @@ const WalkPlanCard = () => {
     if (!plan || !status || !def) {
         return (
             <>
-                <button onClick={() => setChoosing(true)} className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-lime-500 to-emerald-500 p-4 text-left text-snow shadow-lg shadow-emerald-500/25 active:scale-[0.99]">
+                <button onClick={() => setChoosing(true)} className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 p-4 text-left text-snow shadow-lg shadow-orange-500/25 active:scale-[0.99]">
                     <Photo photo={movePhoto('correr-7')} />
-                    <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-emerald-700/95 via-emerald-600/80 to-lime-500/35" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-orange-700/95 via-orange-600/80 to-orange-600/35" />
                     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/20 backdrop-blur"><Route size={22} /></span>
                     <span className="relative min-w-0 flex-1">
                         <span className="block font-bold">{t('walkPlan.ctaTitle')}</span>
@@ -300,14 +300,14 @@ const WalkPlanCard = () => {
 
     return (
         <div className="card overflow-hidden">
-            <div className="relative flex min-h-[9rem] flex-col justify-end overflow-hidden bg-emerald-800 p-4 text-snow">
+            <div className="relative flex min-h-[9rem] flex-col justify-end overflow-hidden bg-orange-800 p-4 text-snow">
                 <Photo photo={movePhoto('correr-7')} />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-emerald-900/10" />
-                <p className="relative text-xs font-semibold uppercase tracking-wide text-emerald-300">{t('walkPlan.week', { n: status.week + 1, of: def.weeks.length })}</p>
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-orange-950/10" />
+                <p className="relative text-xs font-semibold uppercase tracking-wide text-orange-300">{t('walkPlan.week', { n: status.week + 1, of: def.weeks.length })}</p>
                 <p className="relative text-lg font-bold">{l10n(def.name)}</p>
                 <div className="relative mt-2 flex gap-1.5" aria-label={t('walkPlan.doneOf', { n: status.doneThisWeek, of: status.spec.walks })}>
                     {Array.from({ length: status.spec.walks }, (_, i) => (
-                        <span key={i} className={`h-2 flex-1 rounded-full ${i < status.doneThisWeek ? 'bg-emerald-400' : 'bg-snow/25'}`} />
+                        <span key={i} className={`h-2 flex-1 rounded-full ${i < status.doneThisWeek ? 'bg-orange-400' : 'bg-snow/25'}`} />
                     ))}
                 </div>
             </div>
@@ -320,7 +320,7 @@ const WalkPlanCard = () => {
                     <>
                         <p className="font-semibold">{t('walkPlan.today', { n: status.walk + 1, min: status.spec.minutes })}</p>
                         <p className="text-sm text-white/60">{status.spec.intervals ? t('walkPlan.intervals') : t('walkPlan.brisk')} · {t('walkPlan.stepGoal', { n: fmtNumber(status.spec.steps) })}</p>
-                        <button onClick={start} className="btn-primary mt-3 w-full bg-emerald-500 hover:bg-emerald-600"><Play size={16} fill="currentColor" /> {t('walkPlan.start')}</button>
+                        <button onClick={start} className="btn-primary mt-3 w-full bg-orange-500 hover:bg-orange-600"><Play size={16} fill="currentColor" /> {t('walkPlan.start')}</button>
                     </>
                 )}
                 <button onClick={() => setChoosing(true)} className="mt-3 text-sm font-semibold text-white/50 hover:text-white">{t('walkPlan.change')}</button>
@@ -347,7 +347,7 @@ const SleepSheet = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                 <label className="block"><span className="label mb-1 block">{t('sleep.bed')}</span><input type="time" value={bed} onChange={e => setBed(e.target.value)} className={`${input} w-full`} /></label>
                 <label className="block"><span className="label mb-1 block">{t('sleep.wake')}</span><input type="time" value={wake} onChange={e => setWake(e.target.value)} className={`${input} w-full`} /></label>
             </div>
-            <p className="mt-4 text-center text-3xl font-extrabold tabular-nums text-indigo-300">{t('sleep.hours', { h: hours(entry.minutes) })}</p>
+            <p className="mt-4 text-center text-3xl font-extrabold tabular-nums text-orange-300">{t('sleep.hours', { h: hours(entry.minutes) })}</p>
             <button className="btn-primary mt-4 w-full" onClick={save}>{t('common.save')}</button>
         </Sheet>
     );
@@ -365,8 +365,8 @@ const SleepCard = () => {
     const rating = last ? sleepRating(last.minutes) : null;
     return (
         <div className="card overflow-hidden">
-            <div className="flex items-center gap-4 bg-gradient-to-br from-indigo-500/25 via-violet-500/10 to-transparent p-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/25 text-indigo-300"><Moon size={28} /></span>
+            <div className="flex items-center gap-4 bg-gradient-to-br from-orange-500/25 via-orange-500/10 to-transparent p-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-500/25 text-orange-300"><Moon size={28} /></span>
                 <div className="min-w-0 flex-1">
                     {last ? (
                         <>
@@ -380,11 +380,11 @@ const SleepCard = () => {
                         </>
                     )}
                 </div>
-                <button onClick={() => setOpen(true)} aria-label={t('sleep.logTitle')} className="rounded-full bg-indigo-500 p-2.5 text-snow shadow-lg shadow-indigo-500/30"><Plus size={20} /></button>
+                <button onClick={() => setOpen(true)} aria-label={t('sleep.logTitle')} className="rounded-full bg-orange-500 p-2.5 text-snow shadow-lg shadow-orange-500/30"><Plus size={20} /></button>
             </div>
             {logged.length > 0 && (
                 <div className="px-4 pb-4">
-                    <WeekBars values={week} goal={8 * 60} color="bg-gradient-to-t from-indigo-500 to-violet-400" label={v => `${hours(v)} h`} />
+                    <WeekBars values={week} goal={8 * 60} color="bg-gradient-to-t from-orange-500 to-orange-500" label={v => `${hours(v)} h`} />
                     <p className="mt-3 text-sm text-white/60">{t('sleep.average', { h: hours(avg) })}</p>
                 </div>
             )}
@@ -480,9 +480,9 @@ export default function Move() {
     };
     return (
         <div className="space-y-6 pb-4">
-            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-700 px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-teal-600/25">
+            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-orange-600 via-orange-600 to-orange-800 px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-orange-600/25">
                 <Photo photo={moveHero()} />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-emerald-700/85 via-teal-600/45 to-sky-700/15" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-orange-700/85 via-orange-600/45 to-orange-800/15" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
                 <button onClick={() => navigate(-1)} aria-label={t('common.back')} className="relative -ml-2 rounded-lg p-2 text-snow/80 hover:bg-snow/10"><ChevronLeft size={22} /></button>
                 <h1 className="relative mt-10 text-3xl font-extrabold tracking-tight drop-shadow">{t('move.title')}</h1>
@@ -491,7 +491,7 @@ export default function Move() {
 
             {active && (
                 <Section>
-                    <button onClick={() => navigate('/cardio')} className="flex w-full items-center gap-3 rounded-2xl bg-emerald-500 p-4 text-left font-semibold text-snow shadow-lg shadow-emerald-500/30">
+                    <button onClick={() => navigate('/cardio')} className="flex w-full items-center gap-3 rounded-2xl bg-orange-500 p-4 text-left font-semibold text-snow shadow-lg shadow-orange-500/30">
                         <span className="h-3 w-3 animate-pulse rounded-full bg-snow" /> {t('cardio.inProgress', { kind: t(`cardio.kind.${active.kind}`) })}
                         <ChevronRight className="ml-auto" />
                     </button>

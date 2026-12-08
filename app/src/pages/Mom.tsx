@@ -99,9 +99,9 @@ export default function Mom() {
 
     return (
         <div className="space-y-5 pb-4">
-            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-rose-400 via-pink-500 to-violet-600 px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-pink-500/25">
+            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-orange-400 via-orange-500 to-orange-700 px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-orange-500/25">
                 <Photo photo={{ ...namedCover('mujer-disco'), position: '52% 20%' }} className="opacity-40" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-rose-400/70 via-pink-500/60 to-violet-600/70" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-orange-400/70 via-orange-500/60 to-orange-700/70" />
                 <button onClick={() => navigate(-1)} aria-label={t('common.back')} className="relative -ml-2 rounded-lg p-2 text-snow/85 hover:bg-snow/10"><ChevronLeft size={22} /></button>
                 <span className="relative mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-snow/20 backdrop-blur"><Baby size={26} /></span>
                 <h1 className="relative mt-3 text-3xl font-extrabold tracking-tight drop-shadow">{t('mom.title')}</h1>

@@ -69,7 +69,7 @@ const MacroBar = ({ label, eaten, target, color }: { label: string; eaten: numbe
 );
 
 const Summary = ({ totals, targets, onEdit }: { totals: Macros; targets: Macros; onEdit: () => void }) => (
-    <div className="card bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent p-4">
+    <div className="card bg-gradient-to-br from-orange-500/10 via-transparent to-transparent p-4">
         <div className="flex items-center gap-4">
             <KcalRing eaten={totals.kcal} target={targets.kcal} />
             <div className="min-w-0 flex-1 space-y-2.5">
@@ -622,9 +622,9 @@ export default function Nutrition() {
                 <div className="mt-3 grid grid-cols-4 gap-2">
                     <QuickAction label={t('nutrition.qa.photo')} icon={<Camera size={20} />} color="from-brand to-amber-500 shadow-brand/30" premium={!photoTry}
                         onClick={() => (photoTry ? setAdding(true) : navigate('/premium'))} />
-                    <QuickAction label={t('nutrition.qa.add')} icon={<Plus size={20} />} color="from-emerald-500 to-teal-500 shadow-emerald-500/30" onClick={() => setAdding(true)} />
-                    <QuickAction label={t('nutrition.qa.scan')} icon={<ScanBarcode size={20} />} color="from-violet-500 to-indigo-500 shadow-violet-500/30" to="/nutricion/alimentos?escanear=1" />
-                    <QuickAction label={t('nutrition.qa.water')} icon={<Droplets size={20} />} color="from-sky-500 to-cyan-500 shadow-sky-500/30"
+                    <QuickAction label={t('nutrition.qa.add')} icon={<Plus size={20} />} color="from-orange-500 to-orange-600 shadow-orange-500/30" onClick={() => setAdding(true)} />
+                    <QuickAction label={t('nutrition.qa.scan')} icon={<ScanBarcode size={20} />} color="from-orange-500 to-orange-600 shadow-orange-500/30" to="/nutricion/alimentos?escanear=1" />
+                    <QuickAction label={t('nutrition.qa.water')} icon={<Droplets size={20} />} color="from-orange-500 to-orange-600 shadow-orange-500/30"
                         onClick={() => { actions.addWater(localDay(day), GLASS_ML); toast(t('nutrition.qa.waterDone')); }} />
                 </div>
             </Section>
@@ -659,7 +659,7 @@ export default function Nutrition() {
             <Section title={t('freePlans.title')} action={<SourcesLink topics={['calories', 'food']} />}>
                 <Link to="/nutricion/planes" className="card relative flex min-h-[7.5rem] items-end overflow-hidden p-4 text-snow active:scale-[0.99]">
                     <Photo photo={{ src: './food/plato-7.webp', position: '50% 50%' }} />
-                    <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-emerald-800/90 via-emerald-700/60 to-transparent" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-orange-800/90 via-orange-700/60 to-transparent" />
                     <span className="relative min-w-0 flex-1">
                         <span className="mb-1 inline-block rounded-full bg-snow/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">{t('mom.free')}</span>
                         <span className="block text-lg font-bold">{t('freePlans.card')}</span>

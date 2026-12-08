@@ -1,19 +1,20 @@
-import { ChevronLeft, Share2, Trash2, Trophy } from 'lucide-react';
+import { ChevronLeft, Flame, Share2, Trash2, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { confirm, toast } from '../components/feedback';
+import { confirm } from '../components/feedback';
 import { Medal } from '../components/Medal';
 import { PremiumNudge } from '../components/PremiumNudge';
+import { WorkoutShareSheet, type WorkoutCard } from '../components/WorkoutShare';
 import { Section, Stat } from '../components/ui';
 import { exerciseName, getExercise } from '../data/exercises';
 import { t, tp } from '../i18n';
 import { sessionName } from '../lib/names';
 import { ACHIEVEMENTS, achievementDescription, achievementTitle, unlockedAchievements } from '../lib/achievements';
 import { fmtClock, fmtDate, fmtNumber, fmtVolume, fmtWeight } from '../lib/format';
-import { shareText } from '../lib/native';
 import { maybeAskReview } from '../lib/review';
 import { kgToDisplay, newRecords, volume } from '../lib/progression';
 import { durationMin } from '../lib/stats';
+import { useStreak } from '../lib/streak';
 import { actions, useStore } from '../store/store';
 
 const kindLabel = (kind: 'e1rm' | 'peso' | 'reps') => t(`record.${kind}`);
@@ -29,6 +30,8 @@ export default function SessionDetail() {
     const index = sessions.findIndex(s => s.id === id);
     const session = sessions[index];
     const [notes, setNotes] = useState(session?.notes ?? '');
+    const [sharing, setSharing] = useState(false);
+    const streak = useStreak().activeStreak;
 
     // Medals earned with this very session.
     const medals = useMemo(() => {
@@ -65,16 +68,21 @@ export default function SessionDetail() {
     const byExercise = new Map<string, typeof session.sets>();
     for (const set of session.sets) byExercise.set(set.exerciseId, [...(byExercise.get(set.exerciseId) ?? []), set]);
 
-    const share = async () => {
-        const lines = [
-            `${sessionName(session)} · ${fmtDate(session.startedAt)}`,
-            `${durationMin(session)} min · ${fmtVolume(volume(session.sets), unit)} · ${tp('common.sets', session.sets.length)}`,
-            ...records.map(r => `${t('session.record')}: ${exerciseName(r.exerciseId)} (${kindLabel(r.kind)})`),
-            t('session.loggedWith'),
-        ];
-        const result = await shareText(t('session.shareTitle'), lines.join('\n'));
-        if (result === 'copied') toast(t('session.copied'));
-        if (result === 'failed') toast(t('session.shareFailed'));
+    // The best set of the record's exercise, for the card.
+    const top = records[0];
+    const topSets = top ? byExercise.get(top.exerciseId) ?? [] : [];
+    const topSet = topSets.reduce<(typeof topSets)[number] | undefined>((best, s) => (!best || s.weightKg > best.weightKg || (s.weightKg === best.weightKg && s.reps > best.reps) ? s : best), undefined);
+    const topValue = topSet ? (topSet.weightKg > 0 ? `${fmtWeight(topSet.weightKg, unit)} × ${topSet.reps}` : `${topSet.reps} ${t('unit.reps')}`) : '';
+    const stats = [
+        { value: `${durationMin(session)} min`, label: t('stat.duration') },
+        { value: fmtVolume(volume(session.sets), unit), label: t('stat.volume') },
+        { value: String(session.sets.length), label: t('stat.sets') },
+    ];
+    const card: WorkoutCard = {
+        title: sessionName(session),
+        streak: isNew && streak > 0 ? { value: String(streak), label: tp('session.streak', streak) } : undefined,
+        record: top ? { label: t('session.newRecord'), name: exerciseName(top.exerciseId), value: topValue } : undefined,
+        stats,
     };
 
     const remove = async () => {
@@ -90,18 +98,49 @@ export default function SessionDetail() {
                     <ChevronLeft size={22} />
                 </button>
                 <div className="min-w-0 flex-1">
-                    {isNew && <p className="label text-good">{t('session.saved')}</p>}
-                    <h1 className="truncate text-xl font-bold">{sessionName(session)}</h1>
+                    {!isNew && <h1 className="truncate text-2xl">{sessionName(session)}</h1>}
                     <p className="text-sm text-white/50">{fmtDate(session.startedAt)}</p>
                 </div>
             </header>
 
+            {/* Just saved: a celebration worth sharing, streak and record big. */}
+            {isNew && (
+                <Section>
+                    <div className="relative overflow-hidden rounded-3xl border border-brand/30 bg-ink-2 p-5">
+                        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
+                        <p className="label relative text-brand">{t('session.saved')}</p>
+                        <h1 className="relative mt-1 text-4xl uppercase leading-none">{sessionName(session)}</h1>
+                        {streak > 0 && (
+                            <div className="relative mt-5 flex items-end gap-2">
+                                <Flame size={46} className="mb-1 fill-brand text-brand" aria-hidden />
+                                <span className="font-display text-7xl leading-[0.85] text-brand">{streak}</span>
+                                <span className="pb-1 text-sm font-semibold uppercase tracking-wide text-white/70">{tp('session.streak', streak)}</span>
+                            </div>
+                        )}
+                        {top && (
+                            <div className="relative mt-4 flex items-center gap-3 rounded-2xl bg-brand/15 p-3">
+                                <Trophy size={28} className="shrink-0 text-brand" aria-hidden />
+                                <div className="min-w-0">
+                                    <p className="label text-brand">{t('session.newRecord')}</p>
+                                    <p className="truncate font-display text-2xl leading-tight">{exerciseName(top.exerciseId)}</p>
+                                    <p className="text-sm text-white/70">{topValue}</p>
+                                </div>
+                            </div>
+                        )}
+                        <div className="relative mt-4 grid grid-cols-3 gap-2">
+                            {stats.map(s => <Stat key={s.label} value={s.value} label={s.label} big />)}
+                        </div>
+                        <button onClick={() => setSharing(true)} className="btn-primary relative mt-4 w-full"><Share2 size={18} /> {t('session.shareCard')}</button>
+                    </div>
+                </Section>
+            )}
+
             <Section>
-                <div className={`grid grid-cols-3 gap-2 ${isNew ? 'rounded-3xl bg-gradient-to-br from-good/20 via-brand/10 to-transparent p-2' : ''}`}>
-                    <Stat value={`${durationMin(session)} min`} label={t('stat.duration')} big={isNew} />
-                    <Stat value={fmtVolume(volume(session.sets), unit)} label={t('stat.volume')} big={isNew} />
-                    <Stat value={session.sets.length} label={t('stat.sets')} big={isNew} />
-                </div>
+                {!isNew && (
+                    <div className="grid grid-cols-3 gap-2">
+                        {stats.map(s => <Stat key={s.label} value={s.value} label={s.label} />)}
+                    </div>
+                )}
                 {session.activeSec !== undefined && (
                     <div className="mt-2 grid grid-cols-2 gap-2">
                         <Stat value={fmtClock(session.activeSec)} label={t('workout.activeTime')} />
@@ -130,8 +169,8 @@ export default function SessionDetail() {
                 <Section title={t('section.records')}>
                     <ul className="space-y-2">
                         {records.map(r => (
-                            <li key={r.exerciseId} className="card flex items-center gap-3 border-yellow-400/30 bg-yellow-400/5 p-3">
-                                <Trophy className="shrink-0 text-yellow-300" size={20} />
+                            <li key={r.exerciseId} className="card flex items-center gap-3 border-brand/30 bg-brand/5 p-3">
+                                <Trophy className="shrink-0 text-brand" size={20} />
                                 <span className="text-sm"><b>{exerciseName(r.exerciseId)}</b>: {kindLabel(r.kind)}</span>
                             </li>
                         ))}
@@ -170,7 +209,7 @@ export default function SessionDetail() {
 
             <Section>
                 <div className="space-y-2">
-                    <button onClick={share} className="btn-ghost w-full"><Share2 size={16} /> {t('common.share')}</button>
+                    {!isNew && <button onClick={() => setSharing(true)} className="btn-ghost w-full"><Share2 size={16} /> {t('common.share')}</button>}
                     {isNew ? (
                         <Link to="/" className="btn-primary w-full">{t('common.done')}</Link>
                     ) : (
@@ -178,6 +217,7 @@ export default function SessionDetail() {
                     )}
                 </div>
             </Section>
+            <WorkoutShareSheet card={card} open={sharing} onClose={() => setSharing(false)} />
         </div>
     );
 }

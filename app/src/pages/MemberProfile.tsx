@@ -112,12 +112,12 @@ export default function MemberProfile() {
 
     return (
         <div className="space-y-5 pb-4">
-            <header className="bleed-top relative overflow-hidden bg-gradient-to-br from-brand via-rose-500 to-fuchsia-600 px-4 pb-14 pt-[calc(0.75rem+env(safe-area-inset-top))] text-snow">
+            <header className="bleed-top relative overflow-hidden bg-gradient-to-br from-brand via-orange-500 to-orange-700 px-4 pb-14 pt-[calc(0.75rem+env(safe-area-inset-top))] text-snow">
                 <div aria-hidden className="absolute -right-8 -top-12 h-44 w-44 rounded-full bg-snow/15 blur-2xl" />
                 <button onClick={() => navigate(-1)} aria-label={t('common.back')} className="relative -ml-2 rounded-lg p-2 text-snow/85 hover:bg-snow/10"><ChevronLeft size={22} /></button>
             </header>
             <div className="-mt-16 px-4 text-center">
-                <span className="inline-block rounded-full bg-gradient-to-tr from-amber-400 via-brand to-fuchsia-500 p-1">
+                <span className="inline-block rounded-full bg-gradient-to-tr from-amber-400 via-brand to-orange-600 p-1">
                     <span className="block rounded-full bg-ink p-1"><Avatar src={profile?.author.avatarUrl} name={name || ' '} size={96} /></span>
                 </span>
                 <h1 className="mt-2 flex items-center justify-center gap-1.5 text-2xl font-extrabold">
@@ -139,7 +139,7 @@ export default function MemberProfile() {
                 )}
                 {profile && !mine && (
                     <button onClick={() => void toggleFollow()} disabled={busy}
-                        className={`mx-auto mt-4 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl py-2.5 font-semibold ${profile.myFollow === 'none' ? 'bg-gradient-to-r from-brand to-rose-500 text-snow shadow-lg shadow-brand/30' : 'bg-ink-3 text-white'}`}>
+                        className={`mx-auto mt-4 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl py-2.5 font-semibold ${profile.myFollow === 'none' ? 'bg-gradient-to-r from-brand to-orange-600 text-snow shadow-lg shadow-brand/30' : 'bg-ink-3 text-white'}`}>
                         {profile.myFollow === 'accepted' ? <UserCheck size={18} /> : <UserPlus size={18} />} {followLabel}
                     </button>
                 )}

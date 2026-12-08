@@ -37,11 +37,11 @@ const ROWS: [string, Cell, Cell][] = [
 const PLAN_IDS: PlanId[] = ['annual', 'monthly'];
 // What Premium gets you, in plain words: what it is and what it does for you.
 const BENEFITS = [
-    { icon: Bot, key: 'trainer', to: '/entrenador', color: 'from-violet-500 to-indigo-600' },
-    { icon: UtensilsCrossed, key: 'meal', to: '/nutricion', color: 'from-emerald-500 to-teal-600' },
+    { icon: Bot, key: 'trainer', to: '/entrenador', color: 'from-orange-500 to-orange-700' },
+    { icon: UtensilsCrossed, key: 'meal', to: '/nutricion', color: 'from-orange-500 to-orange-700' },
     { icon: Camera, key: 'photo', to: '/nutricion', color: 'from-brand to-amber-500' },
-    { icon: Sparkles, key: 'routines', to: '/entrenador', color: 'from-fuchsia-500 to-pink-600' },
-    { icon: Mic, key: 'hands', to: '/rutinas', color: 'from-sky-500 to-blue-600' },
+    { icon: Sparkles, key: 'routines', to: '/entrenador', color: 'from-orange-500 to-orange-700' },
+    { icon: Mic, key: 'hands', to: '/rutinas', color: 'from-orange-500 to-orange-700' },
     { icon: ShoppingCart, key: 'extras', to: '/nutricion', color: 'from-amber-500 to-orange-600' },
 ] as const;
 

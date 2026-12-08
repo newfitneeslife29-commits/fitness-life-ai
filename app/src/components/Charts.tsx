@@ -133,7 +133,7 @@ export const VolumeBars = ({ weeks, format }: { weeks: { weekStart: Date; volume
                         <rect x={cx - barW / 2} y={padT} width={barW} height={H - padT - padB} rx={7} className="fill-white/[0.05]" />
                         {w.volumeKg > 0 && (
                             <rect x={cx - barW / 2} y={y(w.volumeKg)} width={barW} height={Math.max(h, 3)} rx={7}
-                                fill={current ? 'url(#vol-now)' : undefined} className={current ? '' : 'fill-sky-400/60'}>
+                                fill={current ? 'url(#vol-now)' : undefined} className={current ? '' : 'fill-orange-400/60'}>
                                 <title>{`${fmtShortDate(w.weekStart)}: ${format(w.volumeKg)}`}</title>
                             </rect>
                         )}

@@ -50,7 +50,7 @@ export default function Activity() {
                     <Tile icon={<Trophy size={20} />} value={tp('activity.days', summary.bestStreak)} label={t('activity.best')} />
                 </div>
                 <div className="card mt-2 flex items-start gap-3 p-3">
-                    <ShieldCheck size={22} className={`mt-0.5 shrink-0 ${summary.protectorLeft ? 'text-emerald-400' : 'text-amber-300'}`} aria-hidden />
+                    <ShieldCheck size={22} className={`mt-0.5 shrink-0 ${summary.protectorLeft ? 'text-orange-400' : 'text-amber-300'}`} aria-hidden />
                     <div>
                         <p className="text-sm font-semibold">{t('streak.protectTitle')}</p>
                         <p className="text-xs text-white/55">{summary.protectorLeft ? t('streak.protectReady') : t('streak.protectUsed')}</p>

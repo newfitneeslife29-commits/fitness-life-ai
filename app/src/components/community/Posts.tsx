@@ -139,7 +139,7 @@ export const PostCard = ({ post, me, member, onLike, onComments, onMenu }: {
         <article className="card overflow-hidden" aria-label={name}>
             <header className="flex items-center gap-3 px-4 pt-4">
                 <Link to={`/comunidad/u/${post.userId}`} className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="rounded-full bg-gradient-to-tr from-amber-400 via-brand to-fuchsia-500 p-[2px]">
+                    <span className="rounded-full bg-gradient-to-tr from-amber-400 via-brand to-orange-600 p-[2px]">
                         <span className="block rounded-full bg-ink-2 p-[2px]"><Avatar src={post.author.avatarUrl} name={name} size={40} /></span>
                     </span>
                     <span className="min-w-0">

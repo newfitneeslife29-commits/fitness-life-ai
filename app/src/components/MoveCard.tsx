@@ -18,9 +18,9 @@ export const MoveCard = () => {
     // A walk or ride still recording (also after the app was reopened) opens straight.
     const active = state.cardioActive;
     return (
-        <Link to={active ? '/cardio' : '/movimiento'} className="relative block overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-600 p-4 text-snow shadow-lg shadow-teal-500/25 active:scale-[0.99]">
+        <Link to={active ? '/cardio' : '/movimiento'} className="relative block overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 via-orange-500 to-orange-700 p-4 text-snow shadow-lg shadow-orange-500/25 active:scale-[0.99]">
             <Photo photo={moveHero(new Date(), 1)} />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-emerald-700/90 via-teal-700/50 to-sky-800/10" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-orange-700/90 via-orange-700/50 to-orange-900/10" />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
             <div className="relative flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/20 backdrop-blur"><Footprints size={22} /></span>

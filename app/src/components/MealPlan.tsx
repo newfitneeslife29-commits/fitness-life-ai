@@ -49,14 +49,14 @@ const MealPlanBusy = () => {
     }, []);
     return (
         <div className="py-2 text-center" role="status" aria-live="polite">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-snow shadow-lg shadow-emerald-500/30">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 text-snow shadow-lg shadow-orange-500/30">
                 <Sparkles size={30} className="animate-pulse" />
             </span>
             <p className="mt-4 text-lg font-bold">{t('mealPlan.busy')}</p>
             <ol className="mx-auto mt-4 max-w-xs space-y-2 text-left">
                 {BUSY_STEPS.map((k, i) => (
                     <li key={k} className={`flex items-center gap-2 text-sm ${i <= step ? 'text-white' : 'text-white/35'}`}>
-                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${i < step ? 'bg-emerald-500 text-snow' : i === step ? 'border-2 border-emerald-400' : 'border border-white/25'}`}>
+                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${i < step ? 'bg-orange-500 text-snow' : i === step ? 'border-2 border-orange-400' : 'border border-white/25'}`}>
                             {i < step && <Check size={12} strokeWidth={3} />}
                         </span>
                         {t(k)}
@@ -191,9 +191,9 @@ export const MealPlanSection = ({ context }: { context: CoachContext }) => {
     if (!plan) {
         return (
             <>
-                <button onClick={() => setOpen(true)} className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 p-4 text-left text-snow shadow-lg shadow-emerald-500/25 active:scale-[0.99]">
+                <button onClick={() => setOpen(true)} className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 p-4 text-left text-snow shadow-lg shadow-orange-500/25 active:scale-[0.99]">
                     <Photo photo={foodPhoto('plato-1')} />
-                    <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-emerald-700/95 via-emerald-600/80 to-teal-600/40" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-orange-700/95 via-orange-600/80 to-orange-700/40" />
                     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/20 backdrop-blur"><UtensilsCrossed size={22} /></span>
                     <span className="relative min-w-0 flex-1">
                         <span className="block font-bold">{t('mealPlan.ctaTitle')}</span>
@@ -228,10 +228,10 @@ export const MealPlanSection = ({ context }: { context: CoachContext }) => {
 
     return (
         <div className="card overflow-hidden">
-            <div className="relative flex min-h-[6.5rem] items-end gap-3 overflow-hidden bg-emerald-700 p-4 text-snow">
+            <div className="relative flex min-h-[6.5rem] items-end gap-3 overflow-hidden bg-orange-700 p-4 text-snow">
                 <Photo photo={foodPhoto('plato-1')} />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-emerald-900/10" />
-                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-snow shadow-lg shadow-black/30"><UtensilsCrossed size={20} /></span>
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-orange-950/10" />
+                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-snow shadow-lg shadow-black/30"><UtensilsCrossed size={20} /></span>
                 <div className="relative min-w-0 flex-1">
                     <p className="truncate font-bold">{plan.name || t('mealPlan.defaultName')}</p>
                     <p className="text-xs text-snow/75">{t('mealPlan.createdOn', { date: fmtDate(plan.createdAt) })}</p>

@@ -17,9 +17,9 @@ import { actions, getState, useStore } from '../store/store';
 // calories. Pause leaves the time and the distance out.
 
 const THEME = {
-    walk: { from: 'from-emerald-600', to: 'to-teal-700', icon: <Footprints size={22} /> },
-    run: { from: 'from-orange-600', to: 'to-rose-700', icon: <Zap size={22} /> },
-    bike: { from: 'from-sky-600', to: 'to-indigo-700', icon: <Bike size={22} /> },
+    walk: { from: 'from-orange-600', to: 'to-orange-800', icon: <Footprints size={22} /> },
+    run: { from: 'from-orange-600', to: 'to-orange-800', icon: <Zap size={22} /> },
+    bike: { from: 'from-orange-600', to: 'to-orange-800', icon: <Bike size={22} /> },
 } as const;
 
 export default function Cardio() {

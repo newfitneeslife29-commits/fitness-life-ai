@@ -50,7 +50,7 @@ const BodyWeightCard = ({ unit }: { unit: Unit }) => {
                         {change !== null && ` · ${t('bw.change', { change: `${change > 0 ? '+' : ''}${fmtNumber(change)} ${unit}` })}`}
                     </p>
                 </div>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-500 text-snow shadow-md shadow-sky-500/30"><Scale size={22} /></span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-snow shadow-md shadow-orange-500/30"><Scale size={22} /></span>
             </div>
             <form className="flex gap-2" onSubmit={e => { e.preventDefault(); save(); }}>
                 <input value={value} onChange={e => setValue(e.target.value)} inputMode="decimal" placeholder={t('bw.placeholder', { unit })} aria-label={t('bw.label')}
@@ -92,9 +92,9 @@ const MovementWeek = ({ unit }: { unit: Unit }) => {
     );
     return (
         <Link to="/movimiento" className="grid grid-cols-3 gap-2">
-            {tile(<Footprints size={16} />, fmtNumber(Math.round(steps / 7)), t('progress.stepsAvg'), 'from-emerald-500 to-teal-500')}
-            {tile(<Bike size={16} />, `${fmtNumber(Math.round(toDist(km, unit) * 10) / 10)} ${distUnit(unit)}`, t('progress.cardioWeek'), 'from-sky-500 to-indigo-500')}
-            {tile(<Moon size={16} />, sleep ? `${fmtNumber(Math.round(sleep * 10) / 10)} h` : '—', t('progress.sleepAvg'), 'from-indigo-500 to-violet-500')}
+            {tile(<Footprints size={16} />, fmtNumber(Math.round(steps / 7)), t('progress.stepsAvg'), 'from-orange-500 to-orange-600')}
+            {tile(<Bike size={16} />, `${fmtNumber(Math.round(toDist(km, unit) * 10) / 10)} ${distUnit(unit)}`, t('progress.cardioWeek'), 'from-orange-500 to-orange-600')}
+            {tile(<Moon size={16} />, sleep ? `${fmtNumber(Math.round(sleep * 10) / 10)} h` : '—', t('progress.sleepAvg'), 'from-orange-500 to-orange-600')}
         </Link>
     );
 };
@@ -113,20 +113,20 @@ const MonthCompare = ({ unit }: { unit: Unit }) => {
             return (
                 <div className="min-w-0 rounded-2xl bg-ink-3/60 p-3">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{label}</p>
-                    <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{fmt(now)}</p>
+                    <p className="mt-1 truncate font-display text-2xl tabular-nums">{fmt(now)}</p>
                     <p className="truncate text-[11px] text-white/45">{t('progress.thisMonth')}</p>
                 </div>
             );
         }
         const diff = before > 0 ? (now - before) / before : now > 0 ? 1 : 0;
         const pct = Math.round(diff * 100);
-        const tone = pct > 0 ? 'text-good bg-good/15' : pct < 0 ? 'text-rose-400 bg-rose-500/15' : 'text-white/50 bg-white/10';
+        const tone = pct > 0 ? 'text-good bg-good/15' : pct < 0 ? 'text-orange-400 bg-orange-500/15' : 'text-white/50 bg-white/10';
         const Icon = pct > 0 ? ArrowUpRight : pct < 0 ? ArrowDownRight : Minus;
         const badge = before === 0 && now > 0 ? t('progress.new') : pct === 0 ? '0%' : `${pct > 0 ? '+' : '−'}${Math.min(999, Math.abs(pct))}%`;
         return (
             <div className="min-w-0 rounded-2xl bg-ink-3/60 p-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{label}</p>
-                <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{fmt(now)}</p>
+                <p className="mt-1 truncate font-display text-2xl tabular-nums">{fmt(now)}</p>
                 <p className="truncate text-[11px] text-white/45">{t('progress.before', { value: fmt(before) })}</p>
                 <span className={`mt-2 inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${tone}`}>
                     <Icon size={13} strokeWidth={2.5} />{badge}
@@ -139,7 +139,7 @@ const MonthCompare = ({ unit }: { unit: Unit }) => {
             <div className="grid grid-cols-3 gap-2">
                 {item(t('progress.workouts'), current.workouts, previous.workouts, n => fmtNumber(n))}
                 {item(t('progress.minutes'), current.minutes, previous.minutes, n => fmtNumber(n))}
-                {item(t('progress.volume'), current.volumeKg, previous.volumeKg, n => `${compact(kgToDisplay(n, unit))} ${unit}`)}
+                {item(`${t('progress.volume')} (${unit})`, current.volumeKg, previous.volumeKg, n => compact(kgToDisplay(n, unit)))}
             </div>
             {ready
                 ? <p className="px-1 pt-2 text-[11px] text-white/40">{t('progress.monthHint')}</p>
@@ -160,7 +160,7 @@ const StrengthGains = ({ unit }: { unit: Unit }) => {
                 <Link key={g.exerciseId} to={`/ejercicios/${g.exerciseId}`} className="block">
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
                         <span className="truncate text-sm font-semibold">{exerciseName(g.exerciseId)}</span>
-                        <span className={`shrink-0 text-xs font-bold tabular-nums ${g.change > 0 ? 'text-good' : g.change < 0 ? 'text-rose-400' : 'text-white/50'}`}>
+                        <span className={`shrink-0 text-xs font-bold tabular-nums ${g.change > 0 ? 'text-good' : g.change < 0 ? 'text-orange-400' : 'text-white/50'}`}>
                             {g.change > 0 ? '+' : ''}{Math.round(g.change * 100)}%
                         </span>
                     </div>
@@ -249,8 +249,8 @@ export default function Progress() {
                 <PageHeader tone="sky" title={t('nav.progress')} subtitle={t('progress.heroEmpty')} />
                 <Section>
                     <div className="card relative overflow-hidden p-6 text-center">
-                        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-sky-500/20 to-transparent" />
-                        <span className="relative mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-snow shadow-lg shadow-sky-500/30"><ChartIcon size={30} /></span>
+                        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-orange-500/20 to-transparent" />
+                        <span className="relative mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 text-snow shadow-lg shadow-orange-500/30"><ChartIcon size={30} /></span>
                         <p className="relative text-lg font-bold">{t('progress.empty.title')}</p>
                         <p className="relative mt-1 text-sm text-white/60">{t('progress.empty.body')}</p>
                         <Link to="/" className="btn-primary relative mt-4 w-full"><Play size={16} fill="currentColor" /> {t('progress.empty.cta')}</Link>
@@ -310,8 +310,8 @@ export default function Progress() {
 
             <Section title={t('share.section')}>
                 <div className="grid grid-cols-2 gap-2">
-                    <Link to="/wrapped" className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-brand to-fuchsia-500 p-3.5 font-semibold text-snow shadow-md shadow-brand/25"><Share2 size={18} /> {t('wrapped.title')}</Link>
-                    <Link to="/antes-despues" className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-sky-500 to-violet-500 p-3.5 font-semibold text-snow shadow-md shadow-sky-500/25"><Columns2 size={18} /> {t('compare.title')}</Link>
+                    <Link to="/wrapped" className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-brand to-orange-600 p-3.5 font-semibold text-snow shadow-md shadow-brand/25"><Share2 size={18} /> {t('wrapped.title')}</Link>
+                    <Link to="/antes-despues" className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-3.5 font-semibold text-snow shadow-md shadow-orange-500/25"><Columns2 size={18} /> {t('compare.title')}</Link>
                 </div>
             </Section>
 
@@ -332,7 +332,7 @@ export default function Progress() {
                             <div key={m} className="flex items-center gap-3 text-sm">
                                 <span className="w-28 shrink-0 text-white/75">{muscleLabel(m)}</span>
                                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink-4">
-                                    <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-500" style={{ width: `${Math.min(100, (n / 20) * 100)}%` }} />
+                                    <div className="h-full rounded-full bg-gradient-to-r from-orange-400 to-orange-600" style={{ width: `${Math.min(100, (n / 20) * 100)}%` }} />
                                 </div>
                                 <span className="w-6 text-right tabular-nums text-white/60">{n}</span>
                             </div>

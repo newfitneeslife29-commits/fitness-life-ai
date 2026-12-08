@@ -6,9 +6,11 @@ Listos para copiar en **App Store Connect** y en **Google Play Console**. En cad
 
 ## Capturas
 
-En el App Store cada idioma tiene 10 capturas, en este orden:
-`01-inicio`, `02-guiado`, `03-progreso`, `04-nutricion`, `05-retos`, `06-insignias`, `07-pasos`, `08-premium`, `09-como-se-hace`, `10-fuentes`.
-En Google Play son las 8 primeras.
+En el App Store cada idioma tiene 10 capturas (estilo oscuro), en este orden:
+`01-foto-ia`, `02-inicio`, `03-guiado`, `04-entreno-guardado`, `05-progreso`, `06-nutricion`, `07-retos`, `08-entrenador`, `09-insignias`, `10-como-se-hace`.
+En Google Play son las 8 primeras. Antes de subirlas, borra las capturas viejas de la ficha.
+
+Se generan solas desde la app real con `npm run store-shots` (en la carpeta `app`); los titulares están en `app/e2e/store-shots.copy.ts`.
 
 | Tienda | Tamaño | Carpeta |
 |---|---|---|

@@ -137,8 +137,8 @@ export const PauseBanner = () => {
     return (
         <>
             <button onClick={() => setOpen(true)} data-testid="pause-banner"
-                className="card flex w-full items-center gap-3 border-sky-400/30 bg-sky-400/10 p-3 text-left hover:bg-sky-400/15">
-                <span className="shrink-0 text-sky-300">{pause.kind === 'rest' ? <BedDouble size={22} /> : <Bandage size={22} />}</span>
+                className="card flex w-full items-center gap-3 border-orange-400/30 bg-orange-400/10 p-3 text-left hover:bg-orange-400/15">
+                <span className="shrink-0 text-orange-300">{pause.kind === 'rest' ? <BedDouble size={22} /> : <Bandage size={22} />}</span>
                 <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{t(pause.kind === 'rest' ? 'pause.rest' : 'pause.injury')} · {pauseLine(pause)}</span>
                     <span className="block text-xs text-white/60">{t('pause.streakSafe')}</span>
@@ -154,8 +154,8 @@ export const PauseBanner = () => {
 export const InjuryNote = ({ injury, className = '' }: { injury: NonNullable<ActiveWorkout['injury']>; className?: string }) => {
     const zones = injury.zones.map(z => t(`limits.${z}`)).join(', ');
     return (
-        <p className={`flex items-start gap-2 rounded-xl border border-sky-400/30 bg-sky-400/10 px-3 py-2 text-xs text-white/80 ${className}`}>
-            <Bandage size={15} className="mt-px shrink-0 text-sky-300" />
+        <p className={`flex items-start gap-2 rounded-xl border border-orange-400/30 bg-orange-400/10 px-3 py-2 text-xs text-white/80 ${className}`}>
+            <Bandage size={15} className="mt-px shrink-0 text-orange-300" />
             {t(injury.swapped + injury.removed > 0 ? 'pause.workoutAdapted' : 'pause.workoutSafe', { zones })}
         </p>
     );

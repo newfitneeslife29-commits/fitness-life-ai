@@ -36,7 +36,7 @@ export const FastingCard = () => {
         return (
             <div className={`card overflow-hidden p-4 ${p.reached ? 'border-good/50' : ''}`}>
                 <div className="flex items-center gap-3">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${p.reached ? 'bg-good/20 text-good' : 'bg-violet-500/20 text-violet-300'}`}><Hourglass size={22} /></span>
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${p.reached ? 'bg-good/20 text-good' : 'bg-orange-500/20 text-orange-300'}`}><Hourglass size={22} /></span>
                     <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold uppercase tracking-wide text-white/50">{t('fasting.elapsed')}</p>
                         <p role="timer" className="text-3xl font-black tabular-nums">{fmtClock(Math.floor(p.elapsedMs / 1000))}</p>
@@ -44,7 +44,7 @@ export const FastingCard = () => {
                     <span className="rounded-full bg-ink-3 px-2.5 py-1 text-xs font-bold tabular-nums">{hours}:{24 - hours}</span>
                 </div>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink-4" role="progressbar" aria-valuenow={Math.round(p.pct)} aria-valuemin={0} aria-valuemax={100} aria-label={t('fasting.title')}>
-                    <div className={`h-full rounded-full transition-[width] duration-1000 ${p.reached ? 'bg-good' : 'bg-gradient-to-r from-violet-500 to-fuchsia-400'}`} style={{ width: `${p.pct}%` }} />
+                    <div className={`h-full rounded-full transition-[width] duration-1000 ${p.reached ? 'bg-good' : 'bg-gradient-to-r from-orange-500 to-orange-500'}`} style={{ width: `${p.pct}%` }} />
                 </div>
                 <p className="mt-2 text-sm text-white/65">
                     {p.reached ? t('fasting.reached') : `${t('fasting.left', { time: fmtHoursMin(p.leftMs, true) })} · ${t('fasting.endsAt', { time: goal })}`}
@@ -64,7 +64,7 @@ export const FastingCard = () => {
                 {FAST_PLANS.map(h => (
                     <button key={h} role="radio" aria-checked={h === hours} aria-label={t('fasting.planOption', { fast: h, eat: 24 - h })}
                         onClick={() => actions.setFastingPlan(h)}
-                        className={`rounded-full border px-3 py-1.5 text-sm font-bold tabular-nums ${h === hours ? 'border-violet-400 bg-violet-500/20 text-violet-200' : 'border-line text-white/60'}`}>
+                        className={`rounded-full border px-3 py-1.5 text-sm font-bold tabular-nums ${h === hours ? 'border-orange-400 bg-orange-500/20 text-orange-200' : 'border-line text-white/60'}`}>
                         {h}:{24 - h}
                     </button>
                 ))}

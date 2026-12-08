@@ -209,21 +209,20 @@ export default function Community() {
     };
 
     const header = (
-        <header className="bleed-top relative overflow-hidden bg-gradient-to-br from-brand via-rose-500 to-fuchsia-600 px-4 pb-5 pt-[calc(1.25rem+env(safe-area-inset-top))] text-snow">
+        <header className="bleed-top relative overflow-hidden border-b border-brand/25 bg-ink-2 px-4 pb-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
             <Photo photo={{ src: './move/correr-3.webp', position: '50% 40%' }} />
-            <div aria-hidden className="photo-tint absolute inset-0 bg-gradient-to-br from-brand/85 via-rose-500/75 to-fuchsia-600/80" />
-            <div aria-hidden className="absolute -right-8 -top-12 h-44 w-44 rounded-full bg-snow/15 blur-2xl" />
-            <div aria-hidden className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-amber-300/25 blur-2xl" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-2 via-ink-2/85 to-ink-2/35" />
+            <div aria-hidden className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
             <div className="relative flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                    <h1 className="text-3xl font-extrabold tracking-tight">{t('nav.community')}</h1>
-                    <p className="text-sm text-snow/85">{t('community.subtitle')}</p>
+                    <h1 className="text-4xl uppercase leading-none">{t('nav.community')}</h1>
+                    <p className="mt-1 text-sm text-white/65">{t('community.subtitle')}</p>
                 </div>
                 {authAvailable() && (
                     <>
-                        <button onClick={() => { setPosts(null); void load(); loadStories(); }} aria-label={t('community.refresh')} className="rounded-full bg-snow/15 p-2.5 hover:bg-snow/25"><RefreshCw size={18} /></button>
+                        <button onClick={() => { setPosts(null); void load(); loadStories(); }} aria-label={t('community.refresh')} className="rounded-full bg-ink-3 p-2.5 hover:bg-ink-4"><RefreshCw size={18} /></button>
                         {member && (
-                            <Link to={`/comunidad/u/${me}`} aria-label={t('profile.mine')} className="relative rounded-full ring-2 ring-snow/70">
+                            <Link to={`/comunidad/u/${me}`} aria-label={t('profile.mine')} className="relative rounded-full ring-2 ring-brand">
                                 <Avatar src={profile.avatar} name={profile.name} size={40} />
                                 {requests > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-neutral-900">{requests}</span>}
                             </Link>
@@ -257,7 +256,7 @@ export default function Community() {
 
             <Section>
                 <div className="card relative overflow-hidden p-4">
-                    <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-fuchsia-500/20 blur-2xl" />
+                    <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-orange-500/20 blur-2xl" />
                     <p className="relative flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand">
                         {KIND_STYLE[topic.kind].icon(14)} {t('community.topicTitle')}
                     </p>
@@ -302,7 +301,7 @@ export default function Community() {
                     <button onClick={() => setComposing('general')} className="card flex w-full items-center gap-3 p-3 text-left hover:bg-ink-3">
                         <Avatar src={profile.avatar} name={profile.name} size={42} />
                         <span className="min-w-0 flex-1 rounded-full bg-ink-3 px-4 py-2.5 text-sm text-white/50">{t('community.placeholder')}</span>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-fuchsia-500 text-snow"><Camera size={18} /></span>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-orange-600 text-snow"><Camera size={18} /></span>
                     </button>
                 ) : (
                     <div className="card relative overflow-hidden p-5 text-center">
@@ -320,7 +319,7 @@ export default function Community() {
                     <div className="grid grid-cols-2 gap-1 rounded-xl bg-ink-2 p-1" role="tablist" aria-label={t('community.feeds')}>
                         {(['all', 'following'] as const).map(k => (
                             <button key={k} role="tab" aria-selected={tab === k} onClick={() => { if (k !== tab) { setTab(k); setPosts(null); } }}
-                                className={`rounded-lg py-2 text-sm font-semibold ${tab === k ? 'bg-gradient-to-r from-brand to-rose-500 text-snow shadow' : 'text-white/55'}`}>
+                                className={`rounded-lg py-2 text-sm font-semibold ${tab === k ? 'bg-gradient-to-r from-brand to-orange-600 text-snow shadow' : 'text-white/55'}`}>
                                 {t(`community.tab.${k}`)}
                             </button>
                         ))}
@@ -353,7 +352,7 @@ export default function Community() {
                     // Just starting: an invitation, not an empty page.
                     <div className="card relative overflow-hidden p-6 text-center">
                         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(80%_100%_at_50%_0%,rgb(var(--brand)/0.25),transparent_75%)]" />
-                        <span className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-fuchsia-500 text-snow shadow-lg shadow-brand/30"><Sparkles size={26} /></span>
+                        <span className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-orange-600 text-snow shadow-lg shadow-brand/30"><Sparkles size={26} /></span>
                         <p className="relative text-lg font-bold">{t('community.startTitle')}</p>
                         <p className="relative mt-1 text-sm text-white/60">{t('community.empty')}</p>
                         {member

@@ -6,9 +6,9 @@ import type { PostKind } from '../../lib/community';
 // How each kind of post looks: icon and colour.
 export const KIND_STYLE: Record<PostKind, { icon: (size: number) => ReactNode; chip: string }> = {
     tip: { icon: s => <Lightbulb size={s} />, chip: 'bg-amber-400/15 text-amber-500' },
-    experience: { icon: s => <Flame size={s} />, chip: 'bg-rose-500/15 text-rose-500' },
-    question: { icon: s => <CircleHelp size={s} />, chip: 'bg-sky-500/15 text-sky-500' },
-    achievement: { icon: s => <Trophy size={s} />, chip: 'bg-emerald-500/15 text-emerald-500' },
+    experience: { icon: s => <Flame size={s} />, chip: 'bg-orange-500/15 text-orange-500' },
+    question: { icon: s => <CircleHelp size={s} />, chip: 'bg-orange-500/15 text-orange-500' },
+    achievement: { icon: s => <Trophy size={s} />, chip: 'bg-orange-500/15 text-orange-500' },
     general: { icon: s => <MessageCircle size={s} />, chip: 'bg-white/10 text-white/70' },
 };
 
