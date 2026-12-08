@@ -2,6 +2,7 @@
 
 **Archivos:**
 - Video: `fitness-life-january-challenge.mp4` (21 s, 9:16, 1080x1920). Escenas grabadas desde la app real, más dos planos cortos con personas (gym y foto a un plato), hechos con IA en Higgsfield. Música nueva.
+- Video en español: `fitness-life-reto-enero-es.mp4` (21 s, 9:16, 1080x1920). Mismo video, con textos y pantallas de la app en español y pesos en kg.
 - Imagen: `image-feed-1080x1350.png` (feed) e `image-story-1080x1920.png` (historias).
 
 **Texto principal:**
