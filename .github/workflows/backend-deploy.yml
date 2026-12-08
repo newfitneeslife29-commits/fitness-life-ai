@@ -393,16 +393,32 @@ jobs:
           fi
           echo "Usage: $(jq -c .usage /tmp/answer.json)"
           question='{"action":"chat","lang":"es","context":{"goal":"musculo","weightKg":80,"targets":null,"today":{"kcal":0,"protein":0,"carbs":0,"fat":0},"trainedToday":false},"messages":[{"role":"user","text":"Responde solo con un saludo de una frase."}]}'
+          # A free user gets a few free tries (usage.trials.chat), then Premium is offered (HTTP 402).
+          tries=$(jq -r '.usage.trials.chat.limit // 0' /tmp/answer.json)
           status=$(call "$question")
-          if [ "$status" != 402 ]; then
-            echo "::error::A free user should be offered Premium (HTTP 402), got HTTP $status."
+          if [ "$status" != 200 ] || [ -z "$(jq -r '.text // empty' /tmp/answer.json)" ]; then
+            echo "::error::Claude did not answer a free try (HTTP $status, $(jq -r '.cause // "no cause"' /tmp/answer.json 2>/dev/null)). 401 = wrong or revoked ANTHROPIC_API_KEY; 400 invalid_request_error = no credits or a spend limit in the Anthropic Console."
             cat /tmp/answer.json
             exit 1
           fi
-          echo "Free users are offered Premium."
+          echo "The coach answered: $(jq -r .text /tmp/answer.json)"
+          if [ "$(jq -r '.usage.trials.chat.used // 0' /tmp/answer.json)" != 1 ]; then
+            echo "::error::The free try was not counted."
+            jq -c .usage /tmp/answer.json
+            exit 1
+          fi
+          for i in $(seq 2 "$tries"); do status=$(call "$question"); done
+          status=$(call "$question")
+          if [ "$status" != 402 ]; then
+            echo "::error::After $tries free tries a free user should be offered Premium (HTTP 402), got HTTP $status."
+            cat /tmp/answer.json
+            exit 1
+          fi
+          echo "Free users get $tries tries, then are offered Premium."
+          # Premium (the smoke-test pass) is answered after the tries too.
           status=$(call "$question" -H "x-smoke-test: $SMOKE_TEST_TOKEN")
           if [ "$status" != 200 ] || [ -z "$(jq -r '.text // empty' /tmp/answer.json)" ]; then
-            echo "::error::Claude did not answer (HTTP $status, $(jq -r '.cause // "no cause"' /tmp/answer.json 2>/dev/null)). 401 = wrong or revoked ANTHROPIC_API_KEY; 400 invalid_request_error = no credits or a spend limit in the Anthropic Console."
+            echo "::error::Claude did not answer (HTTP $status, $(jq -r '.cause // "no cause"' /tmp/answer.json 2>/dev/null))."
             cat /tmp/answer.json
             exit 1
           fi
