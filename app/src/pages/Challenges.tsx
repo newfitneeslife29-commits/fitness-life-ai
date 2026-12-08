@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
 import { confirm, toast } from '../components/feedback';
 import { BackHeader, Section, Sheet } from '../components/ui';
-import { t, tp } from '../i18n';
+import { locale, t, tp } from '../i18n';
 import {
     CHALLENGES, challengeAvailable, challengeDef, challengeGoal, challengeName, challengeStatus, fetchBoard, fetchPeople, leaveBoard, type BoardRow,
 } from '../lib/challenges';
@@ -74,7 +74,8 @@ export default function Challenges() {
     const join = (id: string) => {
         haptic('success');
         actions.joinChallenge(id);
-        toast(t(challengeDef(id)?.season ? 'challenges.joinedAdvent' : 'challenges.joined'), 3000);
+        const def = challengeDef(id);
+        toast(def?.featured ? t('featured.joined', { name: challengeName(id) }) : t(def?.season ? 'challenges.joinedAdvent' : 'challenges.joined'), 3000);
     };
     const leave = async (id: string) => {
         if (!(await confirm({ title: t('challenges.leave'), message: t('challenges.leaveConfirm'), confirmLabel: t('challenges.leave'), danger: true }))) return;
@@ -109,7 +110,7 @@ export default function Challenges() {
                                             <div className="mb-1 flex justify-between text-sm">
                                                 <span className="font-semibold tabular-nums">{t('challenges.progress', { n: status.progress, target: status.target })}</span>
                                                 <span className="text-white/55">
-                                                    {status.state === 'done' ? t('challenges.done') : status.state === 'ended' ? t('challenges.ended') : tp('challenges.daysLeft', status.daysLeft)}
+                                                    {status.state === 'done' ? t('challenges.done') : status.state === 'ended' ? t('challenges.ended') : status.state === 'soon' ? t('challenges.startsOn', { date: status.start.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) }) : tp('challenges.daysLeft', status.daysLeft)}
                                                 </span>
                                             </div>
                                             <div className="h-2.5 overflow-hidden rounded-full bg-ink-4" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={challengeName(c.id)}>

@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import type { Achievement } from '../lib/achievements';
 import { fmtShortDate } from '../lib/format';
 import { badgeStory, canvasBlob, ensureFonts, type CardBackground } from '../lib/shareCards';
+import { cardFooter } from '../lib/shareText';
 import { ShareBar } from './ShareBar';
 import { Sheet } from './ui';
 
@@ -35,7 +36,7 @@ export const BadgeShareSheet = ({ badge, onClose }: { badge: Badge | null; onClo
             const bg: CardBackground = { kind: background };
             const canvas = badgeStory({
                 bg, eyebrow: t('badge.eyebrow'), title: badge.title, description: badge.description, emoji: badge.emoji,
-                date: badge.date ? t('badge.earned', { date: fmtShortDate(badge.date) }) : '', footer: t('wrapped.footer'),
+                date: badge.date ? t('badge.earned', { date: fmtShortDate(badge.date) }) : '', footer: cardFooter(),
             });
             canvasRef.current = canvas;
             setPreview(canvas.toDataURL('image/jpeg', 0.8));

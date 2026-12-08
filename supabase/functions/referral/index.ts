@@ -5,10 +5,14 @@
 // Deploy:  supabase functions deploy referral
 // Secrets: REVENUECAT_SECRET_KEY (optional REVENUECAT_ENTITLEMENT, default "premium")
 //
+// Also gift codes (8 characters, made by the team for the store's orders):
+// a month of Premium, any account, each code as many times as it allows.
+//
 // Request body (JSON), with a signed-in (not anonymous) session:
 //   { action: 'redeem', code }  → { ok: true, days: 7 }
+//   { action: 'gift', code }    → { ok: true, duration: 'monthly' }
 // Errors: { error } with 400/403/409/503: invalid_code · own_code · already_redeemed
-//   · too_late · needs_account · not_configured · failed
+//   · used_code · too_late · needs_account · not_configured · failed
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 import { corsHeaders, json } from '../_shared/cors.ts';
 import { pushToUser } from '../_shared/push.ts';
@@ -20,17 +24,44 @@ const ENTITLEMENT = Deno.env.get('REVENUECAT_ENTITLEMENT') ?? 'premium';
 const MAX_REWARDS = 10;
 const NEW_ACCOUNT_DAYS = 30;
 
-// A week of Premium for a person (their RevenueCat id is their account id).
-const grantWeek = async (userId: string) => {
+// Premium for a person for a while (their RevenueCat id is their account id).
+const grant = async (userId: string, duration: string) => {
   const res = await fetch(
     `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}/entitlements/${encodeURIComponent(ENTITLEMENT)}/promotional`,
     {
       method: 'POST',
       headers: { Authorization: `Bearer ${REVENUECAT_SECRET_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ duration: 'weekly' }),
+      body: JSON.stringify({ duration }),
     },
   );
   if (!res.ok) throw new Error(`RevenueCat ${res.status}: ${(await res.text()).slice(0, 200)}`);
+};
+
+const GIFT_ERRORS = ['invalid_code', 'used_code', 'already_redeemed'];
+
+// A gift code from the store: claim it (atomically, in the database), then
+// grant the Premium it carries; if that fails, the code is given back.
+const redeemGift = async (userId: string, raw: string) => {
+  const code = raw.trim().toUpperCase();
+  if (!/^[A-Z2-9]{8}$/.test(code)) return json({ error: 'invalid_code' }, 400);
+  try {
+    const { data: duration, error } = await admin.rpc('gift_claim', { p_code: code, p_user: userId });
+    if (error) {
+      const reason = GIFT_ERRORS.find(e => error.message?.includes(e));
+      if (reason) return json({ error: reason }, reason === 'invalid_code' ? 400 : 409);
+      throw error;
+    }
+    try {
+      await grant(userId, String(duration));
+    } catch (e) {
+      await admin.rpc('gift_unclaim', { p_code: code, p_user: userId });
+      throw e;
+    }
+    return json({ ok: true, duration });
+  } catch (e) {
+    console.error(e);
+    return json({ error: 'failed' }, 503);
+  }
 };
 
 Deno.serve(async req => {
@@ -43,6 +74,7 @@ Deno.serve(async req => {
   if (user.is_anonymous) return json({ error: 'needs_account' }, 403);
   if (!REVENUECAT_SECRET_KEY) return json({ error: 'not_configured' }, 503);
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+  if (body.action === 'gift') return redeemGift(user.id, String(body.code ?? ''));
   if (body.action !== 'redeem') return json({ error: 'bad_request' }, 400);
 
   const code = String(body.code ?? '').trim().toUpperCase();
@@ -60,7 +92,7 @@ Deno.serve(async req => {
       throw taken;
     }
     try {
-      await grantWeek(user.id);
+      await grant(user.id, 'weekly');
     } catch (e) {
       // Nothing was given: the code can be entered again.
       await admin.from('referral_redemptions').delete().eq('redeemer', user.id);
@@ -72,7 +104,7 @@ Deno.serve(async req => {
     if (rewardError) console.error('referral: reward count failed', rewardError);
     if (rewards != null) {
       try {
-        await grantWeek(owner.user_id);
+        await grant(owner.user_id, 'weekly');
         const { data: profile } = await admin.from('community_profiles').select('name').eq('id', user.id).maybeSingle();
         const name = profile?.name || (user.email ?? '').split('@')[0] || 'Fitness Life';
         await pushToUser(admin, owner.user_id, lang => ({ body: communityText(lang, 'referral', { name }), link: '/invitar', thread: 'referral' }));

@@ -50,6 +50,8 @@ import FreePlans from './pages/FreePlans';
 import Mom from './pages/Mom';
 import TrainerApply from './pages/TrainerApply';
 import TrainerAdmin from './pages/TrainerAdmin';
+import Redeem from './pages/Redeem';
+import GiftAdmin from './pages/GiftAdmin';
 import TrainerChat from './pages/TrainerChat';
 import TrainerPanel from './pages/TrainerPanel';
 import Trainers from './pages/Trainers';
@@ -71,6 +73,7 @@ import Wrapped from './pages/Wrapped';
 import Workout from './pages/Workout';
 import { actions, useStore } from './store/store';
 import { showFemaleDemos } from './data/motion';
+import { FeaturedInvite, shouldInviteFeatured } from './components/FeaturedChallenge';
 import { takeTrialOffer } from './lib/premium';
 
 const TABS = [
@@ -169,6 +172,10 @@ export default function App() {
     // New users: the tour of the app, once, right after setting up their plan.
     const [tour, setTour] = useState(() => !guideSeen());
     const newUser = useStore(s => s.sessions.length === 0);
+    // The campaign challenge of the moment, offered once (new users right
+    // after sign-up, everyone else on their next visit).
+    const [inviteClosed, setInviteClosed] = useState(false);
+    const invite = useStore(s => shouldInviteFeatured(s.challenges)) && !inviteClosed;
     useEffect(() => {
         initNative(() => navigate(-1));
     }, [navigate]);
@@ -232,7 +239,9 @@ export default function App() {
             <FeedbackHost />
             <PasswordRecovery />
             {splash}
-            {tour && newUser && <AppGuide onClose={() => { setTour(false); if (takeTrialOffer()) navigate('/premium?bienvenida'); }} />}
+            {/* First, the campaign challenge (one tap to join), then the tour. */}
+            {invite ? <FeaturedInvite onClose={() => setInviteClosed(true)} />
+                : tour && newUser && <AppGuide onClose={() => { setTour(false); if (takeTrialOffer()) navigate('/premium?bienvenida'); }} />}
             <Routes key={lang}>
                 <Route path="/entreno" element={<ErrorBoundary><Workout /></ErrorBoundary>} />
                 <Route path="/cardio" element={<ErrorBoundary><Cardio /></ErrorBoundary>} />
@@ -258,6 +267,8 @@ export default function App() {
                 <Route path="/retos" element={<Shell><Challenges /></Shell>} />
                 <Route path="/comunidad/ranking" element={<Shell><Ranking /></Shell>} />
                 <Route path="/invitar" element={<Shell><Invite /></Shell>} />
+                <Route path="/codigo" element={<Shell><Redeem /></Shell>} />
+                <Route path="/admin/codigos" element={<Shell><GiftAdmin /></Shell>} />
                 <Route path="/comunidad/u/:id" element={<Shell><MemberProfile /></Shell>} />
                 <Route path="/ajustes" element={<Shell><Settings /></Shell>} />
                 <Route path="/mama" element={<Shell><Mom /></Shell>} />

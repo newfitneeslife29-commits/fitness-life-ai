@@ -278,12 +278,39 @@ const statsRow = (ctx: CanvasRenderingContext2D, stats: StoryStat[], y: number) 
     });
 };
 
-const footer = (ctx: CanvasRenderingContext2D, line: string) => {
-    text(ctx, line, W / 2, H - 110, { size: 32, weight: 500, color: 'rgba(255,255,255,0.45)', align: 'center' });
+// Every shared card invites whoever sees it: "Download Fitness Life", big and
+// orange, with where to get it. Kept above the bottom edge, where Instagram
+// lays its reply bar over stories.
+export interface CardFooter { cta: string; stores: string }
+const CTA_H = 108;
+const ctaBlock = (ctx: CanvasRenderingContext2D, f: CardFooter, cx: number, y: number, glass = false) => {
+    font(ctx, 800, 46);
+    const icon = 68;
+    const pw = icon + 26 + ctx.measureText(f.cta).width + 84;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    if (glass) {
+        font(ctx, 600, 30);
+        const gw = Math.max(pw, ctx.measureText(f.stores).width) + 56;
+        roundRect(ctx, cx - gw / 2, y - 24, gw, CTA_H + 96, 44);
+        ctx.fillStyle = 'rgba(11,13,16,0.72)';
+        ctx.fill();
+    }
+    roundRect(ctx, cx - pw / 2, y, pw, CTA_H, CTA_H / 2);
+    ctx.fillStyle = ORANGE;
+    ctx.shadowColor = 'rgba(242,107,29,0.55)';
+    ctx.shadowBlur = 40;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    drawLogo(ctx, cx - pw / 2 + 22, y + (CTA_H - icon) / 2, icon, { name: false });
+    text(ctx, f.cta, cx - pw / 2 + 22 + icon + 26, y + CTA_H / 2 + 16, { size: 46, weight: 800, color: '#ffffff' });
+    text(ctx, f.stores, cx, y + CTA_H + 50, { size: 30, weight: 600, color: 'rgba(255,255,255,0.75)', align: 'center' });
+    ctx.restore();
 };
+const footer = (ctx: CanvasRenderingContext2D, f: CardFooter) => ctaBlock(ctx, f, W / 2, H - 250);
 
 // 1. Weight lifted this month, and what it compares to.
-export const volumeStory = (o: { bg?: CardBackground; eyebrow: string; title: string; big: string; bigLabel: string; emoji?: string; equivalence?: string; stats: StoryStat[]; footer: string }) => {
+export const volumeStory = (o: { bg?: CardBackground; eyebrow: string; title: string; big: string; bigLabel: string; emoji?: string; equivalence?: string; stats: StoryStat[]; footer: CardFooter }) => {
     const { canvas, ctx } = storyFrame(o.eyebrow, o.title, o.bg);
     text(ctx, o.big, W / 2, 760, { size: 190, weight: 900, align: 'center', maxWidth: W - PAD * 2 });
     text(ctx, o.bigLabel, W / 2, 840, { size: 48, weight: 600, color: 'rgba(255,255,255,0.7)', align: 'center' });
@@ -293,15 +320,15 @@ export const volumeStory = (o: { bg?: CardBackground; eyebrow: string; title: st
         ctx.fillText(o.emoji, W / 2, 1140);
         paragraph(ctx, o.equivalence, W / 2, 1260, W - PAD * 2, { size: 58, weight: 800, align: 'center', color: '#ffffff' });
     }
-    statsRow(ctx, o.stats, 1440);
+    statsRow(ctx, o.stats, 1420);
     footer(ctx, o.footer);
     return canvas;
 };
 
 // 2. Personal records of the month.
-export const recordsStory = (o: { bg?: CardBackground; eyebrow: string; title: string; rows: { name: string; value: string; badge?: string }[]; empty: string; footer: string }) => {
+export const recordsStory = (o: { bg?: CardBackground; eyebrow: string; title: string; rows: { name: string; value: string; badge?: string }[]; empty: string; footer: CardFooter }) => {
     const { canvas, ctx } = storyFrame(o.eyebrow, o.title, o.bg);
-    let y = 560;
+    let y = 540;
     if (!o.rows.length) paragraph(ctx, o.empty, W / 2, 900, W - PAD * 2, { size: 52, weight: 700, align: 'center' });
     o.rows.forEach((r, i) => {
         roundRect(ctx, PAD, y, W - PAD * 2, 190, 40);
@@ -324,14 +351,14 @@ export const recordsStory = (o: { bg?: CardBackground; eyebrow: string; title: s
             ctx.fill();
             text(ctx, r.badge, W - PAD - 30 - bw / 2, y + 146, { size: 28, weight: 800, align: 'center', color: INK });
         }
-        y += 220;
+        y += 212;
     });
     footer(ctx, o.footer);
     return canvas;
 };
 
 // 3. Attendance heat map: the month as a calendar.
-export const heatmapStory = (o: { bg?: CardBackground; eyebrow: string; title: string; weekdays: string[]; days: { day: number; inMonth: boolean; trained: boolean }[][]; stats: StoryStat[]; footer: string }) => {
+export const heatmapStory = (o: { bg?: CardBackground; eyebrow: string; title: string; weekdays: string[]; days: { day: number; inMonth: boolean; trained: boolean }[][]; stats: StoryStat[]; footer: CardFooter }) => {
     const { canvas, ctx } = storyFrame(o.eyebrow, o.title, o.bg);
     const gap = 18, cell = (W - PAD * 2 - gap * 6) / 7;
     o.weekdays.forEach((w, i) => text(ctx, w, PAD + i * (cell + gap) + cell / 2, 560, { size: 30, weight: 700, color: 'rgba(255,255,255,0.45)', align: 'center' }));
@@ -342,7 +369,7 @@ export const heatmapStory = (o: { bg?: CardBackground; eyebrow: string; title: s
         ctx.fill();
         if (d.inMonth) text(ctx, String(d.day), x + cell / 2, y + cell / 2 + 14, { size: 38, weight: d.trained ? 800 : 500, align: 'center', color: d.trained ? INK : 'rgba(255,255,255,0.5)' });
     }));
-    statsRow(ctx, o.stats, 600 + o.days.length * (cell + gap) + 60);
+    statsRow(ctx, o.stats, 600 + o.days.length * (cell + gap) + 36);
     footer(ctx, o.footer);
     return canvas;
 };
@@ -350,7 +377,7 @@ export const heatmapStory = (o: { bg?: CardBackground; eyebrow: string; title: s
 // Before/after: two photos side by side, stacked, or one over the other with
 // a divider, with labels and the logo as a watermark.
 // 4. A medal: achievements and streak milestones, ready for a story.
-export const badgeStory = (o: { bg?: CardBackground; eyebrow: string; title: string; description: string; emoji: string; date: string; footer: string }) => {
+export const badgeStory = (o: { bg?: CardBackground; eyebrow: string; title: string; description: string; emoji: string; date: string; footer: CardFooter }) => {
     const { canvas, ctx } = newCanvas(W, H);
     if (o.bg?.kind === 'photo') photoBackground(ctx, o.bg.image, W, H);
     else if (o.bg?.kind === 'gym') gymPoster(ctx, W, H);
@@ -404,9 +431,9 @@ export const badgeStory = (o: { bg?: CardBackground; eyebrow: string; title: str
     ctx.font = `260px ${FONT}`;
     ctx.fillText(o.emoji, cx, cy + 12);
 
-    text(ctx, o.title, W / 2, 1500, { size: 84, weight: 900, align: 'center', maxWidth: W - PAD * 2 });
-    paragraph(ctx, o.description, W / 2, 1590, W - PAD * 2, { size: 44, weight: 500, align: 'center', color: 'rgba(255,255,255,0.75)' });
-    text(ctx, o.date, W / 2, 1730, { size: 34, weight: 600, align: 'center', color: 'rgba(255,255,255,0.5)' });
+    text(ctx, o.title, W / 2, 1440, { size: 84, weight: 900, align: 'center', maxWidth: W - PAD * 2 });
+    const after = paragraph(ctx, o.description, W / 2, 1520, W - PAD * 2, { size: 44, weight: 500, align: 'center', color: 'rgba(255,255,255,0.75)' });
+    text(ctx, o.date, W / 2, Math.min(after + 20, 1625), { size: 34, weight: 600, align: 'center', color: 'rgba(255,255,255,0.5)' });
     footer(ctx, o.footer);
     return canvas;
 };
@@ -434,16 +461,8 @@ const label = (ctx: CanvasRenderingContext2D, p: ComparePhoto, x: number, y: num
     if (p.note) text(ctx, p.note, left + 28, y + 96, { size: 30, weight: 600, color: 'rgba(255,255,255,0.75)' });
 };
 
-const watermark = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-    font(ctx, 800, 30);
-    const tw = 56 + 22 + ctx.measureText(BRAND).width + 44;
-    roundRect(ctx, (w - tw) / 2, h - 110, tw, 76, 38);
-    ctx.fillStyle = 'rgba(11,13,16,0.72)';
-    ctx.fill();
-    drawLogo(ctx, w / 2, h - 100, 56, { align: 'center' });
-};
 
-export const compareImage = (before: ComparePhoto, after: ComparePhoto, layout: CompareLayout, split = 0.5) => {
+export const compareImage = (before: ComparePhoto, after: ComparePhoto, layout: CompareLayout, split = 0.5, f?: CardFooter) => {
     const w = 1080, h = layout === 'stack' ? 1920 : 1350;
     const { canvas, ctx } = newCanvas(w, h);
     ctx.fillStyle = INK;
@@ -477,7 +496,17 @@ export const compareImage = (before: ComparePhoto, after: ComparePhoto, layout: 
         label(ctx, before, 32, 32, 'left');
         label(ctx, after, w - 32, 32, 'right');
     }
-    watermark(ctx, w, h);
+    // The app's name at the top, and the invitation over the photos.
+    font(ctx, 800, 30);
+    const tw = 56 + 22 + ctx.measureText(BRAND).width + 44;
+    const top = layout === 'stack' ? h / 2 - 38 : h - 110;
+    if (f) ctaBlock(ctx, f, w / 2, h - (layout === 'stack' ? 270 : 230), true);
+    else {
+        roundRect(ctx, (w - tw) / 2, top, tw, 76, 38);
+        ctx.fillStyle = 'rgba(11,13,16,0.72)';
+        ctx.fill();
+        drawLogo(ctx, w / 2, top + 10, 56, { align: 'center' });
+    }
     return canvas;
 };
 

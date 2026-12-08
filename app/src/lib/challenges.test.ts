@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { challengeAvailable, challengeDef, challengeStatus } from './challenges';
+import { challengeAvailable, challengeDef, challengeStatus, featuredChallenge } from './challenges';
 import type { Session } from '../store/types';
 
 const session = (day: number, exerciseId = 'press-banca'): Session => {
@@ -14,7 +14,7 @@ describe('30-day challenges', () => {
     it('counts only what happens after joining, for 30 days', () => {
         const data = { ...empty, sessions: [session(1), session(2), session(5)] };
         const before = { ...data, sessions: [...data.sessions, { ...session(1), id: 'old', startedAt: new Date(2026, 8, 28).toISOString() }] };
-        expect(challengeStatus(joined, before, new Date(2026, 9, 10))).toEqual({ progress: 3, target: 12, daysLeft: 22, state: 'running' });
+        expect(challengeStatus(joined, before, new Date(2026, 9, 10))).toMatchObject({ progress: 3, target: 12, daysLeft: 22, state: 'running' });
     });
 
     it('is done at the goal, and over after 30 days', () => {
@@ -49,7 +49,7 @@ describe('25 days to Christmas (calendar challenge)', () => {
     it('counts active days from Dec 1, not from joining', () => {
         const data = { ...active([1, 2, 3]), activeDays: ['2026-11-28', '2026-12-01', '2026-12-02', '2026-12-03'] };
         expect(challengeStatus(joined, data, new Date(2026, 10, 29)).progress).toBe(0);
-        expect(challengeStatus(joined, data, new Date(2026, 11, 3, 20))).toEqual({ progress: 3, target: 20, daysLeft: 23, state: 'running' });
+        expect(challengeStatus(joined, data, new Date(2026, 11, 3, 20))).toMatchObject({ progress: 3, target: 20, daysLeft: 23, state: 'running' });
     });
 
     it('is done at 20 days and over after Christmas', () => {
@@ -62,5 +62,39 @@ describe('25 days to Christmas (calendar challenge)', () => {
     it('joining late still counts the days already active in December', () => {
         const lateJoin = { id: 'advent', joinedAt: new Date(2026, 11, 10).toISOString() };
         expect(challengeStatus(lateJoin, active([2, 5, 9, 10]), new Date(2026, 11, 10, 20)).progress).toBe(4);
+    });
+});
+
+describe('the January 21-day challenge (featured)', () => {
+    const reto = challengeDef('reto21')!;
+    const active = (days: string[]) => ({ ...empty, activeDays: days });
+
+    it('can be joined from Dec 26 to Jan 31, and is the featured one then', () => {
+        expect(challengeAvailable(reto, new Date(2026, 11, 25, 12))).toBe(false);
+        expect(challengeAvailable(reto, new Date(2026, 11, 26, 9))).toBe(true);
+        expect(challengeAvailable(reto, new Date(2027, 0, 15))).toBe(true);
+        expect(challengeAvailable(reto, new Date(2027, 0, 31, 23))).toBe(true);
+        expect(challengeAvailable(reto, new Date(2027, 1, 1, 0, 1))).toBe(false);
+        expect(featuredChallenge(new Date(2027, 0, 10))?.id).toBe('reto21');
+        expect(featuredChallenge(new Date(2027, 5, 10))).toBeUndefined();
+    });
+
+    it('joined in December, it starts on January 1 and lasts 21 days', () => {
+        const joined = { id: 'reto21', joinedAt: new Date(2026, 11, 28, 10).toISOString() };
+        const data = active(['2026-12-29', '2027-01-01', '2027-01-02', '2027-01-21', '2027-01-22']);
+        expect(challengeStatus(joined, data, new Date(2026, 11, 30)).state).toBe('soon');
+        expect(challengeStatus(joined, data, new Date(2027, 0, 2, 20))).toMatchObject({ progress: 2, target: 15, state: 'running', daysLeft: 20 });
+        const end = challengeStatus(joined, data, new Date(2027, 0, 23));
+        expect(end.state).toBe('ended');
+        expect(end.progress).toBe(3);
+    });
+
+    it('joined in January, 21 days from joining (even past January)', () => {
+        const joined = { id: 'reto21', joinedAt: new Date(2027, 0, 25, 8).toISOString() };
+        const days = Array.from({ length: 15 }, (_, i) => { const d = new Date(2027, 0, 25 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+        const done = challengeStatus(joined, active(days), new Date(2027, 1, 10, 20));
+        expect(done.state).toBe('done');
+        expect(challengeStatus(joined, active([]), new Date(2027, 1, 10)).state).toBe('running');
+        expect(challengeStatus(joined, active([]), new Date(2027, 1, 16)).state).toBe('ended');
     });
 });
