@@ -1,8 +1,9 @@
-import { ChevronRight, Medal, Trophy, Users } from 'lucide-react';
+import { ChevronRight, Medal, Share2, Trophy, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { locale, t, tp } from '../i18n';
-import { challengeGoal, challengeName, challengeStatus, featuredChallenge, fetchPeople, type ChallengeDef } from '../lib/challenges';
+import { CHALLENGES, challengeGoal, challengeName, challengeStatus, featuredChallenge, fetchPeople, type ChallengeDef } from '../lib/challenges';
+import { openChallengeShare } from './ChallengeShare';
 import { haptic } from '../lib/native';
 import { actions, useStore } from '../store/store';
 import { toast } from './feedback';
@@ -23,6 +24,8 @@ export const joinFeatured = (def: ChallengeDef) => {
     actions.joinChallenge(def.id);
     markSeen(def.id);
     toast(t('featured.joined', { name: challengeName(def.id) }), 4000);
+    // The card to tell everyone (Instagram stories, WhatsApp...).
+    openChallengeShare(def.id);
 };
 
 const usePeople = (id: string | undefined) => {
@@ -74,20 +77,28 @@ export const FeaturedInvite = ({ onClose }: { onClose: () => void }) => {
     );
 };
 
-// On the home screen: "Join" with one tap, then the progress.
-export const FeaturedCard = ({ placement }: { placement: 'top' | 'progress' }) => {
-    const def = featuredChallenge();
-    const mine = useStore(s => (def ? s.challenges?.find(c => c.id === def.id) : undefined));
+// On top of the home screen while the campaign lasts: "Join" with one tap;
+// once in, the challenge is the main card (day of the challenge, progress,
+// share) until it ends, even past the last day it could be joined.
+export const FeaturedCard = () => {
+    const open = featuredChallenge();
+    const challenges = useStore(s => s.challenges);
     const sessions = useStore(s => s.sessions);
     const cardio = useStore(s => s.cardio);
     const steps = useStore(s => s.steps);
     const activeDays = useStore(s => s.activeDays);
-    const people = usePeople(placement === 'top' && !mine ? def?.id : undefined);
-    if (!def || (placement === 'top') !== !mine) return null;
+    const data = { sessions, cardio, steps, activeDays };
+    // A featured challenge I'm in and still doing, else the one open to join.
+    const running = CHALLENGES.filter(c => c.featured).map(c => ({ def: c, mine: challenges?.find(j => j.id === c.id) }))
+        .find(x => x.mine && challengeStatus(x.mine, data).state !== 'ended');
+    const def = running?.def ?? open;
+    const mine = running?.mine ?? (def ? challenges?.find(c => c.id === def.id) : undefined);
+    const people = usePeople(def && !mine ? def.id : undefined);
+    if (!def) return null;
 
     if (!mine) {
         return (
-            <section aria-label={challengeName(def.id)} className="welcome-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-orange-500 to-orange-600 p-4 text-snow shadow-lg shadow-brand/30">
+            <section aria-label={challengeName(def.id)} className="welcome-in relative mx-4 overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-orange-500 to-orange-600 p-4 text-snow shadow-lg shadow-brand/30">
                 <div className="flex items-center gap-3">
                     <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-snow/20 text-3xl" aria-hidden>{def.emoji}</span>
                     <span className="min-w-0 flex-1">
@@ -102,26 +113,36 @@ export const FeaturedCard = ({ placement }: { placement: 'top' | 'progress' }) =
         );
     }
 
-    const status = challengeStatus(mine, { sessions, cardio, steps, activeDays });
+    const status = challengeStatus(mine, data);
     if (status.state === 'ended') return null;
+    const length = def.length ?? 30;
+    const day = Math.min(length, Math.max(1, length - status.daysLeft + 1));
     const pct = Math.round((status.progress / status.target) * 100);
+    const startDate = status.start.toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
+    const headline = status.state === 'soon' ? t('challenges.startsOn', { date: startDate })
+        : status.state === 'done' ? t('challenges.done')
+            : t('featured.day', { n: day, total: length });
     return (
-        <Link to="/retos" aria-label={challengeName(def.id)} className="card block p-4 active:scale-[0.99]">
-            <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-orange-600 text-2xl" aria-hidden>{def.emoji}</span>
+        <section aria-label={challengeName(def.id)} className="welcome-in relative mx-4 overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-orange-500 to-orange-600 p-4 text-snow shadow-lg shadow-brand/30">
+            <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-snow/15 blur-2xl" />
+            <Link to="/retos" className="relative flex items-center gap-3">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-snow/20 text-3xl" aria-hidden>{def.emoji}</span>
                 <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{challengeName(def.id)}</span>
-                    <span className="block text-sm text-white/60">
-                        {status.state === 'soon' ? t('challenges.startsOn', { date: status.start.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) })
-                            : status.state === 'done' ? t('challenges.done')
-                                : `${t('challenges.progress', { n: status.progress, target: status.target })} · ${tp('challenges.daysLeft', status.daysLeft)}`}
+                    <span className="block text-xs font-bold uppercase tracking-wider text-snow/80">{challengeName(def.id)}</span>
+                    <span className="block font-display text-3xl leading-none">{headline}</span>
+                    <span className="mt-0.5 block text-sm text-snow/85">
+                        {status.state === 'soon' ? challengeGoal(def.id)
+                            : `${t('featured.activeDays', { n: status.progress, target: status.target })}${status.state === 'running' ? ` · ${tp('challenges.daysLeft', status.daysLeft)}` : ''}`}
                     </span>
                 </span>
-                <ChevronRight size={18} className="text-white/40" />
+                <ChevronRight size={20} className="shrink-0 text-snow/70" />
+            </Link>
+            <div className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-black/25">
+                <div className={`h-full rounded-full ${status.state === 'done' ? 'bg-amber-300' : 'bg-snow'}`} style={{ width: `${Math.max(pct, status.state === 'soon' ? 0 : 3)}%` }} />
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink-4">
-                <div className={`h-full rounded-full ${status.state === 'done' ? 'bg-amber-300' : 'bg-gradient-to-r from-brand to-amber-500'}`} style={{ width: `${pct}%` }} />
-            </div>
-        </Link>
+            <button onClick={() => openChallengeShare(def.id)} className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-black/20 py-2.5 text-sm font-bold active:scale-[0.98]">
+                <Share2 size={16} /> {t('challengeShare.button')}
+            </button>
+        </section>
     );
 };

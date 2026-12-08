@@ -827,11 +827,20 @@ test('featured: the January challenge is offered right after sign-up, one tap to
     await invite.getByRole('button', { name: 'Me apunto' }).click();
     await expect(page.getByText('¡Ya estás en el «Reto 21 días»!', { exact: false })).toBeVisible();
     await expect(invite).toHaveCount(0);
-    // Home: the progress, not the invitation.
-    const card = page.getByRole('link', { name: 'Reto 21 días' });
-    await expect(card).toContainText('1 de 15 · Quedan 21 días');
+    // The story card to share it: "I joined the 21-day challenge".
+    const share = page.getByRole('dialog', { name: 'Comparte tu reto' });
+    await expect(share.getByRole('img', { name: /Reto 21 días/ })).toBeVisible();
+    await share.getByRole('button', { name: 'Cerrar' }).click();
+    // Home: the challenge is the main card, with the day and the progress.
+    const top = page.getByRole('region', { name: 'Reto 21 días' });
+    await expect(top).toContainText('Día 1 de 21');
+    await expect(top).toContainText('1 de 15 días activos · Quedan 21 días');
     await expect(page.getByRole('button', { name: 'Me apunto' })).toHaveCount(0);
-    await card.click();
+    // It can be shared again from there.
+    await top.getByRole('button', { name: 'Compartir que me uní' }).click();
+    await expect(share).toBeVisible();
+    await share.getByRole('button', { name: 'Cerrar' }).click();
+    await top.getByRole('link').click();
     await expect(page.getByRole('article', { name: 'Reto 21 días' })).toContainText('1 de 15');
     // Asked once: not again after a reload.
     await page.reload();
@@ -845,9 +854,10 @@ test('featured: "not now", then one tap on the home card; out of season, nothing
     await page.getByRole('dialog', { name: 'Reto 21 días' }).getByRole('button', { name: 'Ahora no' }).click();
     const top = page.getByRole('region', { name: 'Reto 21 días' });
     await top.getByRole('button', { name: 'Me apunto' }).click();
+    await page.getByRole('dialog', { name: 'Comparte tu reto' }).getByRole('button', { name: 'Cerrar' }).click();
     // Joined in December: it starts on January 1.
-    await expect(page.getByRole('link', { name: 'Reto 21 días' })).toContainText('Empieza el 1 de enero');
-    await expect(top).toHaveCount(0);
+    await expect(top).toContainText('Empieza el 1 de enero');
+    await expect(top.getByRole('button', { name: 'Me apunto' })).toHaveCount(0);
 });
 
 test('featured: no January challenge in other months', async ({ page }) => {

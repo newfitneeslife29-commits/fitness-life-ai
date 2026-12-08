@@ -475,6 +475,79 @@ export const workoutStory = (o: { bg?: CardBackground; eyebrow: string; title: s
     return canvas;
 };
 
+// 6. "I joined the 21-day challenge": the challenge's badge, the line in big
+// letters and the days to fill in, one dot each.
+export const challengeStory = (o: { bg?: CardBackground; eyebrow: string; title: string; detail: string; emoji: string; days: number; footer: CardFooter }) => {
+    const { canvas, ctx } = newCanvas(W, H);
+    if (o.bg?.kind === 'photo') photoBackground(ctx, o.bg.image, W, H);
+    else if (o.bg?.kind === 'gym') gymPoster(ctx, W, H);
+    else darkBackground(ctx, W, H);
+    boxFill = o.bg?.kind === 'plain' || !o.bg ? 'rgba(255,255,255,0.06)' : 'rgba(11,13,16,0.6)';
+    drawLogo(ctx, W / 2, 130, 84, { align: 'center' });
+
+    // The badge: an orange tile with the challenge's emoji, glowing.
+    const size = 300, bx = (W - size) / 2, by = 330;
+    const glow = ctx.createRadialGradient(W / 2, by + size / 2, size * 0.3, W / 2, by + size / 2, size * 1.3);
+    glow.addColorStop(0, 'rgba(242,107,29,0.5)');
+    glow.addColorStop(1, 'rgba(242,107,29,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, by - size, W, size * 3);
+    roundRect(ctx, bx, by, size, size, 80);
+    const tile = ctx.createLinearGradient(bx, by, bx + size, by + size);
+    tile.addColorStop(0, '#ff8a3d');
+    tile.addColorStop(1, '#e2541a');
+    ctx.fillStyle = tile;
+    ctx.fill();
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `170px ${FONT}`;
+    ctx.fillText(o.emoji, W / 2, by + size / 2 + 8);
+    ctx.restore();
+
+    text(ctx, o.eyebrow.toUpperCase(), W / 2, by + size + 110, { size: 40, weight: 700, color: ORANGE, align: 'center' });
+    ctx.save();
+    ctx.font = `800 100px ${DISPLAY}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    // Big condensed lines, word-wrapped.
+    const words = o.title.toUpperCase().split(' ');
+    const lines: string[] = [];
+    for (const w of words) {
+        const line = lines.length ? `${lines[lines.length - 1]} ${w}` : w;
+        if (lines.length && ctx.measureText(line).width <= W - PAD * 2) lines[lines.length - 1] = line;
+        else lines.push(w);
+    }
+    let y = by + size + 230;
+    for (const line of lines.slice(0, 4)) {
+        ctx.fillText(line, W / 2, y);
+        y += 104;
+    }
+    ctx.restore();
+
+    // The days, 7 per row, to fill in one by one.
+    const cols = 7, dot = 64, gap = 26;
+    const rows = Math.ceil(o.days / cols);
+    const gx = (W - (cols * dot + (cols - 1) * gap)) / 2;
+    const gy = y + 10;
+    for (let i = 0; i < o.days; i++) {
+        const cx = gx + (i % cols) * (dot + gap) + dot / 2;
+        const cy = gy + Math.floor(i / cols) * (dot + gap) + dot / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, dot / 2, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? ORANGE : boxFill;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = i === 0 ? ORANGE : 'rgba(255,255,255,0.18)';
+        ctx.stroke();
+        text(ctx, String(i + 1), cx, cy + 11, { size: 28, weight: 700, align: 'center', color: i === 0 ? '#ffffff' : 'rgba(255,255,255,0.5)' });
+    }
+    const after = gy + rows * (dot + gap) + 40;
+    text(ctx, o.detail, W / 2, Math.min(after, H - 330), { size: 38, weight: 600, align: 'center', color: 'rgba(255,255,255,0.75)', maxWidth: W - PAD * 2 });
+    footer(ctx, o.footer);
+    return canvas;
+};
+
 export type CompareLayout = 'side' | 'stack' | 'overlay';
 export interface ComparePhoto { image: CanvasImageSource & { width: number; height: number }; label: string; note?: string }
 

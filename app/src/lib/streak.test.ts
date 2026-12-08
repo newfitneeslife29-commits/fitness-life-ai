@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { activitySummary } from './activity';
-import { streakAlertAt } from './streak';
+import { comebackAlertAt } from './streak';
 
-describe('streak reminder', () => {
-    it('reminds tomorrow at 8 pm from a 2-day streak on', () => {
+describe('"your streak is waiting" reminder', () => {
+    it('comes two days after the last workout, at 7 pm', () => {
         const now = new Date(2026, 9, 20, 9, 30);
-        expect(streakAlertAt(0, now)).toBeNull();
-        expect(streakAlertAt(1, now)).toBeNull();
-        expect(streakAlertAt(2, now)).toEqual(new Date(2026, 9, 21, 20, 0, 0));
+        expect(comebackAlertAt(null, now)).toBeNull();
+        expect(comebackAlertAt(new Date(2026, 9, 20, 8, 0), now)).toEqual(new Date(2026, 9, 22, 19, 0, 0));
     });
 
-    it('crosses months', () => {
-        expect(streakAlertAt(5, new Date(2026, 9, 31, 23, 0))).toEqual(new Date(2026, 10, 1, 20, 0, 0));
+    it('crosses months, and never fires in the past (back after a long break)', () => {
+        expect(comebackAlertAt(new Date(2026, 9, 31, 23, 0), new Date(2026, 9, 31, 23, 30))).toEqual(new Date(2026, 10, 2, 19, 0, 0));
+        expect(comebackAlertAt(new Date(2026, 9, 10, 18, 0), new Date(2026, 9, 20, 9, 0))).toBeNull();
     });
 });
 

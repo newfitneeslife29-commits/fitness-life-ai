@@ -111,10 +111,10 @@ const SOUND = 'default';
 
 // Asks only the first time; a refusal isn't remembered here, so allowing
 // notifications later in the phone's Settings works without a restart.
-const notificationsOk = async () => {
+const notificationsOk = async (ask = true) => {
     const { display } = await LocalNotifications.checkPermissions();
     if (display === 'granted') return true;
-    if (display === 'denied') return false;
+    if (display === 'denied' || !ask) return false;
     return (await LocalNotifications.requestPermissions()).display === 'granted';
 };
 
@@ -182,12 +182,14 @@ export const scheduleWaterAlerts = async (alerts: { at: Date; title: string; bod
 
 // One-off alerts that replace themselves each time (streak, fasting, the
 // weekly summary). A `link` opens that screen when the notification is tapped.
-const ALERT_IDS = { streak: 5401, fasting: 5402, weekly: 5403, pauseEnd: 5404 } as const;
-export const scheduleAlert = async (kind: keyof typeof ALERT_IDS, alert: { at: Date; title: string; body: string; link?: string } | null) => {
+const ALERT_IDS = { streak: 5401, fasting: 5402, weekly: 5403, pauseEnd: 5404, challengeOpen: 5405, challengeStart: 5406 } as const;
+// `ask: false`: only when notifications are already allowed (an announcement
+// nobody asked for is no reason to show the permission prompt).
+export const scheduleAlert = async (kind: keyof typeof ALERT_IDS, alert: { at: Date; title: string; body: string; link?: string } | null, opts: { ask?: boolean } = {}) => {
     if (!isNative()) return;
     await quiet(async () => {
         await LocalNotifications.cancel({ notifications: [{ id: ALERT_IDS[kind] }] });
-        if (!alert || alert.at.getTime() <= Date.now() + 60_000 || !(await notificationsOk())) return;
+        if (!alert || alert.at.getTime() <= Date.now() + 60_000 || !(await notificationsOk(opts.ask ?? true))) return;
         await LocalNotifications.schedule({
             notifications: [{
                 id: ALERT_IDS[kind], title: alert.title, body: alert.body, sound: SOUND, schedule: { at: alert.at, allowWhileIdle: true }, isExactNotification: false,

@@ -339,8 +339,8 @@ export default function Today() {
 
             {currentPause(profile) && <Section><PauseBanner /></Section>}
 
-            {/* The campaign challenge (January): one tap to join, before anything else. */}
-            <FeaturedCard placement="top" />
+            {/* The campaign challenge (January): one tap to join, then the main card. */}
+            <FeaturedCard />
 
             <Section>
                 {next ? (
@@ -357,7 +357,6 @@ export default function Today() {
 
             <Section title={t('home.today')}>
                 <DayCard trained={trainedDays} thisWeek={thisWeek} />
-                <div className="mt-3"><FeaturedCard placement="progress" /></div>
             </Section>
 
             {plan?.update && !plan.update.seen && <Section><PlanUpdateCard update={plan.update} /></Section>}
