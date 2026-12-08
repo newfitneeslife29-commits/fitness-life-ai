@@ -11,6 +11,7 @@ import { fmtNumber, fmtWeight } from '../lib/format';
 import { kgToDisplay } from '../lib/progression';
 import { loadPicture, pickImage } from '../lib/image';
 import { canvasBlob, ensureFonts, heatmapStory, recordsStory, volumeStory, type CardBackground } from '../lib/shareCards';
+import { cardFooter } from '../lib/shareText';
 import { equivalent, monthWrap } from '../lib/wrapped';
 import { useStore } from '../store/store';
 
@@ -42,7 +43,7 @@ export default function Wrapped() {
             if (cancelled) return;
             const eyebrow = monthLabel;
             const bg: CardBackground = background === 'photo' && photo ? { kind: 'photo', image: photo } : background === 'gym' ? { kind: 'gym' } : { kind: 'plain' };
-            const footerLine = t('wrapped.footer');
+            const footerLine = cardFooter();
             const value = (kg: number) => fmtNumber(Math.round(kgToDisplay(kg, unit)));
             let canvas: HTMLCanvasElement;
             if (card === 'volume') {

@@ -7,6 +7,7 @@ import { Chips, Section } from '../components/ui';
 import { t } from '../i18n';
 import { pickImage } from '../lib/image';
 import { canvasBlob, compareImage, ensureFonts, type CompareLayout } from '../lib/shareCards';
+import { cardFooter } from '../lib/shareText';
 
 type Photo = { image: ImageBitmap | HTMLImageElement; url: string };
 
@@ -65,7 +66,7 @@ export default function Compare() {
             const canvas = compareImage(
                 { image: before.image, label: t('compare.before'), note: beforeNote.trim() || undefined },
                 { image: after.image, label: t('compare.after'), note: afterNote.trim() || undefined },
-                layout, split / 100,
+                layout, split / 100, cardFooter(),
             );
             canvasRef.current = canvas;
             setPreview(canvas.toDataURL('image/jpeg', 0.85));

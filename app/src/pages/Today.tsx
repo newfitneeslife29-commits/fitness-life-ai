@@ -14,6 +14,7 @@ import { fallbackPlan, usePremiumActive } from '../lib/premium';
 import { useStreak } from '../lib/streak';
 import { currentPause } from '../lib/pause';
 import { PauseBanner } from '../components/PauseCard';
+import { FeaturedCard } from '../components/FeaturedChallenge';
 import { challengeDef, challengeName, challengeStatus } from '../lib/challenges';
 import { PremiumKeepCard } from '../components/PremiumKeepCard';
 import { localDay } from '../lib/activity';
@@ -116,7 +117,7 @@ const DayCard = ({ trained, thisWeek }: { trained: Set<number>; thisWeek: number
     const left = targets ? targets.kcal - eaten.kcal : null;
     // The first running 30-day challenge, in one line.
     const challenge = (state.challenges ?? []).map(j => ({ j, st: challengeDef(j.id) ? challengeStatus(j, state) : null }))
-        .find(x => x.st?.state === 'running');
+        .find(x => x.st?.state === 'running' && !challengeDef(x.j.id)?.featured);
     const tile = (to: string, ring: ReactNode, label: string) => (
         <Link to={to} className="flex flex-col items-center gap-1.5 rounded-2xl py-1 text-center active:scale-[0.97]">
             {ring}
@@ -337,6 +338,9 @@ export default function Today() {
 
             {currentPause(profile) && <Section><PauseBanner /></Section>}
 
+            {/* The campaign challenge (January): one tap to join, before anything else. */}
+            <FeaturedCard placement="top" />
+
             <Section>
                 {next ? (
                     <NextWorkout routine={next} onStart={() => start(next.id)} continuing={active?.routineId === next.id} />
@@ -352,6 +356,7 @@ export default function Today() {
 
             <Section title={t('home.today')}>
                 <DayCard trained={trainedDays} thisWeek={thisWeek} />
+                <div className="mt-3"><FeaturedCard placement="progress" /></div>
             </Section>
 
             {plan?.update && !plan.update.seen && <Section><PlanUpdateCard update={plan.update} /></Section>}

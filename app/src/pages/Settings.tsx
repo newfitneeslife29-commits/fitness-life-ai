@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { BookOpen, BookOpenCheck, ShoppingBag, ExternalLink, Flame, Gift, Info, UserPlus, Camera, ChevronRight, MessageSquareHeart, RefreshCw, ShieldCheck, Cloud, CloudOff, Crown, BatteryCharging, BellRing, CalendarRange, Download, ImageIcon, Layers, LogOut, Mic, Monitor, Moon, RotateCcw, Sun, Trash2, Upload, UserRound } from 'lucide-react';
+import { BookOpen, BookOpenCheck, ShoppingBag, ExternalLink, Flame, Gift, Info, UserPlus, Camera, ChevronRight, MessageSquareHeart, RefreshCw, ShieldCheck, Cloud, CloudOff, Crown, BatteryCharging, BellRing, CalendarRange, Download, ImageIcon, Layers, LogOut, Mic, Monitor, Moon, RotateCcw, Sun, Ticket, Trash2, Upload, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { confirm, toast } from '../components/feedback';
@@ -28,6 +28,7 @@ import { fallbackPlan, premiumAvailable, refreshPremium, usePremiumActive } from
 import { primeSound, restOver, saveFile } from '../lib/native';
 import { appVersion, checkForUpdate, useUpdate } from '../lib/updates';
 import { openShop } from '../lib/shop';
+import { isTrainerAdmin } from '../lib/trainers';
 import { actions, getSaveError, getState, useStore } from '../store/store';
 import { errorText } from '../lib/errorText';
 import type { Goal, Level, Setup } from '../store/types';
@@ -417,9 +418,14 @@ const AccountCard = () => {
 const PremiumCard = () => {
     const premium = useStore(s => s.premium);
     const active = usePremiumActive();
+    const account = useStore(s => s.account?.id ?? null);
+    const [admin, setAdmin] = useState(false);
     useEffect(() => {
         if (premiumAvailable()) refreshPremium().catch(() => {});
     }, []);
+    useEffect(() => {
+        if (account) void isTrainerAdmin().then(setAdmin, () => setAdmin(false));
+    }, [account]);
     return (
         <Section title="Premium">
             <Link to="/premium" className="card flex items-center gap-3 p-4 hover:bg-ink-3">
@@ -441,6 +447,24 @@ const PremiumCard = () => {
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold">{t('invite.title')}</p>
                     <p className="text-sm text-white/55">{t('invite.subtitle')}</p>
+                </div>
+                <ChevronRight className="shrink-0 text-white/40" />
+            </Link>}
+            {/* The gift card of a store order (a month of Premium). Not in the
+                iPhone app either (3.1.1): there it's redeemed on the web. */}
+            {Capacitor.getPlatform() !== 'ios' && <Link to="/codigo" className="card mt-2 flex items-center gap-3 p-4 hover:bg-ink-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-brand text-snow"><Ticket size={20} /></span>
+                <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{t('gift.title')}</p>
+                    <p className="text-sm text-white/55">{t('gift.subtitle')}</p>
+                </div>
+                <ChevronRight className="shrink-0 text-white/40" />
+            </Link>}
+            {admin && <Link to="/admin/codigos" className="card mt-2 flex items-center gap-3 p-4 hover:bg-ink-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-3 text-amber-300"><Gift size={20} /></span>
+                <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{t('giftAdmin.title')}</p>
+                    <p className="text-sm text-white/55">{t('giftAdmin.subtitle')}</p>
                 </div>
                 <ChevronRight className="shrink-0 text-white/40" />
             </Link>}

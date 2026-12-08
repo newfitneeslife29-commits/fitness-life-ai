@@ -23,8 +23,15 @@ export interface ChallengeDef {
     emoji: string;
     target: number;
     // Calendar challenges run on fixed dates of the year (month, day), not 30
-    // days from joining: they can be joined from `open` until `end`.
+    // days from joining: they can be joined from `open` until `end` (a season
+    // can cross New Year: open in December, end in January).
     season?: { open: [number, number]; start: [number, number]; end: [number, number] };
+    // Days it lasts from joining (or from the season's start, if joined
+    // before it). Without it, a calendar challenge lasts its whole season.
+    length?: number;
+    // The campaign of the moment: offered to new users right after sign-up
+    // and on the home screen while it can be joined.
+    featured?: boolean;
     // Progress between `from` and `to` (local days "YYYY-MM-DD", both included).
     count: (data: Data, from: string, to: string) => number;
 }
@@ -50,6 +57,13 @@ const activeDaysIn = (data: Data, from: string, to: string) => new Set([
 ].filter(d => inRange(d, from, to))).size;
 
 export const CHALLENGES: ChallengeDef[] = [
+    {
+        // The January campaign: 21 days, active on 15 of them. Joinable from
+        // Dec 26 to Jan 31; joined in December, it starts on January 1.
+        id: 'reto21', emoji: '⚡', target: 15, length: 21, featured: true,
+        season: { open: [12, 26], start: [1, 1], end: [1, 31] },
+        count: activeDaysIn,
+    },
     {
         // "25 days to Christmas": be active 20 of the days from Dec 1 to 25.
         id: 'advent', emoji: '🎄', target: 20,
@@ -86,21 +100,44 @@ export interface ChallengeStatus {
     progress: number;
     target: number;
     daysLeft: number;
-    state: 'running' | 'done' | 'ended';
+    // 'soon': joined before the season's start.
+    state: 'soon' | 'running' | 'done' | 'ended';
+    start: Date;
 }
 
 const at = (year: number, [m, d]: [number, number]) => new Date(year, m - 1, d);
 
-// Calendar challenges show from `open` to the end of `end` (this year).
-export const challengeAvailable = (def: ChallengeDef, now = new Date()) =>
-    !def.season || (now >= at(now.getFullYear(), def.season.open) && now < at(now.getFullYear(), [def.season.end[0], def.season.end[1] + 1]));
+type Season = NonNullable<ChallengeDef['season']>;
 
-// The days a joined challenge counts: its season, or 30 days from joining.
+// The dates of the season that `ref` falls in (or the next one): when it can
+// be joined (`open` until `end`, exclusive) and when it starts.
+export const seasonDates = (season: Season, ref: Date) => {
+    const y = ref.getFullYear();
+    const wraps = season.open[0] > season.end[0];
+    const endYear = wraps && ref >= at(y, season.open) ? y + 1 : y;
+    const yearOf = (md: [number, number]) => (wraps && md[0] >= season.open[0] ? endYear - 1 : endYear);
+    return { open: at(yearOf(season.open), season.open), start: at(yearOf(season.start), season.start), end: at(endYear, [season.end[0], season.end[1] + 1]) };
+};
+
+// Calendar challenges show from `open` to the end of `end`.
+export const challengeAvailable = (def: ChallengeDef, now = new Date()) => {
+    if (!def.season) return true;
+    const { open, end } = seasonDates(def.season, now);
+    return now >= open && now < end;
+};
+
+// The challenge of the moment, if one can be joined now.
+export const featuredChallenge = (now = new Date()) => CHALLENGES.find(c => c.featured && challengeAvailable(c, now));
+
+// The days a joined challenge counts: its season, `length` days from joining
+// (not before the season starts), or 30 days from joining.
 const span = (def: ChallengeDef, joined: JoinedChallenge) => {
     const joinedAt = new Date(joined.joinedAt);
     if (!def.season) return { start: joinedAt, end: new Date(joinedAt.getTime() + CHALLENGE_DAYS * DAY_MS) };
-    const year = joinedAt.getFullYear();
-    return { start: at(year, def.season.start), end: at(year, [def.season.end[0], def.season.end[1] + 1]) };
+    const season = seasonDates(def.season, joinedAt);
+    if (!def.length) return { start: season.start, end: season.end };
+    const start = joinedAt > season.start ? joinedAt : season.start;
+    return { start, end: new Date(start.getTime() + def.length * DAY_MS) };
 };
 
 export const challengeStatus = (joined: JoinedChallenge, data: Data, now = new Date()): ChallengeStatus => {
@@ -110,8 +147,8 @@ export const challengeStatus = (joined: JoinedChallenge, data: Data, now = new D
     const to = localDay(new Date(Math.min(end.getTime() - 1, now.getTime())));
     const progress = Math.min(def.target, def.count(data, from, to));
     const daysLeft = Math.max(0, Math.ceil((end.getTime() - now.getTime()) / DAY_MS));
-    const state = joined.doneAt || progress >= def.target ? 'done' : now >= end ? 'ended' : 'running';
-    return { progress, target: def.target, daysLeft, state };
+    const state = joined.doneAt || progress >= def.target ? 'done' : now >= end ? 'ended' : now < start ? 'soon' : 'running';
+    return { progress, target: def.target, daysLeft, state, start };
 };
 
 // ---------- Leaderboard ----------

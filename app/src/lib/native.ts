@@ -7,6 +7,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { t } from '../i18n';
+import { shareMessage } from './shareText';
 
 // One place for device features. Inside the iOS/Android apps they use the
 // native plugins; in the browser they fall back to web APIs or do nothing.
@@ -266,12 +267,12 @@ export const shareImage = async (blob: Blob, name: string, title: string): Promi
                 reader.readAsDataURL(blob);
             });
             const written = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache });
-            await Share.share({ title, files: [written.uri], dialogTitle: title });
+            await Share.share({ title, text: shareMessage(title), files: [written.uri], dialogTitle: title });
             return 'shared';
         }
         const file = new File([blob], name, { type: blob.type });
         if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ files: [file], title });
+            await navigator.share({ files: [file], title, text: shareMessage(title) });
             return 'shared';
         }
         const url = URL.createObjectURL(blob);

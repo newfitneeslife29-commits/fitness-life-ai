@@ -10,6 +10,8 @@ test.beforeEach(async ({ page }, info) => {
     if (!info.title.startsWith('guided:')) await page.addInitScript(() => localStorage.setItem('fitness-life:workout-view', 'list'));
     // The AI permission is asked once; only its own test sees it.
     if (!info.title.startsWith('ai permission:')) await page.addInitScript(() => localStorage.setItem('fitness-life:ai-consent', '1'));
+    // The campaign challenge's invitation (in its season) only in its own tests.
+    if (!info.title.startsWith('featured:')) await page.addInitScript(() => localStorage.setItem('fitness-life:featured-invite:reto21', '1'));
     if (info.title.startsWith('tour:')) return;
     await page.addInitScript(() => localStorage.setItem('fitness-life:guide-seen', '1'));
 });
@@ -734,6 +736,81 @@ test('invite a friend: my code, and entering the code of who invited me', async 
     expect(redeemed).toEqual([{ action: 'redeem', code: 'ABC234' }, { action: 'redeem', code: 'ZX9K7M' }]);
 });
 
+test('gift code from a store order: a month of Premium', async ({ page }) => {
+    const cloud = { row: null, pushed: [] as Record<string, unknown>[] };
+    await mockAccount(page, cloud);
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    const redeemed: unknown[] = [];
+    await page.route(/http:\/\/ai\.test\/functions\/v1\/referral/, async route => {
+        const req = route.request();
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const body = req.postDataJSON() as { code: string };
+        redeemed.push(body);
+        if (body.code === 'USED2345') return route.fulfill({ status: 409, headers: cors, json: { error: 'used_code' } });
+        return route.fulfill({ headers: cors, json: { ok: true, duration: 'monthly' } });
+    });
+    await signUpWithAccount(page);
+    await expect(page.getByText(/Copia en la nube/)).toBeVisible();
+    await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
+    await page.getByRole('link', { name: /Canjear un código/ }).click();
+
+    const input = page.getByLabel('Canjear un código');
+    await input.fill('used-2345');
+    await page.getByRole('button', { name: 'Canjear' }).click();
+    await expect(page.getByText('Ese código ya se usó.')).toBeVisible();
+    await input.fill('abcd-2345');
+    await expect(input).toHaveValue('ABCD2345');
+    await page.getByRole('button', { name: 'Canjear' }).click();
+    await expect(page.getByText('¡Listo! Tienes 1 mes de Premium gratis 🎁')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fitness Life Premium' })).toBeVisible();
+    expect(redeemed).toEqual([{ action: 'gift', code: 'USED2345' }, { action: 'gift', code: 'ABCD2345' }]);
+
+    // The link on the card fills the code in.
+    await page.goto('/#/codigo?c=WXYZ2345');
+    await expect(page.getByLabel('Canjear un código')).toHaveValue('WXYZ2345');
+});
+
+test('featured: the January challenge is offered right after sign-up, one tap to join', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-01-05T10:00:00') });
+    await onboard(page);
+    await startPlan(page);
+    const invite = page.getByRole('dialog', { name: 'Reto 21 días' });
+    await expect(invite).toBeVisible();
+    await expect(invite.getByText('Entrena o muévete 15 de 21 días')).toBeVisible();
+    await invite.getByRole('button', { name: 'Me apunto' }).click();
+    await expect(page.getByText('¡Ya estás en el «Reto 21 días»!', { exact: false })).toBeVisible();
+    await expect(invite).toHaveCount(0);
+    // Home: the progress, not the invitation.
+    const card = page.getByRole('link', { name: 'Reto 21 días' });
+    await expect(card).toContainText('1 de 15 · Quedan 21 días');
+    await expect(page.getByRole('button', { name: 'Me apunto' })).toHaveCount(0);
+    await card.click();
+    await expect(page.getByRole('article', { name: 'Reto 21 días' })).toContainText('1 de 15');
+    // Asked once: not again after a reload.
+    await page.reload();
+    await expect(page.getByRole('dialog', { name: 'Reto 21 días' })).toHaveCount(0);
+});
+
+test('featured: "not now", then one tap on the home card; out of season, nothing', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-28T10:00:00') });
+    await onboard(page);
+    await startPlan(page);
+    await page.getByRole('dialog', { name: 'Reto 21 días' }).getByRole('button', { name: 'Ahora no' }).click();
+    const top = page.getByRole('region', { name: 'Reto 21 días' });
+    await top.getByRole('button', { name: 'Me apunto' }).click();
+    // Joined in December: it starts on January 1.
+    await expect(page.getByRole('link', { name: 'Reto 21 días' })).toContainText('Empieza el 1 de enero');
+    await expect(top).toHaveCount(0);
+});
+
+test('featured: no January challenge in other months', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-03-10T10:00:00') });
+    await onboard(page);
+    await startPlan(page);
+    await expect(page.getByRole('button', { name: 'Empezar entreno' })).toBeVisible();
+    await expect(page.getByText('Reto 21 días')).toHaveCount(0);
+});
+
 test('weekly ranking with the people I follow', async ({ page }) => {
     const cloud = { row: null, pushed: [] as Record<string, unknown>[] };
     await mockAccount(page, cloud);
@@ -771,8 +848,8 @@ test('30-day challenges: join, progress on the home screen, leaderboard and leav
     await onboard(page);
     await startPlan(page);
     await page.getByRole('link', { name: 'Progreso', exact: true }).click();
-    await page.getByRole('link', { name: /Retos de 30 días/ }).click();
-    await expect(page.getByRole('heading', { name: 'Retos de 30 días' })).toBeVisible();
+    await page.getByRole('link', { name: /^Retos/ }).click();
+    await expect(page.getByRole('heading', { name: 'Retos', exact: true })).toBeVisible();
 
     const workouts = page.getByRole('article', { name: '12 entrenamientos' });
     await workouts.getByRole('button', { name: 'Unirme' }).click();
@@ -949,13 +1026,19 @@ test('the AI trainer is Premium-only', async ({ page }) => {
 
 test('free users try each AI feature before the paywall', async ({ page }) => {
     const calls: Record<string, unknown>[] = [];
-    await mockAi(page, calls, { trials: { chat: { used: 2, limit: 5 }, trainer: { used: 10, limit: 10 } } });
+    await mockAi(page, calls, { trials: { chat: { used: 2, limit: 5 }, trainer: { used: 10, limit: 10 }, photo: { used: 0, limit: 3 }, estimate: { used: 0, limit: 3 } } });
     await onboard(page);
     await startPlan(page);
     // The nutrition coach: three questions left this month.
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
     await expect(page.getByLabel('Escribe tu pregunta')).toBeVisible();
     await expect(page.getByText('Prueba gratis: te quedan 3 de 5 este mes.')).toBeVisible();
+    // The meal photo with AI: 3 free tries before the paywall.
+    await page.getByRole('button', { name: 'Añadir comida' }).click();
+    await page.getByRole('tab', { name: 'Con IA' }).click();
+    await expect(page.getByRole('dialog').getByText('Prueba gratis: te quedan 3 de 3 este mes.')).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(/Es parte de Premium/)).toHaveCount(0);
+    await page.keyboard.press('Escape');
     // The trainer's tries are used up: Premium, saying why.
     await openAiTrainer(page);
     await expect(page.getByText(/Ya usaste tus 10 preguntas gratis de este mes/)).toBeVisible();
