@@ -224,7 +224,7 @@ test('create a custom routine and train it', async ({ page }) => {
     await page.getByLabel('Nombre').fill('Brazos');
     await page.getByRole('button', { name: 'Añadir ejercicio' }).click();
     await page.getByLabel('Buscar ejercicio').fill('martillo');
-    await page.getByRole('button', { name: /Curl martillo/ }).click();
+    await page.getByRole('button', { name: /Curl martillo/ }).first().click(); // the curated one, then the library's
     await page.getByLabel('Series').fill('4');
     await page.getByRole('button', { name: 'Guardar' }).click();
 
