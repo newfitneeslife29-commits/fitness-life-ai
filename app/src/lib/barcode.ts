@@ -11,7 +11,7 @@ export const validBarcode = (code: string) => /^\d{8,14}$/.test(code);
 
 const SERVING = { es: '1 porción', en: '1 serving', pt: '1 porção', fr: '1 portion', de: '1 Portion', it: '1 porzione', nl: '1 portie', pl: '1 porcja', tr: '1 porsiyon', ru: '1 порция', ja: '1食分', ko: '1인분', zh: '1 份', hi: '1 सर्विंग', id: '1 porsi' };
 
-type Product = {
+export type OffProduct = {
     product_name?: string; generic_name?: string; brands?: string; serving_quantity?: number | string; serving_quantity_unit?: string;
     nutriments?: Record<string, number | string | undefined>;
     [name: `product_name_${string}`]: string | undefined;
@@ -24,7 +24,7 @@ const num = (v: unknown) => {
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 // Open Food Facts' answer as a food of the table (per 100 g, a serving).
-export const productToFood = (code: string, p: Product, lang = getLang()): BarcodeResult => {
+export const productToFood = (code: string, p: OffProduct, lang = getLang()): BarcodeResult => {
     const name = (p[`product_name_${lang}`] || p.product_name || p.product_name_en || p.generic_name || '').trim();
     if (!name) return 'notFound';
     const n = p.nutriments ?? {};
@@ -53,7 +53,7 @@ export const lookupBarcode = async (code: string): Promise<BarcodeResult> => {
     const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${fields}`);
     if (res.status === 404) return 'notFound';
     if (!res.ok) throw new Error(`Open Food Facts: HTTP ${res.status}`);
-    const data = await res.json() as { status?: number; product?: Product };
+    const data = await res.json() as { status?: number; product?: OffProduct };
     return data.status === 1 && data.product ? productToFood(code, data.product, lang) : 'notFound';
 };
 

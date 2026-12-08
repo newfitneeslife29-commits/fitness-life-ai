@@ -70,7 +70,8 @@ const wordIndex = () => {
     if (index) return index;
     const words = new Map<string, FoodCategory>();
     for (const [category, list] of Object.entries(EXTRA) as [FoodCategory, string[]][]) list.forEach(w => words.set(w, category));
-    for (const f of FOODS) {
+    // Dishes aren't a supermarket section.
+    for (const f of FOODS.filter(food => food.category !== 'dishes')) {
         for (const name of [f.name.es, f.name.en, f.name.pt]) {
             const first = itemKey(name).split(' ')[0];
             if (first.length >= 4 && !words.has(first)) words.set(first, f.category);

@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { BookOpen, BookOpenCheck, ShoppingBag, ExternalLink, Flame, Gift, Info, UserPlus, Camera, ChevronRight, MessageSquareHeart, RefreshCw, ShieldCheck, Cloud, CloudOff, Crown, BatteryCharging, BellRing, CalendarRange, Download, ImageIcon, Layers, LogOut, Mic, Monitor, Moon, RotateCcw, Sun, Ticket, Trash2, Upload, UserRound } from 'lucide-react';
+import { BookOpen, BookOpenCheck, ShoppingBag, ExternalLink, Flame, Gift, Info, UserPlus, Camera, ChevronRight, MessageSquareHeart, RefreshCw, ShieldCheck, Cloud, CloudOff, Crown, BatteryCharging, BellRing, CalendarRange, Download, ImageIcon, Layers, LogOut, Mic, Monitor, Moon, RotateCcw, Salad, Sun, Ticket, Trash2, Upload, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { confirm, toast } from '../components/feedback';
@@ -465,6 +465,14 @@ const PremiumCard = () => {
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold">{t('giftAdmin.title')}</p>
                     <p className="text-sm text-white/55">{t('giftAdmin.subtitle')}</p>
+                </div>
+                <ChevronRight className="shrink-0 text-white/40" />
+            </Link>}
+            {admin && <Link to="/admin/alimentos" className="card mt-2 flex items-center gap-3 p-4 hover:bg-ink-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-3 text-brand-strong"><Salad size={20} /></span>
+                <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{t('foodAdmin.title')}</p>
+                    <p className="text-sm text-white/55">{t('foodAdmin.subtitle')}</p>
                 </div>
                 <ChevronRight className="shrink-0 text-white/40" />
             </Link>}

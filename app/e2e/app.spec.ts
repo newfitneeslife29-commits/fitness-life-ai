@@ -12,6 +12,8 @@ test.beforeEach(async ({ page }, info) => {
     if (!info.title.startsWith('ai permission:')) await page.addInitScript(() => localStorage.setItem('fitness-life:ai-consent', '1'));
     // The campaign challenge's invitation (in its season) only in its own tests.
     if (!info.title.startsWith('featured:')) await page.addInitScript(() => localStorage.setItem('fitness-life:featured-invite:reto21', '1'));
+    // Open Food Facts' search answers nothing unless a test says otherwise (never the real one).
+    await page.route('https://world.openfoodfacts.org/cgi/**', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { products: [] } }));
     if (info.title.startsWith('tour:')) return;
     await page.addInitScript(() => localStorage.setItem('fitness-life:guide-seen', '1'));
 });
@@ -1169,6 +1171,138 @@ test('food table: search, filter, details and add to today', async ({ page }) =>
     await page.getByRole('button', { name: 'Volver' }).click();
     await expect(page.getByText('Huevo entero (100 g)')).toBeVisible();
     await expect(page.getByText('143 kcal').first()).toBeVisible();
+});
+
+// The catalog, Open Food Facts and USDA, through a fake backend.
+const mockFoods = async (page: Page, opts: { catalog?: Record<string, unknown>[] | ((query: string) => Record<string, unknown>[]); usda?: Record<string, unknown>[]; pending?: Record<string, unknown>[] } = {}) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    const calls: { name: string; body: Record<string, unknown> }[] = [];
+    await page.route(/http:\/\/ai\.test\/(rest\/v1\/rpc\/food_\w+|functions\/v1\/foods)/, async route => {
+        const req = route.request();
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const name = req.url().match(/(food_\w+|foods)(?:\?|$)/)![1];
+        const body = (req.postDataJSON() ?? {}) as Record<string, unknown>;
+        calls.push({ name, body });
+        if (name === 'food_search') return route.fulfill({ headers: cors, json: typeof opts.catalog === 'function' ? opts.catalog(String(body.p_query)) : opts.catalog ?? [] });
+        if (name === 'food_create') return route.fulfill({ headers: cors, json: 'user:new1' });
+        if (name === 'food_pending') return route.fulfill({ headers: cors, json: opts.pending ?? [] });
+        if (name === 'foods' && body.action === 'usda') return route.fulfill({ headers: cors, json: { foods: opts.usda ?? [] } });
+        if (name === 'foods') return route.fulfill({ headers: cors, json: { food: {} } });
+        return route.fulfill({ status: 204, headers: cors });
+    });
+    return calls;
+};
+const catalogRow = (over: Record<string, unknown>) => ({
+    id: 'user:1', source: 'user', barcode: null, name: 'Cachapa con queso de mano', lang: 'es', brand: '', category: 'dishes',
+    kcal: 230, protein: 9, carbs: 30, fat: 8, fiber: 2, portion_grams: 250, portion_label: '1 cachapa', dish: true, status: 'approved', ...over,
+});
+const openFoods = async (page: Page) => {
+    await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
+    await page.getByRole('link', { name: /Ver los \d+ alimentos/ }).click();
+    await expect(page.getByRole('heading', { name: 'Tabla de alimentos' })).toBeVisible();
+};
+
+test('food search: the table, our catalog, then Open Food Facts and USDA; a food picked outside is saved', async ({ page }) => {
+    await mockAccount(page, { row: null, pushed: [] });
+    const calls = await mockFoods(page, {
+        // Lots of chicken in the catalog; one cachapa.
+        catalog: query => (query === 'pollo' ? ['a', 'b', 'c'].map(x => catalogRow({ id: `user:${x}`, name: `Pollo guisado ${x}` })) : [catalogRow({})]),
+        usda: [catalogRow({ id: 'usda:2345', source: 'usda', name: 'Corn cakes, arepa style', lang: 'en', category: 'other', kcal: 200, protein: 5, carbs: 35, fat: 4.5, portion_grams: 100, portion_label: '100 g', dish: false })],
+    });
+    const searched: string[] = [];
+    await page.route('https://world.openfoodfacts.org/cgi/**', route => {
+        searched.push(route.request().url());
+        return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { products: [{
+            code: '7591234567890', product_name: 'Harina para cachapas', brands: 'P.A.N.', serving_quantity: 50, serving_quantity_unit: 'g',
+            nutriments: { 'energy-kcal_100g': 360, proteins_100g: 7, carbohydrates_100g: 78, fat_100g: 2, fiber_100g: 3 },
+        }] } });
+    });
+    await onboard(page);
+    await startPlan(page);
+    await openFoods(page);
+
+    await page.getByLabel('Buscar alimento (huevo, pollo, arroz…)').fill('cachapa');
+    // The app's own home dish first, then the community's, then the open databases (few results: asked on their own).
+    await expect(page.getByRole('button', { name: /^Cachapa .*Platos caseros|^Cachapa/ }).first()).toBeVisible();
+    const community = page.getByRole('button', { name: /Cachapa con queso de mano.*Comunidad Fitness Life/ });
+    const off = page.getByRole('button', { name: /Harina para cachapas.*P\.A\.N\. · Datos de Open Food Facts/ });
+    const usda = page.getByRole('button', { name: /Corn cakes, arepa style.*Datos de USDA/ });
+    await expect(community).toBeVisible();
+    await expect(off).toBeVisible();
+    await expect(usda).toBeVisible();
+    expect(searched[0]).toContain('search_terms=cachapa');
+    expect(calls.find(c => c.name === 'foods')?.body).toEqual({ action: 'usda', query: 'cachapa' });
+
+    // A product from Open Food Facts: logged, and saved into our catalog for everyone.
+    await off.click();
+    const sheet = page.getByRole('dialog', { name: 'Harina para cachapas' });
+    await expect(sheet.getByText('P.A.N. · Datos de Open Food Facts')).toBeVisible();
+    await expect(sheet.getByRole('radio', { name: '1 porción (50 g)' })).toHaveAttribute('aria-checked', 'true');
+    await sheet.getByRole('button', { name: 'Añadir a mis comidas de hoy' }).click();
+    await expect.poll(() => calls.find(c => c.name === 'foods' && c.body.action === 'save')?.body).toEqual({ action: 'save', source: 'off', code: '7591234567890', lang: 'es' });
+
+    // From the catalog: it ranks higher next time.
+    await community.click();
+    await page.getByRole('dialog', { name: 'Cachapa con queso de mano' }).getByRole('button', { name: 'Añadir a mis comidas de hoy' }).click();
+    await expect.poll(() => calls.find(c => c.name === 'food_used')?.body).toEqual({ p_id: 'user:1' });
+
+    // Plenty found in the table: the open databases only when asked.
+    searched.length = 0;
+    await page.getByLabel('Buscar alimento (huevo, pollo, arroz…)').fill('pollo');
+    await expect(page.getByRole('button', { name: 'Buscar en Open Food Facts y USDA' })).toBeVisible();
+    expect(searched).toHaveLength(0);
+});
+
+test('create food: a home dish the person adds, used at once and sent for review; the team approves it', async ({ page }) => {
+    await mockAccount(page, { row: null, pushed: [] });
+    const calls = await mockFoods(page, {
+        pending: [catalogRow({ id: 'user:p1', name: 'Arepa reina pepiada', kcal: 200, protein: 10, carbs: 22.5, fat: 7.5, portion_grams: 200, portion_label: '1 arepa', status: 'pending', created_at: '2027-01-10T10:00:00Z' })],
+    });
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    await page.route(/http:\/\/ai\.test\/rest\/v1\/app_admins/, route => route.fulfill({ headers: cors, json: { user_id: '00000000-0000-0000-0000-0000000000aa' } }));
+    await signUpWithAccount(page);
+    await openFoods(page);
+
+    await page.getByLabel('Buscar alimento (huevo, pollo, arroz…)').fill('Arepa reina pepiada');
+    await expect(page.getByText('No encontramos ese alimento. Prueba con otro nombre.')).toBeVisible();
+    await page.getByRole('button', { name: 'Crear', exact: true }).click();
+    const form = page.getByRole('dialog', { name: 'Crear alimento o plato' });
+    await expect(form.getByRole('radio', { name: 'Plato casero' })).toHaveAttribute('aria-checked', 'true');
+    await expect(form.getByLabel('Nombre')).toHaveValue('Arepa reina pepiada');
+    await form.getByLabel('Porción', { exact: true }).fill('1 arepa');
+    await form.getByLabel('Gramos de la porción').fill('200');
+    await form.getByLabel('Calorías').fill('700');
+    await form.getByLabel('Proteína').fill('20');
+    await form.getByLabel('Carbohidratos').fill('45');
+    await form.getByLabel('Grasa').fill('15');
+    // The values must add up (4/4/9 kcal per gram).
+    await expect(form.getByRole('alert')).toHaveText('Las calorías no cuadran con los macros. Revisa los números.');
+    await form.getByLabel('Calorías').fill('400');
+    await expect(form.getByRole('alert')).toHaveCount(0);
+    await form.getByRole('button', { name: 'Guardar alimento' }).click();
+    await expect(page.getByText('¡Guardado! Ya puedes usarlo. Lo revisaremos para que lo vean todos.')).toBeVisible();
+    expect(calls.find(c => c.name === 'food_create')?.body).toEqual({
+        p_name: 'Arepa reina pepiada', p_brand: '', p_category: 'dishes', p_kcal: 200, p_protein: 10, p_carbs: 22.5, p_fat: 7.5, p_fiber: 0,
+        p_portion_grams: 200, p_portion_label: '1 arepa', p_dish: true, p_lang: 'es',
+    });
+
+    // Theirs at once, on this phone.
+    const sheet = page.getByRole('dialog', { name: 'Arepa reina pepiada' });
+    await expect(sheet.getByText('Creado por ti')).toBeVisible();
+    await expect(sheet.getByRole('radio', { name: '1 arepa (200 g)' })).toHaveAttribute('aria-checked', 'true');
+    await expect(sheet).toContainText('400 kcal');
+    await sheet.getByRole('button', { name: 'Añadir a mis comidas de hoy' }).click();
+    await expect(page.getByRole('button', { name: /Arepa reina pepiada.*Creado por ti/ })).toBeVisible();
+
+    // The team reviews it in Settings.
+    await page.goto('/#/ajustes');
+    await page.getByRole('link', { name: /Alimentos por revisar/ }).click();
+    const card = page.getByRole('listitem').filter({ hasText: 'Arepa reina pepiada' });
+    await expect(card).toContainText('1 arepa (200 g): 400 kcal');
+    await card.getByRole('button', { name: 'Aprobar Arepa reina pepiada' }).click();
+    await expect(page.getByText('Aprobado: Arepa reina pepiada')).toBeVisible();
+    await expect(page.getByText('No hay alimentos por revisar.')).toBeVisible();
+    expect(calls.find(c => c.name === 'food_review')?.body).toEqual({ p_id: 'user:p1', p_approve: true });
 });
 
 // Fake Supabase Auth and the cloud copy table.

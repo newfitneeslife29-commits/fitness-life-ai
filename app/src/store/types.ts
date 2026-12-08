@@ -207,6 +207,20 @@ export interface Recipe extends Macros {
     createdAt: string;
 }
 
+// A food or home dish the person added (lib/foodSearch.ts): theirs at once,
+// and sent to the shared catalog, where everyone sees it once approved.
+export interface MyFood {
+    id: string;
+    name: string;
+    brand: string;
+    category: string; // a FoodCategory
+    per100: Macros & { fiber: number };
+    portion: { grams: number; label: string };
+    dish: boolean;
+    catalogId: string | null; // its id in the catalog, once sent
+    createdAt: string;
+}
+
 // ---------- Movement: steps, sleep, walks and rides ----------
 
 export type CardioKind = 'walk' | 'run' | 'bike';
@@ -352,6 +366,7 @@ export interface AppState {
     programsAdded?: string[]; // trainer programs bought whose routines are in Routines
     shopping?: { list: string; checked: string[] }; // what's in the cart, for one list at a time
     recipes?: Recipe[]; // the user's own, newest first
+    myFoods?: MyFood[]; // foods and dishes the user added, newest first
     steps?: Record<string, number>; // steps by local day
     stepsFrom?: string; // local day steps count from: Health and the phone sensor's older history is left out
     sleep?: SleepEntry[]; // newest first

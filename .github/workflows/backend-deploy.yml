@@ -48,6 +48,7 @@ jobs:
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
       AUTH_CONFIRM_EMAIL: ${{ vars.AUTH_CONFIRM_EMAIL }}
       ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+      FDC_API_KEY: ${{ secrets.FDC_API_KEY }}
       # The published web app (GitHub Pages): where sign-in comes back to.
       SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
@@ -291,6 +292,10 @@ jobs:
           if [ -n "$APNS_KEY" ]; then
             supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" APNS_KEY="$APNS_KEY" APNS_KEY_ID="$APNS_KEY_ID" APPLE_TEAM_ID="$APPLE_TEAM_ID"
           fi
+          # USDA FoodData Central (free key); without it the food search uses the shared DEMO_KEY.
+          if [ -n "$FDC_API_KEY" ]; then
+            supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" FDC_API_KEY="$FDC_API_KEY"
+          fi
 
       - name: Deploy the functions
         run: |
@@ -301,6 +306,7 @@ jobs:
           supabase functions deploy chat-push --yes --project-ref "$SUPABASE_PROJECT_REF"
           supabase functions deploy community-push --yes --project-ref "$SUPABASE_PROJECT_REF"
           supabase functions deploy referral --yes --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy foods --yes --project-ref "$SUPABASE_PROJECT_REF"
 
       # Stripe tells the app about hires (paid, renewed, canceled) through a
       # webhook. Created once; its signing secret is only shown at creation,
