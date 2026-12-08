@@ -5,10 +5,10 @@ export type Theme = 'system' | 'light' | 'dark';
 
 // Page background of each theme (--ink in index.css), for the browser and
 // native bars around the app.
-const BACKGROUND = { dark: '#0b0d10', light: '#f4f5f7' } as const;
+const BACKGROUND = { dark: '#0d0d0f', light: '#f4f5f7' } as const;
 
-// Light unless the person picks Dark or System in Settings.
-export const DEFAULT_THEME: Theme = 'light';
+// Dark (carbon, the brand look) unless the person picks Light or System in Settings.
+export const DEFAULT_THEME: Theme = 'dark';
 
 const media = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined;
 let preference: Theme = DEFAULT_THEME;

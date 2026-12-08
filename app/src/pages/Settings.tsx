@@ -443,7 +443,7 @@ const PremiumCard = () => {
             {/* Codes that unlock Premium aren't In-App Purchase (App Review 3.1.1),
                 so the iPhone app leaves "invite a friend" out. */}
             {Capacitor.getPlatform() !== 'ios' && <Link to="/invitar" className="card mt-2 flex items-center gap-3 p-4 hover:bg-ink-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-brand text-snow"><Gift size={20} /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-brand text-snow"><Gift size={20} /></span>
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold">{t('invite.title')}</p>
                     <p className="text-sm text-white/55">{t('invite.subtitle')}</p>

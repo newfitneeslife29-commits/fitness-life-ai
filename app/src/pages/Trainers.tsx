@@ -28,11 +28,11 @@ const TrainerCard = ({ trainer, hire, busy, onHire, rating, onReviews, programs,
     return (
         <article className="card overflow-hidden" aria-label={trainer.name}>
             <div className="flex gap-3 p-4">
-                <span className="h-fit rounded-full bg-gradient-to-tr from-amber-400 via-brand to-fuchsia-500 p-[2px]">
+                <span className="h-fit rounded-full bg-gradient-to-tr from-amber-400 via-brand to-orange-600 p-[2px]">
                     <span className="block rounded-full bg-ink-2 p-[2px]"><Avatar src={trainer.avatarUrl} name={trainer.name} size={56} /></span>
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 font-bold">{trainer.name} <BadgeCheck size={16} className="shrink-0 text-sky-400" aria-label={t('trainers.verified')} /></p>
+                    <p className="flex items-center gap-1.5 font-bold">{trainer.name} <BadgeCheck size={16} className="shrink-0 text-orange-400" aria-label={t('trainers.verified')} /></p>
                     <p className="text-sm font-medium text-brand">{trainer.specialty}</p>
                     <RatingLine rating={rating} onClick={() => onReviews(trainer)} />
                     {programs > 0 && (
@@ -200,8 +200,8 @@ export default function Trainers() {
         <div className="space-y-5 pb-4">
             <BackHeader title={t('trainers.title')} subtitle={t('trainers.subtitle')} icon={<Users size={20} />} />
             <Section>
-                <p className="flex gap-2 rounded-2xl border border-sky-400/25 bg-sky-500/10 p-3 text-xs text-white/70">
-                    <Info size={16} className="mt-0.5 shrink-0 text-sky-400" /> {t('trainers.note')}
+                <p className="flex gap-2 rounded-2xl border border-orange-400/25 bg-orange-500/10 p-3 text-xs text-white/70">
+                    <Info size={16} className="mt-0.5 shrink-0 text-orange-400" /> {t('trainers.note')}
                 </p>
             </Section>
             {mine.length > 0 && (
@@ -255,8 +255,8 @@ export default function Trainers() {
                             programs={programs.filter(p => p.trainerId === tr.id).length} onPrograms={setProgramsOf} />)}</div>
                         {/* Few trainers yet: say more are coming, so the list doesn't look abandoned. */}
                         {trainers.length < 3 && (
-                            <div className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-sky-400/40 bg-sky-500/5 p-4">
-                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-snow"><Sparkles size={20} /></span>
+                            <div className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-orange-400/40 bg-orange-500/5 p-4">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 text-snow"><Sparkles size={20} /></span>
                                 <span className="min-w-0 flex-1">
                                     <span className="block font-semibold">{t('trainers.soonTitle')}</span>
                                     <span className="block text-sm text-white/55">{t('trainers.soonHint')}</span>

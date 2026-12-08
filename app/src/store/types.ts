@@ -326,7 +326,7 @@ export interface Account {
 export interface AppState {
     version: 1;
     lang?: Lang;
-    theme?: Theme; // default: light
+    theme?: Theme; // default: dark
     account?: Account | null;
     authPrompted?: boolean; // the sign-in screen was offered once
     cloudSyncedAt?: string | null; // last copy to or from the account

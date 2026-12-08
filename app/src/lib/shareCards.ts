@@ -6,11 +6,13 @@ import { MARK_PATH } from './appIcons';
 export const BRAND = 'FITNESS LIFE';
 const FONT = '"Inter Variable", Inter, system-ui, sans-serif';
 const ORANGE = '#f26b1d';
-const INK = '#0b0d10';
+const INK = '#0d0d0f';
+// Titles and big numbers in the brand's condensed type.
+const DISPLAY = '"Barlow Condensed", "Inter Variable", Inter, system-ui, sans-serif';
 
 export const ensureFonts = async () => {
     try {
-        await Promise.all([document.fonts.load(`800 80px ${FONT}`), document.fonts.load(`500 40px ${FONT}`)]);
+        await Promise.all([document.fonts.load(`800 80px ${FONT}`), document.fonts.load(`500 40px ${FONT}`), document.fonts.load(`800 80px ${DISPLAY}`)]);
     } catch {
         // System font then.
     }
@@ -23,7 +25,10 @@ export const newCanvas = (w: number, h: number) => {
     return { canvas, ctx: canvas.getContext('2d')! };
 };
 
-const font = (ctx: CanvasRenderingContext2D, weight: number, size: number) => { ctx.font = `${weight} ${size}px ${FONT}`; };
+// Bold titles and numbers (800+) in the condensed display type, the rest in Inter.
+const font = (ctx: CanvasRenderingContext2D, weight: number, size: number) => {
+    ctx.font = weight >= 800 ? `${Math.min(weight, 800)} ${Math.round(size * 1.12)}px ${DISPLAY}` : `${weight} ${size}px ${FONT}`;
+};
 
 const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
     ctx.beginPath();
@@ -47,7 +52,7 @@ export const darkBackground = (ctx: CanvasRenderingContext2D, w: number, h: numb
         ctx.fillRect(0, 0, w, h);
     };
     glow(w * 0.1, h * 0.08, w * 0.9, `${accent}55`);
-    glow(w * 0.95, h * 0.95, w * 0.9, 'rgba(168,85,247,0.28)');
+    glow(w * 0.95, h * 0.95, w * 0.9, 'rgba(194,65,12,0.22)');
 };
 
 // The app icon and the name.
@@ -175,7 +180,7 @@ const barbell = (ctx: CanvasRenderingContext2D, cx: number, cy: number, angle: n
 const gymPoster = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#120c09');
-    bg.addColorStop(0.55, '#0b0d10');
+    bg.addColorStop(0.55, INK);
     bg.addColorStop(1, '#170d07');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -434,6 +439,38 @@ export const badgeStory = (o: { bg?: CardBackground; eyebrow: string; title: str
     text(ctx, o.title, W / 2, 1440, { size: 84, weight: 900, align: 'center', maxWidth: W - PAD * 2 });
     const after = paragraph(ctx, o.description, W / 2, 1520, W - PAD * 2, { size: 44, weight: 500, align: 'center', color: 'rgba(255,255,255,0.75)' });
     text(ctx, o.date, W / 2, Math.min(after + 20, 1625), { size: 34, weight: 600, align: 'center', color: 'rgba(255,255,255,0.5)' });
+    footer(ctx, o.footer);
+    return canvas;
+};
+
+// 5. The workout just saved: the streak and the record, big.
+export const workoutStory = (o: { bg?: CardBackground; eyebrow: string; title: string; streak?: { value: string; label: string }; record?: { label: string; name: string; value: string }; stats: StoryStat[]; footer: CardFooter }) => {
+    const { canvas, ctx } = storyFrame(o.eyebrow, o.title.toUpperCase(), o.bg);
+    let y = 560;
+    if (o.streak) {
+        ctx.textAlign = 'center';
+        ctx.font = `150px ${FONT}`;
+        ctx.fillText('🔥', W / 2, y + 150);
+        text(ctx, o.streak.value, W / 2, y + 400, { size: 250, weight: 900, align: 'center', color: ORANGE });
+        text(ctx, o.streak.label.toUpperCase(), W / 2, y + 480, { size: 44, weight: 700, align: 'center', color: 'rgba(255,255,255,0.8)' });
+        y += 560;
+    }
+    if (o.record) {
+        roundRect(ctx, PAD, y, W - PAD * 2, 190, 40);
+        const g = ctx.createLinearGradient(PAD, y, W - PAD, y);
+        g.addColorStop(0, 'rgba(242,107,29,0.5)');
+        g.addColorStop(1, 'rgba(242,107,29,0.12)');
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.font = `80px ${FONT}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('🏆', PAD + 36, y + 124);
+        text(ctx, o.record.label.toUpperCase(), PAD + 160, y + 62, { size: 30, weight: 700, color: '#ffffff' });
+        text(ctx, o.record.name, PAD + 160, y + 116, { size: 46, weight: 800, maxWidth: W - PAD * 2 - 200 });
+        text(ctx, o.record.value, PAD + 160, y + 162, { size: 36, weight: 600, color: 'rgba(255,255,255,0.8)' });
+        y += 230;
+    }
+    statsRow(ctx, o.stats, o.streak || o.record ? y : 900);
     footer(ctx, o.footer);
     return canvas;
 };

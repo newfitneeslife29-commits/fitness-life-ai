@@ -51,7 +51,7 @@ export default function Invite() {
             <BackHeader title={t('invite.title')} subtitle={t('invite.subtitle')} icon={<Gift size={20} />} />
             <Section>
                 <div className="card overflow-hidden">
-                    <div className="bg-gradient-to-br from-brand to-fuchsia-500 p-5 text-snow">
+                    <div className="bg-gradient-to-br from-brand to-orange-600 p-5 text-snow">
                         <Gift size={32} />
                         <p className="mt-2 text-xl font-extrabold">{t('invite.subtitle')}</p>
                         <p className="mt-1 text-sm text-snow/85">{t('invite.how')}</p>

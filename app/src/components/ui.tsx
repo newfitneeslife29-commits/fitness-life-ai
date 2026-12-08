@@ -6,15 +6,9 @@ import type { Cover } from '../data/covers';
 import { t } from '../i18n';
 
 // Each main tab has its own colour: a gradient header with soft light blobs.
-const TONES = {
-    orange: 'from-brand via-orange-500 to-amber-500 shadow-brand/25',
-    violet: 'from-violet-600 via-indigo-600 to-fuchsia-600 shadow-violet-600/25',
-    sky: 'from-sky-500 via-blue-600 to-indigo-600 shadow-sky-500/25',
-    emerald: 'from-emerald-500 via-green-600 to-teal-600 shadow-emerald-500/25',
-    amber: 'from-amber-600 via-orange-600 to-rose-600 shadow-amber-500/25',
-    rose: 'from-rose-500 via-pink-600 to-fuchsia-600 shadow-rose-500/25',
-} as const;
-export type Tone = keyof typeof TONES;
+// Main pages get the brand header (carbon, orange glow); the tone is kept
+// for compatibility, every page now shares one accent.
+export type Tone = 'orange' | 'violet' | 'sky' | 'emerald' | 'amber' | 'rose';
 
 // A decorative photo filling its (relative) parent; the parent adds the
 // gradient that keeps text on it readable.
@@ -27,20 +21,19 @@ export const Photo = ({ photo, className = '' }: { photo: Cover; className?: str
 export const PageHeader = ({ title, subtitle, action, tone, photo, children }: {
     title: string; subtitle?: string; action?: ReactNode; tone?: Tone; photo?: Cover; children?: ReactNode;
 }) => tone ? (
-    <header className={`bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br px-4 pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))] text-snow shadow-lg ${TONES[tone]}`}>
+    <header className="bleed-top relative overflow-hidden rounded-b-[2rem] border-b border-brand/25 bg-ink-2 px-4 pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))] shadow-lg shadow-black/30">
         {photo && (
             <>
                 <Photo photo={photo} />
-                <div aria-hidden className={`photo-tint absolute inset-0 bg-gradient-to-br opacity-90 ${TONES[tone]}`} />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/5 to-black/25" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink-2 via-ink-2/85 to-ink-2/35" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-2 via-transparent to-ink-2/40" />
             </>
         )}
-        <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full bg-snow/15 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-12 h-44 w-44 rounded-full bg-black/10 blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
         <div className="relative flex items-end justify-between gap-4">
             <div className="min-w-0">
-                <h1 className="truncate text-3xl font-extrabold tracking-tight">{title}</h1>
-                {subtitle && <p className="mt-0.5 text-sm text-snow/85">{subtitle}</p>}
+                <h1 className="truncate text-4xl uppercase leading-none">{title}</h1>
+                {subtitle && <p className="mt-1 text-sm text-white/65">{subtitle}</p>}
             </div>
             {action}
         </div>
@@ -81,9 +74,9 @@ export const BackHeader = ({ title, subtitle, icon }: { title: string; subtitle?
 
 // A small figure on a coloured header: big number, short label.
 export const HeroStat = ({ value, label }: { value: ReactNode; label: string }) => (
-    <div className="rounded-2xl bg-snow/15 px-3 py-2.5 ring-1 ring-inset ring-snow/15 backdrop-blur">
-        <p className="text-xl font-extrabold tabular-nums leading-tight">{value}</p>
-        <p className="text-[11px] font-medium uppercase tracking-wide text-snow/80">{label}</p>
+    <div className="rounded-2xl bg-ink-3/80 px-3 py-2.5 ring-1 ring-inset ring-line backdrop-blur">
+        <p className="font-display text-2xl tabular-nums leading-tight text-brand">{value}</p>
+        <p className="text-[11px] font-medium uppercase tracking-wide text-white/60">{label}</p>
     </div>
 );
 
@@ -143,7 +136,7 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
 
 export const Stat = ({ value, label, big = false }: { value: ReactNode; label: string; big?: boolean }) => (
     <div className={`card ${big ? 'px-3 py-4' : 'px-4 py-3'}`}>
-        <div className={`${big ? 'text-2xl font-extrabold' : 'text-xl font-bold'} tabular-nums`}>{value}</div>
+        <div className={`font-display ${big ? 'text-3xl' : 'text-2xl'} whitespace-nowrap tabular-nums leading-none`}>{value}</div>
         <div className="text-xs text-white/50">{label}</div>
     </div>
 );

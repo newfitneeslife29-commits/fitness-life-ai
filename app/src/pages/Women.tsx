@@ -47,9 +47,9 @@ export default function Women() {
 
     return (
         <div className="space-y-5">
-            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-pink-600 via-rose-600 to-fuchsia-700 px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-pink-600/25">
+            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-orange-600 via-orange-600 to-orange-800 px-4 pb-6 pt-[calc(1rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-orange-600/25">
                 <Photo photo={{ ...namedCover('mujer-disco'), position: '52% 16%' }} />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-pink-600/80 via-rose-600/55 to-fuchsia-700/45" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-orange-600/80 via-orange-600/55 to-orange-800/45" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
                 <button onClick={() => navigate(-1)} aria-label={t('common.back')} className="relative -ml-2 rounded-lg p-2 text-snow/85 hover:bg-snow/10"><ChevronLeft size={22} /></button>
                 <h1 className="relative mt-10 text-3xl font-extrabold tracking-tight drop-shadow">{t('women.title')}</h1>
@@ -57,7 +57,7 @@ export default function Women() {
             </header>
 
             <Section>
-                <div className="space-y-4 rounded-2xl border border-pink-400/25 bg-gradient-to-br from-pink-500/15 via-brand-soft to-transparent p-4">
+                <div className="space-y-4 rounded-2xl border border-orange-400/25 bg-gradient-to-br from-orange-500/15 via-brand-soft to-transparent p-4">
                     <div>
                         <p className="label mb-2">{t('women.aim')}</p>
                         <Chips<Aim> label={t('women.aim')} value={aim} onChange={setAim}
@@ -80,7 +80,7 @@ export default function Women() {
 
             <Section title={t('women.yourPlan')}>
                 <div className="card overflow-hidden">
-                    <div className="relative flex min-h-[10rem] flex-col justify-end bg-pink-700 p-4 text-snow">
+                    <div className="relative flex min-h-[10rem] flex-col justify-end bg-orange-700 p-4 text-snow">
                         <Photo photo={womenCover(program.id)} />
                         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                         <p className="relative text-lg font-bold">{programName(program)}</p>
@@ -118,8 +118,8 @@ export default function Women() {
             </Section>
 
             <Section>
-                <Link to="/mama" className="card flex items-center gap-3 border-rose-400/30 bg-gradient-to-r from-rose-500/15 to-violet-500/10 p-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-400 to-violet-500 text-snow"><Baby size={22} /></span>
+                <Link to="/mama" className="card flex items-center gap-3 border-orange-400/30 bg-gradient-to-r from-orange-500/15 to-orange-600/10 p-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 text-snow"><Baby size={22} /></span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{t('mom.card')}</span>
                         <span className="block text-sm text-white/60">{t('mom.cardHint')}</span>

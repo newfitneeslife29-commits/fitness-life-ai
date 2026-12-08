@@ -320,7 +320,7 @@ const Rest = ({ active, endsAt, total, nextIndex, onList, unit, burn }: { active
         if (voiceOn && next) void speak(t('guided.restVoice', { name: exerciseName(next.exerciseId) }));
     }, []);
     return (
-        <div role="timer" aria-live="polite" className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-brand via-orange-600 to-rose-600 text-snow animate-fade">
+        <div role="timer" aria-live="polite" className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-brand via-orange-600 to-orange-700 text-snow animate-fade">
             <div className="mx-auto flex w-full max-w-lg items-center justify-between px-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
                 <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-bold tabular-nums">{t('workout.progress', { done, total: active.exercises.reduce((n, e) => n + e.sets.length, 0) })}</span>
                 <RoundButton label={t('guided.listView')} onClick={onList}><List size={20} /></RoundButton>
@@ -371,7 +371,7 @@ const Done = ({ active, onFinish, onList, unit }: { active: ActiveWorkout; onFin
     return (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-ink px-6 text-center animate-fade">
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgb(var(--brand)/0.35),transparent_60%)]" />
-            <span className="relative flex h-28 w-28 animate-pop items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-brand to-rose-500 text-snow shadow-2xl shadow-brand/40">
+            <span className="relative flex h-28 w-28 animate-pop items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-brand to-orange-600 text-snow shadow-2xl shadow-brand/40">
                 <Trophy size={52} />
             </span>
             <h1 className="relative mt-6 text-3xl font-black">{t('guided.doneTitle')}</h1>

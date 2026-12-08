@@ -15,7 +15,7 @@ import { acceptRules, displayName, timeAgo } from './Posts';
 const STORY_MS = 5000;
 
 const Ring = ({ seen, children }: { seen: boolean; children: ReactNode }) => (
-    <span className={`rounded-full p-[2.5px] ${seen ? 'bg-white/20' : 'bg-gradient-to-tr from-amber-400 via-brand to-fuchsia-500'}`}>
+    <span className={`rounded-full p-[2.5px] ${seen ? 'bg-white/20' : 'bg-gradient-to-tr from-amber-400 via-brand to-orange-600'}`}>
         <span className="block rounded-full bg-ink p-[2px]">{children}</span>
     </span>
 );

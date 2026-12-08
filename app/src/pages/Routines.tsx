@@ -14,7 +14,7 @@ import { weekPhase } from '../lib/plan';
 import { actions, useStore } from '../store/store';
 import type { Routine } from '../store/types';
 
-const DAY_COLORS = ['from-brand to-amber-500', 'from-violet-500 to-fuchsia-500', 'from-sky-500 to-indigo-500', 'from-emerald-500 to-teal-500', 'from-rose-500 to-pink-500', 'from-amber-500 to-orange-600'];
+const DAY_COLORS = ['from-brand to-amber-500', 'from-orange-500 to-orange-600', 'from-orange-500 to-orange-600', 'from-orange-500 to-orange-600', 'from-orange-500 to-orange-600', 'from-amber-500 to-orange-600'];
 
 const RoutineRow = ({ routine, cover, badge, index, onStart }: { routine: Routine; cover: Cover; badge?: string; index: number; onStart: () => void }) => {
     const name = routineName(routine);
@@ -49,7 +49,7 @@ const TravelRow = ({ workout, onStart }: { workout: TravelWorkout; onStart: () =
     const name = routineName(routine);
     return (
         <button onClick={onStart} aria-label={t('routines.start', { name })} className="card flex w-full items-center gap-3 p-3 text-left hover:bg-ink-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-snow shadow-md shadow-sky-500/30"><Luggage size={22} /></span>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 text-snow shadow-md shadow-orange-500/30"><Luggage size={22} /></span>
             <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{name}</span>
                 <span className="block truncate text-sm text-white/50">{t('travel.line', { min: workout.minutes, n: workout.exercises.length })}</span>
@@ -126,7 +126,7 @@ export default function Routines() {
     return (
         <div className="space-y-6 pb-4">
             <PageHeader tone="violet" title={t('nav.routines')} subtitle={plan ? planName(plan) : undefined} action={
-                <Link to="/rutinas/nueva" className="flex items-center gap-1 rounded-full bg-snow px-3.5 py-2 text-sm font-bold text-violet-700 shadow-lg"><Plus size={18} /> {t('routines.new')}</Link>
+                <Link to="/rutinas/nueva" className="flex items-center gap-1 rounded-full bg-snow px-3.5 py-2 text-sm font-bold text-orange-700 shadow-lg"><Plus size={18} /> {t('routines.new')}</Link>
             }>
                 <div className="grid grid-cols-3 gap-2">
                     <HeroStat value={planRoutines.length} label={t('routines.statDays')} />
@@ -139,7 +139,7 @@ export default function Routines() {
             <Section>
                 <div className="grid grid-cols-2 gap-2">
                     <Link to="/ejercicios" className="card flex items-center gap-2.5 p-3 hover:bg-ink-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-snow"><Dumbbell size={20} /></span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 text-snow"><Dumbbell size={20} /></span>
                         <span className="min-w-0 font-semibold leading-tight">{t('routines.library')}</span>
                     </Link>
                     <Link to="/programas" className="card flex items-center gap-2.5 p-3 hover:bg-ink-3">
@@ -156,7 +156,7 @@ export default function Routines() {
                             <RoutineRow key={r.id} routine={r} cover={planCovers[i]} index={i} badge={i === plan.nextIndex ? t('routines.next') : undefined} onStart={() => start(r.id)} />
                         ))}
                     </div>
-                    <p className="mt-2 flex items-start gap-1.5 text-xs text-white/55"><CalendarSync size={14} className="mt-px shrink-0 text-violet-400" /> {t('plan.weekLine', { week: plan.week ?? 1, phase: t(`plan.phase.${weekPhase(plan.week ?? 1)}`) })}</p>
+                    <p className="mt-2 flex items-start gap-1.5 text-xs text-white/55"><CalendarSync size={14} className="mt-px shrink-0 text-orange-400" /> {t('plan.weekLine', { week: plan.week ?? 1, phase: t(`plan.phase.${weekPhase(plan.week ?? 1)}`) })}</p>
                     <p className="mt-1 text-xs text-white/40">{t('routines.tapToEdit')}</p>
                 </Section>
             )}
@@ -169,13 +169,13 @@ export default function Routines() {
                         {custom.map((r, i) => <RoutineRow key={r.id} routine={r} cover={customCovers[i]} index={i + planRoutines.length} onStart={() => start(r.id)} />)}
                     </div>
                 ) : (
-                    <Link to="/rutinas/nueva" className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-violet-400/40 bg-violet-500/5 p-4 hover:bg-violet-500/10">
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-snow"><Plus size={24} /></span>
+                    <Link to="/rutinas/nueva" className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-orange-400/40 bg-orange-500/5 p-4 hover:bg-orange-500/10">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-snow"><Plus size={24} /></span>
                         <span className="min-w-0 flex-1">
                             <span className="block font-semibold">{t('routines.createOwn')}</span>
                             <span className="block text-sm text-white/55">{t('routines.createOwnHint')}</span>
                         </span>
-                        <ChevronRight className="shrink-0 text-violet-400" />
+                        <ChevronRight className="shrink-0 text-orange-400" />
                     </Link>
                 )}
             </Section>
@@ -189,10 +189,10 @@ export default function Routines() {
             {/* Tools: things that do something for you. */}
             <Section title={t('routines.tools')}>
                 <div className="grid grid-cols-2 gap-2">
-                    <Explore to="/entrenador" icon={<Bot size={20} />} title={t('trainer.title')} hint={t('trainer.routinesHint')} color="from-violet-500 to-indigo-600 shadow-violet-500/30" photo={namedCover('espalda-5')} />
-                    <Explore to="/entrenadores" icon={<Users size={20} />} title={t('trainers.card')} hint={t('trainers.cardHint')} color="from-sky-500 to-indigo-600 shadow-sky-500/30" photo={namedCover('hombros-1')} />
-                    <Explore to="/movimiento" icon={<Footprints size={20} />} title={t('move.title')} hint={t('move.card')} color="from-teal-500 to-cyan-600 shadow-teal-500/30" photo={kindPhoto('run')} />
-                    <button onClick={() => setCalc(true)} className="relative flex min-h-[10.5rem] flex-col justify-end gap-1 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 p-3.5 text-left text-snow shadow-md active:scale-[0.98]">
+                    <Explore to="/entrenador" icon={<Bot size={20} />} title={t('trainer.title')} hint={t('trainer.routinesHint')} color="from-orange-500 to-orange-700 shadow-orange-500/30" photo={namedCover('espalda-5')} />
+                    <Explore to="/entrenadores" icon={<Users size={20} />} title={t('trainers.card')} hint={t('trainers.cardHint')} color="from-orange-500 to-orange-700 shadow-orange-500/30" photo={namedCover('hombros-1')} />
+                    <Explore to="/movimiento" icon={<Footprints size={20} />} title={t('move.title')} hint={t('move.card')} color="from-orange-500 to-orange-700 shadow-orange-500/30" photo={kindPhoto('run')} />
+                    <button onClick={() => setCalc(true)} className="relative flex min-h-[10.5rem] flex-col justify-end gap-1 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-600 to-orange-900 p-3.5 text-left text-snow shadow-md active:scale-[0.98]">
                         <span className="absolute left-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-xl bg-snow/15 text-snow"><Calculator size={20} /></span>
                         <span className="relative font-semibold leading-tight">{t('calc.title')}</span>
                         <span className="relative line-clamp-2 text-xs text-snow/75">{t('calc.hint')}</span>
@@ -204,9 +204,9 @@ export default function Routines() {
             {/* Content: things to read and follow. */}
             <Section title={t('learn.title')}>
                 <div className="grid grid-cols-2 gap-2">
-                    <Explore to="/aprende" icon={<GraduationCap size={20} />} title={t('learn.cardTitle')} hint={t('learn.cardHint')} color="from-sky-500 to-blue-600 shadow-sky-500/30" photo={namedCover('isquios-1')} />
-                    <Explore to="/mujeres" icon={<Sparkles size={20} />} title={t('women.card')} hint={t('women.cardHint')} color="from-pink-500 to-rose-500 shadow-pink-500/30" photo={namedCover('gluteos-1')} />
-                    <Explore to="/mama" icon={<Baby size={20} />} title={t('mom.card')} hint={t('mom.cardHint')} color="from-rose-400 to-violet-500 shadow-rose-400/30" photo={namedCover('core-1')} />
+                    <Explore to="/aprende" icon={<GraduationCap size={20} />} title={t('learn.cardTitle')} hint={t('learn.cardHint')} color="from-orange-500 to-orange-700 shadow-orange-500/30" photo={namedCover('isquios-1')} />
+                    <Explore to="/mujeres" icon={<Sparkles size={20} />} title={t('women.card')} hint={t('women.cardHint')} color="from-orange-500 to-orange-600 shadow-orange-500/30" photo={namedCover('gluteos-1')} />
+                    <Explore to="/mama" icon={<Baby size={20} />} title={t('mom.card')} hint={t('mom.cardHint')} color="from-orange-400 to-orange-600 shadow-orange-400/30" photo={namedCover('core-1')} />
                 </div>
             </Section>
         </div>

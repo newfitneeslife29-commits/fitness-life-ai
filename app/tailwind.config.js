@@ -35,6 +35,8 @@ export default {
       },
       fontFamily: {
         sans: ['"Inter Variable"', 'system-ui', 'sans-serif'],
+        // Titles and big numbers (scripts it lacks fall back to Inter).
+        display: ['"Barlow Condensed"', '"Inter Variable"', 'system-ui', 'sans-serif'],
       },
     },
   },

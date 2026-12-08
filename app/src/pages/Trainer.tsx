@@ -185,7 +185,7 @@ export default function Trainer() {
             </header>
 
             <Section className="space-y-2">
-                <button onClick={() => setRoutineOpen('casa')} className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 p-4 text-left text-snow shadow-lg shadow-emerald-500/25 active:scale-[0.99]">
+                <button onClick={() => setRoutineOpen('casa')} className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 p-4 text-left text-snow shadow-lg shadow-orange-500/25 active:scale-[0.99]">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/15"><House size={22} /></span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-bold">{t('trainer.homeTitle')}</span>

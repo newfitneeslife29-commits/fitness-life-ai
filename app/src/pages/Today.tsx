@@ -69,7 +69,7 @@ const NextWorkout = ({ routine, onStart, continuing }: { routine: Routine; onSta
             <div className="relative flex min-h-[17rem] flex-col justify-end p-5 text-snow">
                 <span className="mb-auto self-start rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-snow">{t('today.next')}</span>
                 <p className="mt-6 text-xs text-snow/70">{plan && planName(plan)} · {t('today.dayOf', { n: (plan?.nextIndex ?? 0) + 1, total: plan?.routineIds.length ?? 0 })}</p>
-                <h2 className="text-[1.7rem] font-extrabold leading-tight tracking-tight">{routineName(routine)}</h2>
+                <h2 className="font-display text-4xl uppercase leading-none">{routineName(routine)}</h2>
                 <p className="mt-1 flex items-center gap-3 text-sm text-snow/80">
                     <span className="flex items-center gap-1"><Dumbbell size={14} /> {tp('home.exercises', routine.exercises.length)}</span>
                     <span className="flex items-center gap-1"><Clock size={14} /> {t('home.minutes', { n: estimateMinutes(routine) })}</span>
@@ -93,7 +93,7 @@ const MiniRing = ({ pct, color, children }: { pct: number; color: string; childr
                 <circle cx={31} cy={31} r={r} fill="none" strokeWidth={6} strokeLinecap="round" className={`${color} transition-[stroke-dasharray] duration-700`}
                     strokeDasharray={`${Math.max(0.001, Math.min(1, pct)) * c} ${c}`} />
             </svg>
-            <span className="relative text-[13px] font-extrabold tabular-nums leading-none">{children}</span>
+            <span className="relative font-display text-base tabular-nums leading-none">{children}</span>
         </span>
     );
 };
@@ -140,13 +140,13 @@ const DayCard = ({ trained, thisWeek }: { trained: Set<number>; thisWeek: number
                     </MiniRing>
                 ), left === null ? t('nutrition.heroEaten') : left < 0 ? t('nutrition.kcalOver') : t('nutrition.heroLeft'))}
                 {tile('/nutricion', (
-                    <MiniRing pct={targets ? eaten.protein / targets.protein : 0} color="stroke-sky-400">{fmtNumber(eaten.protein)}g</MiniRing>
+                    <MiniRing pct={targets ? eaten.protein / targets.protein : 0} color="stroke-brand">{fmtNumber(eaten.protein)}g</MiniRing>
                 ), t('macro.protein'))}
                 {tile('/nutricion', (
-                    <MiniRing pct={waterDrunk / waterTarget} color="stroke-cyan-400">{(waterDrunk / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}L</MiniRing>
+                    <MiniRing pct={waterDrunk / waterTarget} color="stroke-brand">{(waterDrunk / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}L</MiniRing>
                 ), t('water.title'))}
                 {tile('/movimiento', (
-                    <MiniRing pct={steps / stepGoal} color="stroke-emerald-400">{steps >= 10_000 ? `${Math.floor(steps / 1000)}k` : fmtNumber(steps)}</MiniRing>
+                    <MiniRing pct={steps / stepGoal} color="stroke-brand">{steps >= 10_000 ? `${Math.floor(steps / 1000)}k` : fmtNumber(steps)}</MiniRing>
                 ), t('home.heroSteps'))}
             </div>
             {challenge?.st && (
@@ -228,9 +228,9 @@ const AdventCard = ({ onStart }: { onStart: (routine: Routine) => void }) => {
     const status = mine ? challengeStatus(mine, { sessions, cardio, steps, activeDays }, now) : null;
     return (
         <Section>
-            <div className="card overflow-hidden border-emerald-400/40 bg-gradient-to-br from-emerald-600/25 via-ink-2 to-rose-600/20 p-4">
+            <div className="card overflow-hidden border-orange-400/40 bg-gradient-to-br from-orange-600/25 via-ink-2 to-orange-700/20 p-4">
                 <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-rose-500 text-2xl" aria-hidden>🎄</span>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-2xl" aria-hidden>🎄</span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{t('advent.title')}</span>
                         <span className="block text-sm text-white/60">{t('advent.day', { n: day })} · {routineName(routine)} · {workout.minutes} min</span>
@@ -248,11 +248,11 @@ const AdventCard = ({ onStart }: { onStart: (routine: Routine) => void }) => {
                             {status.state === 'done' && <span className="font-semibold text-amber-300">{t('challenges.done')}</span>}
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-ink-4">
-                            <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-rose-400" style={{ width: `${Math.round((status.progress / status.target) * 100)}%` }} />
+                            <div className="h-full rounded-full bg-gradient-to-r from-orange-400 to-orange-500" style={{ width: `${Math.round((status.progress / status.target) * 100)}%` }} />
                         </div>
                     </div>
                 ) : (
-                    <Link to="/retos" className="mt-2 flex items-center justify-center gap-1 text-sm font-semibold text-emerald-300">{t('advent.join')} <ChevronRight size={16} /></Link>
+                    <Link to="/retos" className="mt-2 flex items-center justify-center gap-1 text-sm font-semibold text-orange-300">{t('advent.join')} <ChevronRight size={16} /></Link>
                 )}
             </div>
         </Section>
@@ -318,20 +318,21 @@ export default function Today() {
 
     return (
         <div className="space-y-6">
-            <header className="bleed-top relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-brand via-orange-500 to-rose-500 px-4 pb-6 pt-[calc(1.25rem+env(safe-area-inset-top))] text-snow shadow-lg shadow-brand/25">
-                <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full bg-snow/15 blur-2xl" />
-                <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-12 h-44 w-44 rounded-full bg-amber-300/30 blur-2xl" />
+            {/* Carbon header: the date in orange and the greeting big; today's
+                workout below is the star. */}
+            <header className="bleed-top relative overflow-hidden px-4 pb-1 pt-[calc(1.25rem+env(safe-area-inset-top))]">
+                <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/20 blur-3xl" />
                 <div className="relative flex items-center gap-3">
-                    <Link to="/ajustes" aria-label={t('profile.changePhoto')} className="shrink-0 rounded-full ring-2 ring-snow/80">
+                    <Link to="/ajustes" aria-label={t('profile.changePhoto')} className="shrink-0 rounded-full ring-2 ring-brand">
                         <Avatar src={profile.avatar} name={profile.name} size={46} />
                     </Link>
                     <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-snow/80">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-                        <h1 className="truncate text-2xl font-extrabold tracking-tight">{greeting()}{profile.name ? `, ${profile.name}` : ''}</h1>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-brand">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                        <h1 className="truncate text-3xl leading-tight">{greeting()}{profile.name ? `, ${profile.name}` : ''}</h1>
                     </div>
-                    <Link to="/actividad" className="flex items-center gap-1 rounded-full bg-snow/20 px-3 py-1.5 text-sm font-bold backdrop-blur"
+                    <Link to="/actividad" className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 font-display text-lg leading-none text-ink shadow-md shadow-brand/30"
                         aria-label={`${t('activity.streak')}: ${tp('activity.days', activity.activeStreak)}`}>
-                        <Flame size={16} className={activity.activeStreak > 1 ? 'fill-amber-300 text-amber-300' : ''} /> {activity.activeStreak}
+                        <Flame size={16} className={activity.activeStreak > 1 ? 'fill-current' : ''} /> {activity.activeStreak}
                     </Link>
                 </div>
             </header>
