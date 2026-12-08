@@ -5,12 +5,12 @@ import type { Macros } from '../store/types';
 // national food tables, rounded). Cooked weight where the food is eaten
 // cooked. Values vary with brand and preparation; they are a guide.
 
-export type FoodCategory = 'meat' | 'fish' | 'eggsDairy' | 'legumes' | 'grains' | 'fruit' | 'veg' | 'nuts' | 'fats' | 'other';
+export type FoodCategory = 'meat' | 'fish' | 'eggsDairy' | 'legumes' | 'grains' | 'fruit' | 'veg' | 'nuts' | 'fats' | 'dishes' | 'other';
 
-export const FOOD_CATEGORIES: FoodCategory[] = ['meat', 'fish', 'eggsDairy', 'legumes', 'grains', 'fruit', 'veg', 'nuts', 'fats', 'other'];
+export const FOOD_CATEGORIES: FoodCategory[] = ['dishes', 'meat', 'fish', 'eggsDairy', 'legumes', 'grains', 'fruit', 'veg', 'nuts', 'fats', 'other'];
 
 export const FOOD_EMOJI: Record<FoodCategory, string> = {
-    meat: '🍗', fish: '🐟', eggsDairy: '🥚', legumes: '🫘', grains: '🍚', fruit: '🍎', veg: '🥦', nuts: '🥜', fats: '🫒', other: '🍯',
+    dishes: '🍲', meat: '🍗', fish: '🐟', eggsDairy: '🥚', legumes: '🫘', grains: '🍚', fruit: '🍎', veg: '🥦', nuts: '🥜', fats: '🫒', other: '🍯',
 };
 
 export interface Food {
@@ -138,6 +138,49 @@ const ROWS: Row[] = [
     ['refresco', 'other', ['Refresco de cola', 'Cola soda', 'Refrigerante de cola'], [42, 0, 10.6, 0, 0], 355, ['1 lata (355 ml)', '1 can (355 ml)', '1 lata (355 ml)']],
     ['cerveza', 'other', ['Cerveza', 'Beer', 'Cerveja'], [43, 0.5, 3.6, 0, 0], 355, ['1 lata (355 ml)', '1 can (355 ml)', '1 lata (355 ml)'], true],
     ['pizza', 'other', ['Pizza de queso', 'Cheese pizza', 'Pizza de queijo'], [266, 11, 33, 10, 2.3], 107, ['1 rebanada', '1 slice', '1 fatia']],
+    // Latin American home dishes (typical home recipes; they vary with each kitchen)
+    ['arroz-con-pollo', 'dishes', ['Arroz con pollo', 'Chicken and rice (arroz con pollo)', 'Arroz com frango'], [150, 9, 17, 5, 0.8], 350, ['1 plato', '1 plate', '1 prato']],
+    ['gallo-pinto', 'dishes', ['Gallo pinto (arroz con frijoles)', 'Gallo pinto (rice and beans)', 'Gallo pinto (arroz com feijão)'], [150, 5, 24, 3.5, 4], 250, ['1 plato', '1 plate', '1 prato']],
+    ['pabellon-criollo', 'dishes', ['Pabellón criollo', 'Pabellón criollo (shredded beef, beans, rice, plantain)', 'Pabellón criollo'], [165, 9, 20, 5.5, 3], 450, ['1 plato', '1 plate', '1 prato']],
+    ['bandeja-paisa', 'dishes', ['Bandeja paisa', 'Bandeja paisa', 'Bandeja paisa'], [210, 11, 17, 11, 3], 600, ['1 plato', '1 plate', '1 prato']],
+    ['ceviche', 'dishes', ['Ceviche de pescado', 'Fish ceviche', 'Ceviche de peixe'], [85, 13, 5, 1.5, 0.8], 250, ['1 plato', '1 plate', '1 prato']],
+    ['lomo-saltado', 'dishes', ['Lomo saltado con arroz y papas', 'Lomo saltado with rice and fries', 'Lomo saltado com arroz e batata'], [160, 9, 15, 7, 1.3], 400, ['1 plato', '1 plate', '1 prato']],
+    ['aji-gallina', 'dishes', ['Ají de gallina con arroz', 'Ají de gallina with rice', 'Ají de gallina com arroz'], [170, 10, 11, 9.5, 0.8], 350, ['1 plato', '1 plate', '1 prato']],
+    ['tamal', 'dishes', ['Tamal de cerdo', 'Pork tamale', 'Tamale de porco'], [210, 7, 22, 10, 2.5], 150, ['1 tamal', '1 tamale', '1 tamale']],
+    ['arepa-queso', 'dishes', ['Arepa con queso', 'Arepa with cheese', 'Arepa com queijo'], [260, 9, 33, 10, 2.5], 150, ['1 arepa', '1 arepa', '1 arepa']],
+    ['empanada-carne', 'dishes', ['Empanada de carne frita', 'Fried beef empanada', 'Empanada de carne frita'], [290, 10, 28, 15, 1.8], 120, ['1 empanada', '1 empanada', '1 empanada']],
+    ['pupusa', 'dishes', ['Pupusa revuelta', 'Pupusa (pork, beans and cheese)', 'Pupusa recheada'], [230, 8, 28, 9.5, 3], 130, ['1 pupusa', '1 pupusa', '1 pupusa']],
+    ['tacos-pastor', 'dishes', ['Tacos al pastor', 'Tacos al pastor', 'Tacos al pastor'], [210, 12, 20, 9, 2.5], 90, ['1 taco', '1 taco', '1 taco']],
+    ['enchiladas-verdes', 'dishes', ['Enchiladas verdes de pollo', 'Chicken enchiladas verdes', 'Enchiladas verdes de frango'], [165, 10, 15, 7, 2], 300, ['3 enchiladas', '3 enchiladas', '3 enchiladas']],
+    ['chilaquiles', 'dishes', ['Chilaquiles rojos con huevo', 'Red chilaquiles with egg', 'Chilaquiles vermelhos com ovo'], [175, 6, 18, 9, 2], 300, ['1 plato', '1 plate', '1 prato']],
+    ['pozole', 'dishes', ['Pozole rojo', 'Red pozole', 'Pozole vermelho'], [75, 6, 8, 2, 1.6], 400, ['1 plato hondo', '1 bowl', '1 prato fundo']],
+    ['frijoles-charros', 'dishes', ['Frijoles charros', 'Charro beans', 'Feijão charro'], [110, 6.5, 12, 4, 4], 250, ['1 taza', '1 cup', '1 xícara']],
+    ['sancocho', 'dishes', ['Sancocho de gallina', 'Hen sancocho (stew)', 'Sancocho de galinha'], [70, 5, 8, 2, 1.2], 450, ['1 plato hondo', '1 bowl', '1 prato fundo']],
+    ['ropa-vieja', 'dishes', ['Ropa vieja', 'Ropa vieja (shredded beef)', 'Ropa vieja (carne desfiada)'], [170, 18, 5, 8.5, 1.2], 200, ['1 porción', '1 serving', '1 porção']],
+    ['mangu', 'dishes', ['Mangú con los tres golpes', 'Mangú with salami, cheese and egg', 'Mangú com salame, queijo e ovo'], [190, 6.5, 22, 9, 1.8], 350, ['1 plato', '1 plate', '1 prato']],
+    ['mofongo', 'dishes', ['Mofongo', 'Mofongo', 'Mofongo'], [210, 3.5, 28, 10, 2], 250, ['1 porción', '1 serving', '1 porção']],
+    ['tostones', 'dishes', ['Tostones (patacones)', 'Tostones (fried green plantain)', 'Tostones (banana-da-terra frita)'], [310, 1.5, 48, 13, 3.5], 100, ['1 porción', '1 serving', '1 porção']],
+    ['maduros', 'dishes', ['Plátano maduro frito', 'Fried sweet plantain', 'Banana-da-terra madura frita'], [250, 1.2, 43, 9, 2.6], 100, ['1 porción', '1 serving', '1 porção']],
+    ['yuca-frita', 'dishes', ['Yuca frita', 'Fried cassava', 'Mandioca frita'], [300, 1.5, 45, 13, 2], 150, ['1 porción', '1 serving', '1 porção']],
+    ['causa', 'dishes', ['Causa limeña de atún', 'Causa limeña with tuna', 'Causa limeña de atum'], [165, 6, 20, 7, 1.8], 250, ['1 porción', '1 serving', '1 porção']],
+    ['ajiaco', 'dishes', ['Ajiaco bogotano', 'Ajiaco (chicken and potato soup)', 'Ajiaco (sopa de frango e batata)'], [90, 6, 10, 2.8, 1.5], 450, ['1 plato hondo', '1 bowl', '1 prato fundo']],
+    ['locro-papa', 'dishes', ['Locro de papa', 'Potato locro (soup)', 'Locro de batata'], [85, 3, 10, 3.5, 1], 400, ['1 plato hondo', '1 bowl', '1 prato fundo']],
+    ['milanesa-pure', 'dishes', ['Milanesa con puré', 'Breaded steak with mashed potatoes', 'Milanesa com purê'], [200, 12, 16, 10, 1.2], 400, ['1 plato', '1 plate', '1 prato']],
+    ['feijoada', 'dishes', ['Feijoada', 'Feijoada (black bean and pork stew)', 'Feijoada'], [150, 10, 10, 8, 4], 350, ['1 plato', '1 plate', '1 prato']],
+    ['moqueca', 'dishes', ['Moqueca de pescado', 'Fish moqueca', 'Moqueca de peixe'], [120, 12, 3, 6.5, 0.8], 350, ['1 plato', '1 plate', '1 prato']],
+    ['arroz-chaufa', 'dishes', ['Arroz chaufa', 'Arroz chaufa (Peruvian fried rice)', 'Arroz chaufa'], [170, 7, 22, 6, 0.8], 350, ['1 plato', '1 plate', '1 prato']],
+    ['papa-huancaina', 'dishes', ['Papa a la huancaína', 'Papa a la huancaína', 'Batata à huancaína'], [140, 4, 15, 7, 1.5], 250, ['1 porción', '1 serving', '1 porção']],
+    ['huevos-rancheros', 'dishes', ['Huevos rancheros', 'Huevos rancheros', 'Ovos rancheros'], [150, 7, 13, 8, 2.5], 300, ['1 plato', '1 plate', '1 prato']],
+    ['quesadilla', 'dishes', ['Quesadilla de queso', 'Cheese quesadilla', 'Quesadilla de queijo'], [310, 13, 27, 16, 1.6], 120, ['1 quesadilla', '1 quesadilla', '1 quesadilla']],
+    ['burrito', 'dishes', ['Burrito de carne y frijoles', 'Beef and bean burrito', 'Burrito de carne e feijão'], [200, 9, 22, 8, 3], 250, ['1 burrito', '1 burrito', '1 burrito']],
+    ['tortilla-espanola', 'dishes', ['Tortilla de papas', 'Spanish potato omelette', 'Tortilha de batata'], [145, 6.5, 11, 8.5, 1], 150, ['1 porción', '1 serving', '1 porção']],
+    ['sopa-lentejas', 'dishes', ['Sopa de lentejas', 'Lentil soup', 'Sopa de lentilha'], [80, 5, 11, 1.8, 3.5], 350, ['1 plato hondo', '1 bowl', '1 prato fundo']],
+    ['picadillo', 'dishes', ['Picadillo de res', 'Beef picadillo', 'Picadinho de carne'], [160, 13, 6, 9.5, 1.5], 200, ['1 porción', '1 serving', '1 porção']],
+    ['carne-asada', 'dishes', ['Carne asada', 'Carne asada (grilled beef)', 'Carne assada na brasa'], [220, 27, 0, 12, 0], 150, ['1 porción', '1 serving', '1 porção']],
+    ['cachapa', 'dishes', ['Cachapa con queso', 'Cachapa with cheese', 'Cachapa com queijo'], [250, 9, 30, 11, 2], 180, ['1 cachapa', '1 cachapa', '1 cachapa']],
+    ['huevos-pericos', 'dishes', ['Huevos pericos', 'Huevos pericos (eggs with tomato and onion)', 'Ovos mexidos com tomate e cebola'], [160, 10, 3, 12, 0.8], 150, ['1 porción', '1 serving', '1 porção']],
+    ['caldo-pollo', 'dishes', ['Caldo de pollo', 'Chicken soup', 'Caldo de frango'], [50, 5, 4, 1.5, 0.6], 450, ['1 plato hondo', '1 bowl', '1 prato fundo']],
+    ['arroz-con-leche', 'dishes', ['Arroz con leche', 'Rice pudding (arroz con leche)', 'Arroz-doce'], [135, 3.5, 22, 3.5, 0.2], 150, ['1 taza', '1 cup', '1 xícara']],
 ];
 
 export const FOODS: Food[] = ROWS.map(([id, category, [es, en, pt], [kcal, protein, carbs, fat, fiber], grams, [pes, pen, ppt], alcohol]) => ({

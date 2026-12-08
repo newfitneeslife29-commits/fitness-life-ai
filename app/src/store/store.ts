@@ -12,7 +12,7 @@ import { activeExerciseFrom, AUTO_CLOSE_MS, createActiveWorkout, endRest, finish
 import { adjustForFeel, type Feel } from '../lib/feel';
 import { currentPause, endPause } from '../lib/pause';
 import { workoutAround } from '../data/programs';
-import type { Account, ActiveCardio, ActiveWorkout, AiUsage, AppState, CardioKind, CardioSession, ChatMessage, Macros, Meal, MealPlan, Pause, PremiumStatus, Recipe, SleepEntry, Profile, Routine, RoutineExercise, WorkingSet } from './types';
+import type { Account, ActiveCardio, ActiveWorkout, AiUsage, AppState, CardioKind, CardioSession, ChatMessage, Macros, Meal, MealPlan, MyFood, Pause, PremiumStatus, Recipe, SleepEntry, Profile, Routine, RoutineExercise, WorkingSet } from './types';
 
 // The device holds the working copy of everything. With an account, a copy
 // also lives in the cloud (lib/cloud.ts); without one, export/import in
@@ -547,6 +547,21 @@ export const actions = {
 
     deleteRecipe(id: string) {
         set(s => ({ ...s, recipes: (s.recipes ?? []).filter(r => r.id !== id) }));
+    },
+
+    addMyFood(food: Omit<MyFood, 'id' | 'createdAt' | 'catalogId'>): string {
+        const id = uid();
+        const next: MyFood = { ...food, name: food.name.trim(), brand: food.brand.trim(), id, catalogId: null, createdAt: new Date().toISOString() };
+        set(s => ({ ...s, myFoods: [next, ...(s.myFoods ?? [])] }));
+        return id;
+    },
+
+    setMyFoodCatalogId(id: string, catalogId: string) {
+        set(s => ({ ...s, myFoods: (s.myFoods ?? []).map(f => (f.id === id ? { ...f, catalogId } : f)) }));
+    },
+
+    deleteMyFood(id: string) {
+        set(s => ({ ...s, myFoods: (s.myFoods ?? []).filter(f => f.id !== id) }));
     },
 
     // ---------- Movement ----------
