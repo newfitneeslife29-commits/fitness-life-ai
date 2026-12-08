@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { challengeAvailable, challengeDef, challengeStatus, featuredChallenge } from './challenges';
+import { campaignAlerts, challengeAvailable, challengeDef, challengeStatus, featuredChallenge } from './challenges';
 import type { Session } from '../store/types';
 
 const session = (day: number, exerciseId = 'press-banca'): Session => {
@@ -96,5 +96,24 @@ describe('the January 21-day challenge (featured)', () => {
         expect(done.state).toBe('done');
         expect(challengeStatus(joined, active([]), new Date(2027, 1, 10)).state).toBe('running');
         expect(challengeStatus(joined, active([]), new Date(2027, 1, 16)).state).toBe('ended');
+    });
+});
+
+describe('campaign notifications', () => {
+    it('before Dec 26: the sign-up announcement at 10:00 on Dec 26, nothing else', () => {
+        const a = campaignAlerts([], new Date(2026, 11, 8, 12));
+        expect(a.open?.at).toEqual(new Date(2026, 11, 26, 10, 0, 0));
+        expect(a.start).toBeNull();
+    });
+    it('joined in December: no announcement, and "starts today" on Jan 1 at 9:00', () => {
+        const a = campaignAlerts([{ id: 'reto21', joinedAt: new Date(2026, 11, 27, 18).toISOString() }], new Date(2026, 11, 28, 12));
+        expect(a.open).toBeNull();
+        expect(a.start?.at).toEqual(new Date(2027, 0, 1, 9, 0, 0));
+    });
+    it('after the start, and for last year’s entry, nothing', () => {
+        expect(campaignAlerts([{ id: 'reto21', joinedAt: new Date(2027, 0, 2).toISOString() }], new Date(2027, 0, 3))).toEqual({ open: null, start: null });
+        const old = campaignAlerts([{ id: 'reto21', joinedAt: new Date(2026, 0, 5).toISOString() }], new Date(2026, 11, 8));
+        expect(old.start).toBeNull();
+        expect(old.open?.at).toEqual(new Date(2026, 11, 26, 10, 0, 0));
     });
 });

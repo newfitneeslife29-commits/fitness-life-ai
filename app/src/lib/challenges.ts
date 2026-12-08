@@ -5,6 +5,7 @@ import { t, type Key } from '../i18n';
 import { actions, getState, useStore } from '../store/store';
 import type { AppState, JoinedChallenge } from '../store/types';
 import { localDay } from './activity';
+import { scheduleAlert } from './native';
 import { stepsOn } from './movement';
 import { CHALLENGE_OFF } from './shop';
 import { getSupabase } from './supabase';
@@ -210,4 +211,40 @@ export const useChallenges = () => {
             if (account && status.state !== 'ended') void sendProgress(j, status.progress).catch(() => {});
         }
     }, [joined, sessions, cardio, steps, activeDays, account]);
+};
+
+// ---------- Campaign notifications ----------
+// Only two, both for the featured challenge: the morning sign-up opens
+// (for whoever isn't in yet, and only if notifications are already allowed)
+// and the morning it starts (for whoever joined before).
+
+const at10 = (d: Date, hour: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, 0, 0);
+
+export const campaignAlerts = (joined: JoinedChallenge[] | undefined, now = new Date()) => {
+    const def = CHALLENGES.find(c => c.featured && c.season);
+    if (!def?.season) return { open: null, start: null };
+    // This season, or the next one once this one is over.
+    let season = seasonDates(def.season, now);
+    if (now >= season.end) season = seasonDates(def.season, new Date(now.getFullYear(), def.season.open[0] - 1, def.season.open[1]));
+    const { open, start } = season;
+    const mine = joined?.find(j => j.id === def.id);
+    // Joined for this season (not a previous year's).
+    const inSeason = !!mine && seasonDates(def.season, new Date(mine.joinedAt)).start.getTime() === start.getTime();
+    const name = challengeName(def.id);
+    return {
+        open: !inSeason && now < open ? { at: at10(open, 10), title: t('campaign.openTitle', { emoji: def.emoji, name }), body: t('campaign.openBody'), link: '/' } : null,
+        start: inSeason && now < start ? { at: at10(start, 9), title: t('campaign.startTitle', { emoji: def.emoji, name }), body: t('campaign.startBody', { days: def.length ?? CHALLENGE_DAYS }), link: '/' } : null,
+    };
+};
+
+export const useCampaignAlerts = () => {
+    const joined = useStore(s => s.challenges);
+    const lang = useStore(s => s.lang);
+    const onboarded = useStore(s => s.profile !== null);
+    useEffect(() => {
+        if (!onboarded) return;
+        const alerts = campaignAlerts(joined);
+        void scheduleAlert('challengeOpen', alerts.open, { ask: false });
+        void scheduleAlert('challengeStart', alerts.start);
+    }, [joined, lang, onboarded]);
 };

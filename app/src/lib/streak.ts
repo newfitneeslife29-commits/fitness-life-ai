@@ -6,16 +6,20 @@ import { scheduleAlert } from './native';
 import { currentPause, pausedDays } from './pause';
 import { useStore } from '../store/store';
 
-// The streak: days in a row using the app (training counts too). At 8 pm
-// on a day the app wasn't opened yet, a reminder not to lose it; each day it
-// is opened, the reminder moves to the next day. Milestones get a cheer.
+// The streak: days in a row using the app (training counts too). One soft
+// reminder when two days go by without training ("your streak is waiting"),
+// once per break: every workout moves it two days ahead. Milestones get a cheer.
 
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 200, 365];
-const ALERT_HOUR = 20;
+const ALERT_HOUR = 19;
 
-// When to remind: tomorrow at 8 pm, from a 2-day streak on.
-export const streakAlertAt = (streak: number, now = new Date()) =>
-    streak >= 2 ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, ALERT_HOUR, 0, 0) : null;
+// Trained on day D, nothing on D+1 and D+2: at 7 pm of D+2. Never before the
+// first workout, and never in the past (coming back after a long break).
+export const comebackAlertAt = (lastTraining: Date | null, now = new Date()) => {
+    if (!lastTraining) return null;
+    const at = new Date(lastTraining.getFullYear(), lastTraining.getMonth(), lastTraining.getDate() + 2, ALERT_HOUR, 0, 0);
+    return at.getTime() > now.getTime() ? at : null;
+};
 
 export const useStreak = () => {
     const activeDays = useStore(s => s.activeDays);
@@ -35,10 +39,12 @@ export const useStreakAlerts = () => {
     const on = useStore(s => s.profile !== null && s.profile.streakReminder !== false && !currentPause(s.profile));
     const lang = useStore(s => s.lang);
     const openedToday = useStore(s => s.activeDays?.includes(localDay(new Date())) ?? false);
+    // The last workout or cardio (newest first in both lists).
+    const last = useStore(s => [s.sessions[0]?.startedAt, s.cardio?.[0]?.startedAt].filter(Boolean).sort().pop() ?? null);
     useEffect(() => {
-        const at = on ? streakAlertAt(activeStreak) : null;
-        void scheduleAlert('streak', at && { at, title: t('streak.alertTitle'), body: t('streak.alertBody', { n: activeStreak }) });
-    }, [activeStreak, on, lang]);
+        const at = on ? comebackAlertAt(last ? new Date(last) : null) : null;
+        void scheduleAlert('streak', at && { at, title: t('streak.alertTitle'), body: t('streak.alertBody'), link: '/' });
+    }, [last, on, lang]);
     // A cheer on the day a milestone is reached.
     useEffect(() => {
         if (!openedToday || !STREAK_MILESTONES.includes(activeStreak)) return;

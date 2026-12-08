@@ -15,7 +15,7 @@ import { usePush } from './lib/push';
 import { useStreakAlerts } from './lib/streak';
 import { useFastingAlert } from './lib/fasting';
 import { useCoachRoutines } from './lib/trainerTools';
-import { useChallenges } from './lib/challenges';
+import { useCampaignAlerts, useChallenges } from './lib/challenges';
 import { useWaterReminders } from './lib/waterReminders';
 import { useWeeklySummaryAlert } from './lib/weeklySummary';
 import { useFriendsWeekSync } from './lib/friendsWeek';
@@ -74,6 +74,7 @@ import Wrapped from './pages/Wrapped';
 import Workout from './pages/Workout';
 import { actions, useStore } from './store/store';
 import { showFemaleDemos } from './data/motion';
+import { ChallengeShareSheet, useChallengeShareOpen } from './components/ChallengeShare';
 import { FeaturedInvite, shouldInviteFeatured } from './components/FeaturedChallenge';
 import { takeTrialOffer } from './lib/premium';
 
@@ -177,6 +178,7 @@ export default function App() {
     // after sign-up, everyone else on their next visit).
     const [inviteClosed, setInviteClosed] = useState(false);
     const invite = useStore(s => shouldInviteFeatured(s.challenges)) && !inviteClosed;
+    const sharing = useChallengeShareOpen();
     useEffect(() => {
         initNative(() => navigate(-1));
     }, [navigate]);
@@ -194,6 +196,7 @@ export default function App() {
     useTracking();
     usePush();
     useStreakAlerts();
+    useCampaignAlerts();
     useFastingAlert();
     useCoachRoutines();
     useChallenges();
@@ -241,8 +244,10 @@ export default function App() {
             <PasswordRecovery />
             {splash}
             {/* First, the campaign challenge (one tap to join), then the tour. */}
+            {/* Right after joining it, the card to share it (before the tour). */}
+            <ChallengeShareSheet />
             {invite ? <FeaturedInvite onClose={() => setInviteClosed(true)} />
-                : tour && newUser && <AppGuide onClose={() => { setTour(false); if (takeTrialOffer()) navigate('/premium?bienvenida'); }} />}
+                : tour && newUser && !sharing && <AppGuide onClose={() => { setTour(false); if (takeTrialOffer()) navigate('/premium?bienvenida'); }} />}
             <Routes key={lang}>
                 <Route path="/entreno" element={<ErrorBoundary><Workout /></ErrorBoundary>} />
                 <Route path="/cardio" element={<ErrorBoundary><Cardio /></ErrorBoundary>} />
