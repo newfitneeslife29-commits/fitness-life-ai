@@ -1,11 +1,13 @@
 import { l10n, type L10n } from '../i18n';
+import { LIBRARY } from './library';
 import { motionKey } from './motion';
 
 export type Muscle =
     | 'pecho' | 'espalda' | 'hombros' | 'biceps' | 'triceps'
     | 'cuadriceps' | 'isquios' | 'gluteos' | 'gemelos' | 'core';
 
-export type Equipment = 'barra' | 'mancuernas' | 'maquina' | 'polea' | 'peso corporal' | 'kettlebell';
+// 'otro': bands, medicine balls, foam rollers... (only in the full library).
+export type Equipment = 'barra' | 'mancuernas' | 'maquina' | 'polea' | 'peso corporal' | 'kettlebell' | 'otro';
 
 export interface Exercise {
     id: string;
@@ -20,7 +22,8 @@ export interface Exercise {
     timed?: boolean;
     // Cardio machines (added to home plans that have one) and gentle moves
     // for pregnancy and after giving birth: never swapped in elsewhere.
-    kind?: 'cardio' | 'gentle';
+    // Library exercises (data/library.ts) are only added by hand.
+    kind?: 'cardio' | 'gentle' | 'library';
     tip: L10n;
 }
 
@@ -44,6 +47,7 @@ const EQUIPMENT: Record<Equipment, L10n> = {
     polea: { es: 'polea', en: 'cable', pt: 'polia' },
     'peso corporal': { es: 'peso corporal', en: 'bodyweight', pt: 'peso corporal' },
     kettlebell: { es: 'kettlebell', en: 'kettlebell', pt: 'kettlebell' },
+    otro: { es: 'otros', en: 'other', pt: 'outros' },
 };
 
 export const MUSCLE_ORDER = Object.keys(MUSCLES) as Muscle[];
@@ -835,7 +839,8 @@ export const EXERCISES: Exercise[] = [
     ]),
 ];
 
-const BY_ID = new Map(EXERCISES.map(e => [e.id, e]));
+const BY_ID = new Map<string, Exercise>([...EXERCISES, ...LIBRARY].map(e => [e.id, e]));
+export { LIBRARY };
 
 export const getExercise = (id: string): Exercise | undefined => BY_ID.get(id);
 export const exerciseName = (id: string) => {
@@ -848,7 +853,9 @@ export const exerciseTip = (ex: Exercise) => l10n(ex.tip);
 // A few gentle moves have no photo; their tip says how to do them.
 const NO_PHOTO = new Set(['respiracion-diafragmatica', 'suelo-pelvico', 'deslizamiento-talon', 'toques-talon', 'bird-dog']);
 export const exercisePhotos = (id: string): [string, string] | null => {
-    if (!BY_ID.has(id) || NO_PHOTO.has(id)) return null;
+    const ex = BY_ID.get(id);
+    if (!ex || NO_PHOTO.has(id)) return null;
+    if ('photos' in ex) return ex.photos as [string, string];
     const key = motionKey(id); // the woman's version for women, when there is one
     return [`./exercises/${key}-0.webp`, `./exercises/${key}-1.webp`];
 };

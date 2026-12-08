@@ -493,6 +493,15 @@ export const ja: Dict = {
     'demo.alt': "やり方：{name}",
     'demo.start': "開始",
     'demo.end': "終了",
+    'demo.gif': "アニメーションを見る",
+    'demo.photos': "写真を見る",
+    'demo.gifCredit': "アニメーション: ExerciseDB",
+    'exercises.tabCore': "基本 · {n}",
+    'exercises.tabLibrary': "ライブラリ · {n}",
+    'exercises.libraryNote': "ルーティンに追加できる種目がさらにあります。自動プランは基本種目を使います。",
+    'exercises.inLibrary_one': "ライブラリにあと{n}件",
+    'exercises.inLibrary_other': "ライブラリにあと{n}件",
+    'picker.library': "ライブラリから · {n}",
 
     // Session summary
     'session.saved': "ワークアウトを保存しました",

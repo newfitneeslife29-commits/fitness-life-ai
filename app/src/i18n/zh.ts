@@ -493,6 +493,15 @@ export const zh: Dict = {
     'demo.alt': "动作要领：{name}",
     'demo.start': "起始",
     'demo.end': "结束",
+    'demo.gif': "查看动画",
+    'demo.photos': "查看照片",
+    'demo.gifCredit': "动画：ExerciseDB",
+    'exercises.tabCore': "基础 · {n}",
+    'exercises.tabLibrary': "动作库 · {n}",
+    'exercises.libraryNote': "更多可加入训练计划的动作。自动计划使用基础动作。",
+    'exercises.inLibrary_one': "动作库中还有 {n} 个",
+    'exercises.inLibrary_other': "动作库中还有 {n} 个",
+    'picker.library': "来自动作库 · {n}",
 
     // Session summary
     'session.saved': "训练已保存",

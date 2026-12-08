@@ -493,6 +493,15 @@ export const fr: Dict = {
     'demo.alt': "Comment le faire : {name}",
     'demo.start': "Début",
     'demo.end': "Fin",
+    'demo.gif': "Voir l'animation",
+    'demo.photos': "Voir les photos",
+    'demo.gifCredit': "Animation : ExerciseDB",
+    'exercises.tabCore': "Essentiels · {n}",
+    'exercises.tabLibrary': "Bibliothèque · {n}",
+    'exercises.libraryNote': "D'autres exercices à ajouter à vos routines. Les plans automatiques utilisent les essentiels.",
+    'exercises.inLibrary_one': "1 de plus dans la bibliothèque",
+    'exercises.inLibrary_other': "{n} de plus dans la bibliothèque",
+    'picker.library': "De la bibliothèque · {n}",
 
     // Session summary
     'session.saved': "Séance enregistrée",

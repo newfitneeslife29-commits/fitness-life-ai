@@ -493,6 +493,15 @@ export const de: Dict = {
     'demo.alt': "So geht's: {name}",
     'demo.start': "Start",
     'demo.end': "Ende",
+    'demo.gif': "Animation ansehen",
+    'demo.photos': "Fotos ansehen",
+    'demo.gifCredit': "Animation: ExerciseDB",
+    'exercises.tabCore': "Basis · {n}",
+    'exercises.tabLibrary': "Bibliothek · {n}",
+    'exercises.libraryNote': "Weitere Übungen für deine Routinen. Automatische Pläne nutzen die Basisübungen.",
+    'exercises.inLibrary_one': "{n} weitere in der Bibliothek",
+    'exercises.inLibrary_other': "{n} weitere in der Bibliothek",
+    'picker.library': "Aus der Bibliothek · {n}",
 
     // Session summary
     'session.saved': "Workout gespeichert",

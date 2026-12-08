@@ -493,6 +493,15 @@ export const hi: Dict = {
     'demo.alt': "कैसे करें: {name}",
     'demo.start': "शुरुआत",
     'demo.end': "अंत",
+    'demo.gif': "एनिमेशन देखें",
+    'demo.photos': "फ़ोटो देखें",
+    'demo.gifCredit': "एनिमेशन: ExerciseDB",
+    'exercises.tabCore': "बुनियादी · {n}",
+    'exercises.tabLibrary': "लाइब्रेरी · {n}",
+    'exercises.libraryNote': "अपने रूटीन में जोड़ने के लिए और व्यायाम। ऑटोमैटिक प्लान बुनियादी व्यायाम इस्तेमाल करते हैं।",
+    'exercises.inLibrary_one': "लाइब्रेरी में {n} और",
+    'exercises.inLibrary_other': "लाइब्रेरी में {n} और",
+    'picker.library': "लाइब्रेरी से · {n}",
 
     // Session summary
     'session.saved': "वर्कआउट सेव हो गया",

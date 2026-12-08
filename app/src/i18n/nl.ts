@@ -493,6 +493,15 @@ export const nl: Dict = {
     'demo.alt': "Zo doe je het: {name}",
     'demo.start': "Begin",
     'demo.end': "Eind",
+    'demo.gif': "Animatie bekijken",
+    'demo.photos': "Foto's bekijken",
+    'demo.gifCredit': "Animatie: ExerciseDB",
+    'exercises.tabCore': "Basis · {n}",
+    'exercises.tabLibrary': "Bibliotheek · {n}",
+    'exercises.libraryNote': "Meer oefeningen om aan je routines toe te voegen. Automatische schema's gebruiken de basisoefeningen.",
+    'exercises.inLibrary_one': "{n} meer in de bibliotheek",
+    'exercises.inLibrary_other': "{n} meer in de bibliotheek",
+    'picker.library': "Uit de bibliotheek · {n}",
 
     // Session summary
     'session.saved': "Workout opgeslagen",

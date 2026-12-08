@@ -494,6 +494,15 @@ export const pt: Dict = {
     'demo.alt': 'Como fazer: {name}',
     'demo.start': 'Início',
     'demo.end': 'Final',
+    'demo.gif': "Ver animação",
+    'demo.photos': "Ver fotos",
+    'demo.gifCredit': "Animação: ExerciseDB",
+    'exercises.tabCore': "Essenciais · {n}",
+    'exercises.tabLibrary': "Biblioteca · {n}",
+    'exercises.libraryNote': "Mais exercícios para adicionar às suas rotinas. Os planos automáticos usam os essenciais.",
+    'exercises.inLibrary_one': "1 a mais na biblioteca",
+    'exercises.inLibrary_other': "{n} a mais na biblioteca",
+    'picker.library': "Da biblioteca · {n}",
 
     // Session summary
     'session.saved': 'Treino salvo',

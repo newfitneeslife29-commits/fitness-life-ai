@@ -493,6 +493,15 @@ export const id: Dict = {
     'demo.alt': "Cara melakukannya: {name}",
     'demo.start': "Awal",
     'demo.end': "Akhir",
+    'demo.gif': "Lihat animasi",
+    'demo.photos': "Lihat foto",
+    'demo.gifCredit': "Animasi: ExerciseDB",
+    'exercises.tabCore': "Dasar · {n}",
+    'exercises.tabLibrary': "Pustaka · {n}",
+    'exercises.libraryNote': "Lebih banyak latihan untuk ditambahkan ke rutinmu. Rencana otomatis memakai latihan dasar.",
+    'exercises.inLibrary_one': "1 lagi di pustaka",
+    'exercises.inLibrary_other': "{n} lagi di pustaka",
+    'picker.library': "Dari pustaka · {n}",
 
     // Ringkasan sesi
     'session.saved': "Workout disimpan",

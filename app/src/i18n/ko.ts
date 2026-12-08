@@ -493,6 +493,15 @@ export const ko: Dict = {
     'demo.alt': "운동 방법: {name}",
     'demo.start': "시작",
     'demo.end': "끝",
+    'demo.gif': "애니메이션 보기",
+    'demo.photos': "사진 보기",
+    'demo.gifCredit': "애니메이션: ExerciseDB",
+    'exercises.tabCore': "기본 · {n}",
+    'exercises.tabLibrary': "라이브러리 · {n}",
+    'exercises.libraryNote': "루틴에 추가할 수 있는 더 많은 운동. 자동 플랜은 기본 운동을 사용해요.",
+    'exercises.inLibrary_one': "라이브러리에 {n}개 더",
+    'exercises.inLibrary_other': "라이브러리에 {n}개 더",
+    'picker.library': "라이브러리에서 · {n}",
 
     // Session summary
     'session.saved': "운동이 저장되었어요",

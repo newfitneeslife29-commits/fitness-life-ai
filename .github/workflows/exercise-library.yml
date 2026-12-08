@@ -1,5 +1,5 @@
 # Translates the exercise library into Spanish with the Claude API and commits
-# app/src/data/library/es.json back to the same branch. Only exercises that are
+# app/src/data/library/es.json (and the app's catalog.json) back to the same branch. Only exercises that are
 # not translated yet are sent, so re-runs are cheap.
 # Secret: ANTHROPIC_API_KEY (the same one the backend uses).
 name: exercise-library
@@ -9,6 +9,7 @@ on:
     paths:
       - app/src/data/library/source.json
       - app/scripts/library/translate.mjs
+      - app/scripts/library/bundle.mjs
       - .github/workflows/exercise-library.yml
   workflow_dispatch:
 
@@ -42,11 +43,15 @@ jobs:
           [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::ANTHROPIC_API_KEY secret is missing"; exit 1; }
           node app/scripts/library/translate.mjs
 
-      - name: Commit es.json
+      - name: Build the app's catalog
+        if: always()
+        run: node app/scripts/library/bundle.mjs
+
+      - name: Commit the translations
         if: always()
         run: |
           rm -f app/scripts/library/node_modules
-          git add app/src/data/library/es.json 2>/dev/null || true
+          for f in es catalog steps-en; do if [ -f app/src/data/library/$f.json ]; then git add app/src/data/library/$f.json; fi; done
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898315+github-actions[bot]@users.noreply.github.com"

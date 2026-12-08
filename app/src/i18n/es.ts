@@ -494,6 +494,15 @@ export const es = {
     'demo.alt': 'Cómo se hace: {name}',
     'demo.start': 'Inicio',
     'demo.end': 'Final',
+    'demo.gif': "Ver animación",
+    'demo.photos': "Ver fotos",
+    'demo.gifCredit': "Animación: ExerciseDB",
+    'exercises.tabCore': "Esenciales · {n}",
+    'exercises.tabLibrary': "Biblioteca · {n}",
+    'exercises.libraryNote': "Más ejercicios para añadir a tus rutinas. Los planes automáticos usan los esenciales.",
+    'exercises.inLibrary_one': "1 más en la biblioteca",
+    'exercises.inLibrary_other': "{n} más en la biblioteca",
+    'picker.library': "De la biblioteca · {n}",
 
     // Session summary
     'session.saved': 'Entreno guardado',

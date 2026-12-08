@@ -259,6 +259,49 @@ test('exercise library search and detail', async ({ page }) => {
     await expect(page.getByText('Todavía no has hecho este ejercicio.')).toBeVisible();
 });
 
+test('full exercise library: search in two languages, steps, animation, and add one to a routine', async ({ page }) => {
+    // Photos and animations come from public CDNs: answer with a tiny image.
+    const images: string[] = [];
+    for (const host of ['https://cdn.jsdelivr.net/**', 'https://static.exercisedb.dev/**']) {
+        await page.route(host, route => { images.push(route.request().url()); return route.fulfill({ contentType: 'image/png', body: PNG }); });
+    }
+    await onboard(page);
+    await startPlan(page);
+    await page.getByRole('link', { name: 'Rutinas', exact: true }).click();
+    await page.getByRole('link', { name: /^Ejercicios/ }).click();
+
+    // Searching the essentials points to the library when it has more.
+    await page.getByLabel('Buscar ejercicio').fill('sit-up');
+    await page.getByRole('button', { name: /más en la biblioteca/ }).click();
+    await expect(page.getByRole('tab', { name: /^Biblioteca/ })).toHaveAttribute('aria-selected', 'true');
+    const item = page.locator('a[href$="/ejercicios/lib-3-4-sit-up"]');
+    await expect(item).toBeVisible();
+    await item.click();
+
+    const name = (await page.getByRole('heading', { level: 1 }).textContent())!.trim();
+    expect(name.length).toBeGreaterThan(3);
+    await expect(page.locator('ol li')).toHaveCount(5);
+    expect(images.some(u => u.includes('free-exercise-db') && u.endsWith('3_4_Sit-Up/0.jpg'))).toBe(true);
+    await page.getByRole('button', { name: 'Ver animación' }).click();
+    await expect(page.getByText('Animación: ExerciseDB')).toBeVisible();
+    await expect.poll(() => images.some(u => u.startsWith('https://static.exercisedb.dev/media/'))).toBe(true);
+    await page.getByRole('button', { name: 'Ver fotos' }).click();
+    await expect(page.getByText('Animación: ExerciseDB')).toHaveCount(0);
+
+    // Add it to a new routine and train it.
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await page.getByRole('link', { name: 'Nueva' }).click();
+    await page.getByLabel('Nombre').fill('Abdomen');
+    await page.getByRole('button', { name: 'Añadir ejercicio' }).click();
+    await page.getByLabel('Buscar ejercicio').fill('sit-up');
+    await expect(page.getByText(/^De la biblioteca/)).toBeVisible();
+    await page.getByRole('button', { name: new RegExp(name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')) }).first().click();
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Empezar Abdomen' }).click();
+    await expect(page.getByRole('region', { name })).toBeVisible();
+});
+
 test('plate calculator, achievements, notes and body weight', async ({ page }) => {
     // Daytime, so the night-owl medal does not unlock too.
     await page.clock.setFixedTime(new Date('2026-10-07T10:00:00'));
