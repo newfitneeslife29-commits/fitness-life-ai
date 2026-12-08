@@ -2,7 +2,7 @@ import { Camera, ChevronLeft, ChevronRight, Crown, Droplets, ImageIcon, Lock, Pe
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { confirm, toast } from '../components/feedback';
-import { AiUsageLine, ChatBubble as Bubble, PremiumLock, useAiErrorHandler } from '../components/AiParts';
+import { AiUsageLine, ChatBubble as Bubble, PremiumLock, TrialLine, useAiErrorHandler, useAiTrial } from '../components/AiParts';
 import { MealPlanSection } from '../components/MealPlan';
 import { Recipes } from '../components/Recipes';
 import { FastingCard } from '../components/Fasting';
@@ -13,7 +13,7 @@ import { HeroStat, PageHeader, Photo, Section, Sheet } from '../components/ui';
 import { getLang, locale, t } from '../i18n';
 import { aiAvailable, askCoach, estimateMeal, estimateMealPhoto, refreshUsage, type CoachContext, type MealEstimate } from '../lib/ai';
 import { pickImage, resizeImage } from '../lib/image';
-import { premiumAvailable, refreshPremium, usePremiumActive } from '../lib/premium';
+import { premiumAvailable, refreshPremium } from '../lib/premium';
 import { fmtDate, fmtNumber, fmtWeight, parseDecimal } from '../lib/format';
 import { FOOD_EMOJI, FOODS, foodMacros, foodName, getFood, portionLabel } from '../data/foods';
 import { foodHero } from '../data/photos';
@@ -199,7 +199,10 @@ const EstimateView = ({ estimate, question }: { estimate: MealEstimate; question
 // "Photo with AI" opens it on the AI tab, where the camera is the first button.
 const AddMealSheet = ({ open, onClose, day }: { open: boolean; onClose: () => void; day: Date }) => {
     const ai = aiAvailable();
-    const premium = usePremiumActive();
+    // Free users try the photo and the description a few times a month.
+    const photoTrial = useAiTrial('photo');
+    const textTrial = useAiTrial('estimate');
+    const premium = photoTrial.canUse || textTrial.canUse;
     const onAiError = useAiErrorHandler();
     const [mode, setMode] = useState<'ai' | 'manual'>(ai && premium ? 'ai' : 'manual');
     const [text, setText] = useState('');
@@ -284,6 +287,7 @@ const AddMealSheet = ({ open, onClose, day }: { open: boolean; onClose: () => vo
                     <PremiumLock text={t('meal.aiLocked')} onOpen={onClose} />
                 ) : ai ? (
                     <>
+                        <TrialLine action={photo || !textTrial.canUse ? 'photo' : 'estimate'} className="mb-3" />
                         {photo ? (
                             <div className="relative mb-3 overflow-hidden rounded-2xl bg-ink">
                                 <img src={photo.url} alt={t('meal.photoAlt')} className="max-h-56 w-full object-cover" />
@@ -353,7 +357,8 @@ const Coach = ({ context }: { context: CoachContext }) => {
     const [pending, setPending] = useState<string | null>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const ai = aiAvailable();
-    const premium = usePremiumActive();
+    // Free users get a few questions a month to try it.
+    const { canUse: premium, trial } = useAiTrial('chat');
     const onAiError = useAiErrorHandler();
 
     useEffect(() => {
@@ -412,9 +417,10 @@ const Coach = ({ context }: { context: CoachContext }) => {
             </div>
 
             {ai && !premium ? (
-                <div className="border-t border-line p-4"><PremiumLock text={t('ai.locked.text')} /></div>
+                <div className="border-t border-line p-4"><PremiumLock text={trial ? t('ai.trialUsedOne') : t('ai.locked.text')} /></div>
             ) : ai ? (
                 <>
+                    <TrialLine action="chat" className="mx-4 mb-3" />
                     {chat.length === 0 && !pending && (
                         <div className="flex flex-wrap gap-2 px-4 pb-3">
                             {SUGGESTIONS.map(k => (
@@ -555,7 +561,8 @@ export default function Nutrition() {
     }, [now]);
     const [editTargets, setEditTargets] = useState(false);
     const [adding, setAdding] = useState(false);
-    const premium = usePremiumActive();
+    // Free users can try the photo a few times a month.
+    const photoTry = useAiTrial('photo').canUse;
     const navigate = useNavigate();
 
     // Whether this user has Premium (store and server) and how many AI uses are left.
@@ -613,8 +620,8 @@ export default function Nutrition() {
                 {targets ? <Summary totals={totals} targets={targets} onEdit={() => setEditTargets(true)} /> : <WeightPrompt />}
                 <div className="mt-2 flex justify-end"><SourcesLink topics={['calories', 'protein']} /></div>
                 <div className="mt-3 grid grid-cols-4 gap-2">
-                    <QuickAction label={t('nutrition.qa.photo')} icon={<Camera size={20} />} color="from-brand to-amber-500 shadow-brand/30" premium={!premium}
-                        onClick={() => (premium ? setAdding(true) : navigate('/premium'))} />
+                    <QuickAction label={t('nutrition.qa.photo')} icon={<Camera size={20} />} color="from-brand to-amber-500 shadow-brand/30" premium={!photoTry}
+                        onClick={() => (photoTry ? setAdding(true) : navigate('/premium'))} />
                     <QuickAction label={t('nutrition.qa.add')} icon={<Plus size={20} />} color="from-emerald-500 to-teal-500 shadow-emerald-500/30" onClick={() => setAdding(true)} />
                     <QuickAction label={t('nutrition.qa.scan')} icon={<ScanBarcode size={20} />} color="from-violet-500 to-indigo-500 shadow-violet-500/30" to="/nutricion/alimentos?escanear=1" />
                     <QuickAction label={t('nutrition.qa.water')} icon={<Droplets size={20} />} color="from-sky-500 to-cyan-500 shadow-sky-500/30"

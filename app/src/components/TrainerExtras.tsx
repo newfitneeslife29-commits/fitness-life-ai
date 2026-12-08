@@ -1,4 +1,4 @@
-import { ClipboardList, Dumbbell, Star } from 'lucide-react';
+import { ClipboardList, Dumbbell, Sparkles, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { locale, t, tp } from '../i18n';
 import { routineName } from '../lib/names';
@@ -32,7 +32,10 @@ export const RatingLine = ({ rating, onClick }: { rating?: Rating; onClick: () =
                 <Star size={13} className="fill-amber-300 text-amber-300" aria-hidden />
                 <b className="text-white">{fmtNumber(rating.stars)}</b> · {tp('review.count', rating.reviews)}
             </>
-        ) : t('review.none')}
+        ) : (
+            // No reviews yet: shown as new, not as empty.
+            <span className="flex items-center gap-1 rounded-full bg-good/15 px-2 py-0.5 font-semibold text-good"><Sparkles size={12} aria-hidden /> {t('review.new')}</span>
+        )}
     </button>
 );
 

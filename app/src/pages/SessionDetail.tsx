@@ -97,10 +97,10 @@ export default function SessionDetail() {
             </header>
 
             <Section>
-                <div className="grid grid-cols-3 gap-2">
-                    <Stat value={`${durationMin(session)} min`} label={t('stat.duration')} />
-                    <Stat value={fmtVolume(volume(session.sets), unit)} label={t('stat.volume')} />
-                    <Stat value={session.sets.length} label={t('stat.sets')} />
+                <div className={`grid grid-cols-3 gap-2 ${isNew ? 'rounded-3xl bg-gradient-to-br from-good/20 via-brand/10 to-transparent p-2' : ''}`}>
+                    <Stat value={`${durationMin(session)} min`} label={t('stat.duration')} big={isNew} />
+                    <Stat value={fmtVolume(volume(session.sets), unit)} label={t('stat.volume')} big={isNew} />
+                    <Stat value={session.sets.length} label={t('stat.sets')} big={isNew} />
                 </div>
                 {session.activeSec !== undefined && (
                     <div className="mt-2 grid grid-cols-2 gap-2">
@@ -139,8 +139,6 @@ export default function SessionDetail() {
                 </Section>
             )}
 
-            {isNew && <Section><PremiumNudge workouts={sessions.length} /></Section>}
-
             <Section title={t('section.exercises')}>
                 <div className="space-y-2">
                     {[...byExercise].map(([exerciseId, sets]) => (
@@ -160,6 +158,9 @@ export default function SessionDetail() {
                     ))}
                 </div>
             </Section>
+
+            {/* The workout comes first; Premium is a small card after it. */}
+            {isNew && <Section><PremiumNudge workouts={sessions.length} /></Section>}
 
             <Section title={t('session.notes')}>
                 <textarea value={notes} onChange={e => setNotes(e.target.value)} onBlur={() => actions.setSessionNotes(session.id, notes)}

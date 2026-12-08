@@ -24,6 +24,12 @@ const onboard = async (page: Page, opts: PlanAnswers = {}) => {
     await answerPlanQuestions(page, opts);
 };
 
+// The AI trainer has one door: Routines → Tools.
+const openAiTrainer = async (page: Page) => {
+    await page.getByRole('link', { name: 'Rutinas', exact: true }).click();
+    await page.getByRole('link', { name: /Entrenador IA/ }).click();
+};
+
 // The plan is ready: start it, and leave the account for later.
 const startPlan = async (page: Page) => {
     await page.getByRole('button', { name: 'Empezar con este plan' }).click();
@@ -369,7 +375,7 @@ test('light by default, dark can be chosen, and System follows the phone', async
 
 // Fake Supabase: anonymous sign-in plus the nutrition-coach function.
 // Free users get no AI (the server answers 402); Premium users get 300 uses a month.
-const mockAi = async (page: Page, calls: Record<string, unknown>[], opts: { premium?: boolean; reports?: Record<string, unknown>[]; feedback?: Record<string, unknown>[] } = {}) => {
+const mockAi = async (page: Page, calls: Record<string, unknown>[], opts: { premium?: boolean; trials?: Record<string, { used: number; limit: number }>; reports?: Record<string, unknown>[]; feedback?: Record<string, unknown>[] } = {}) => {
     // RevenueCat is not reachable in tests: the paywall falls back to the default price.
     await page.route('https://api.revenuecat.com/**', route => route.abort());
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -387,7 +393,7 @@ const mockAi = async (page: Page, calls: Record<string, unknown>[], opts: { prem
         }
         if (url.includes('/functions/v1/nutrition-coach')) {
             const body = req.postDataJSON();
-            const usage = opts.premium ? { used: calls.length, limit: 300, premium: true } : { used: 0, limit: 0, premium: false };
+            const usage = opts.premium ? { used: calls.length, limit: 300, premium: true } : { used: 0, limit: 0, premium: false, trials: opts.trials };
             if (body.action === 'status') return route.fulfill({ headers: cors, json: { usage } });
             calls.push(body);
             if (!opts.premium) return route.fulfill({ status: 402, headers: cors, json: { error: 'premium required', usage } });
@@ -817,7 +823,7 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
     await onboard(page);
     await startPlan(page);
     await page.getByRole('link', { name: /pasos hoy/ }).first().click();
-    await expect(page.getByRole('heading', { name: 'Movimiento' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Actividad', exact: true })).toBeVisible();
     await expect(page.getByLabel('0 pasos hoy')).toBeVisible();
 
     // A walking plan, and its first walk recorded with the GPS.
@@ -875,7 +881,7 @@ test('AI personal trainer (Premium): chat with the plan as context and a routine
     await mockAi(page, calls, { premium: true, reports });
     await onboard(page);
     await startPlan(page);
-    await page.getByRole('link', { name: /Entrenador IA/ }).click();
+    await openAiTrainer(page);
     await expect(page.getByRole('heading', { name: /Entrenador IA/ })).toBeVisible();
 
     await page.getByRole('button', { name: '¿Qué entreno hoy y con cuánto peso?' }).click();
@@ -914,7 +920,7 @@ test('ai permission: asked before the first question, nothing sent on "no", aske
     await mockAi(page, calls, { premium: true });
     await onboard(page);
     await startPlan(page);
-    await page.getByRole('link', { name: /Entrenador IA/ }).click();
+    await openAiTrainer(page);
 
     await page.getByRole('button', { name: '¿Qué entreno hoy y con cuánto peso?' }).click();
     const ask = page.getByRole('alertdialog');
@@ -936,8 +942,23 @@ test('the AI trainer is Premium-only', async ({ page }) => {
     await mockAi(page, calls);
     await onboard(page);
     await startPlan(page);
-    await page.getByRole('link', { name: /Entrenador IA/ }).click();
+    await openAiTrainer(page);
     await expect(page.getByText(/Tu entrenador personal con IA es parte de Premium/)).toBeVisible();
+    await expect(page.getByLabel('Pregúntale a tu entrenador…')).toHaveCount(0);
+});
+
+test('free users try each AI feature before the paywall', async ({ page }) => {
+    const calls: Record<string, unknown>[] = [];
+    await mockAi(page, calls, { trials: { chat: { used: 2, limit: 5 }, trainer: { used: 10, limit: 10 } } });
+    await onboard(page);
+    await startPlan(page);
+    // The nutrition coach: three questions left this month.
+    await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
+    await expect(page.getByLabel('Escribe tu pregunta')).toBeVisible();
+    await expect(page.getByText('Prueba gratis: te quedan 3 de 5 este mes.')).toBeVisible();
+    // The trainer's tries are used up: Premium, saying why.
+    await openAiTrainer(page);
+    await expect(page.getByText(/Ya usaste tus 10 preguntas gratis de este mes/)).toBeVisible();
     await expect(page.getByLabel('Pregúntale a tu entrenador…')).toHaveCount(0);
 });
 
@@ -950,7 +971,7 @@ test('free users: AI is Premium-only, with yearly and monthly plans', async ({ p
 
     // The coach shows what Premium unlocks instead of the chat.
     await expect(page.getByText(/Pregúntale qué comer según tu objetivo/)).toBeVisible();
-    await expect(page.getByText('Desde 3,33 US$/mes').first()).toBeVisible();
+    await expect(page.getByText('4,99 US$/mes o 39,99 US$/año').first()).toBeVisible();
     await expect(page.getByLabel('Escribe tu pregunta')).toHaveCount(0);
 
     // Meals open by hand; the AI tab leads to Premium.
@@ -1485,8 +1506,8 @@ test('workout extras: repeat the last set, machine taken, then recovery, activit
     await expect(page.getByRole('heading', { name: 'Recuperación muscular' })).toBeVisible();
     await expect(page.getByText(/piernas/i).first()).toBeVisible();
 
-    await page.getByRole('link', { name: /Tu actividad/ }).click();
-    await expect(page.getByRole('heading', { name: 'Tu actividad' })).toBeVisible();
+    await page.getByRole('link', { name: /Tus días activos/ }).click();
+    await expect(page.getByRole('heading', { name: 'Tus días activos' })).toBeVisible();
     await expect(page.getByText(/Este mes: entrenaste 1 día/)).toBeVisible();
 
     await page.getByRole('link', { name: 'Nutrición', exact: true }).click();
@@ -2372,24 +2393,19 @@ test('guided: hands-free, the voice moves the workout on', async ({ page }) => {
     }).toPass({ timeout: 8000 });
 });
 
-test('the Fitness Life Edition store opens from the home screen and from settings', async ({ page, context }) => {
+test('the Fitness Life Edition store is in settings, not on the home screen', async ({ page, context }) => {
     await context.route(/fitnesslifeedition\.com/, route => route.fulfill({ body: '<title>Fitness Life Edition</title>' }));
     await onboard(page);
     await startPlan(page);
-    const fromHome = page.waitForEvent('popup');
-    await expect(page.getByText('10% de descuento por usar la app · APP10')).toBeVisible();
-    await page.getByRole('button', { name: /Tienda Fitness Life Edition/ }).click();
-    const shop = await fromHome;
-    await shop.waitForLoadState();
-    // The link carries the app users' discount and lands on the home page with the app's utm tags.
-    expect(shop.url()).toContain('https://fitnesslifeedition.com/discount/APP10?redirect=%2F%3Futm_source%3Dfitness-life-app');
-    await shop.close();
+    // Home is for training: no store banner there.
+    await expect(page.getByRole('button', { name: /Tienda Fitness Life Edition/ })).toHaveCount(0);
     await page.goto('/#/ajustes');
     const fromSettings = page.waitForEvent('popup');
     await page.getByRole('button', { name: /Tienda Fitness Life Edition/ }).click();
-    const settingsShop = await fromSettings;
-    await settingsShop.waitForLoadState();
-    expect(settingsShop.url()).toContain('fitnesslifeedition.com');
+    const shop = await fromSettings;
+    await shop.waitForLoadState();
+    // The link carries the app users' discount and lands on the home page with the app's utm tags.
+    expect(shop.url()).toContain('https://fitnesslifeedition.com/discount/APP10?redirect=%2F%3Futm_source%3Dfitness-life-app');
 });
 
 test('steps: log a past day by hand and see it in the history', async ({ page }) => {

@@ -285,6 +285,8 @@ export interface AiUsage {
     premium: boolean;
     // Free users: personal trainer questions to try this month.
     trial?: { used: number; limit: number };
+    // Free users: uses of each AI feature to try this month, by action.
+    trials?: Partial<Record<string, { used: number; limit: number }>>;
 }
 
 // Last known subscription state, for the UI. The server checks it again

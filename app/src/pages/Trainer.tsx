@@ -1,7 +1,7 @@
 import { ChevronLeft, Crown, Dumbbell, Gift, House, RotateCcw, Save, Send, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AiUsageLine, ChatBubble, PremiumLock, useAiErrorHandler } from '../components/AiParts';
+import { useNavigate } from 'react-router-dom';
+import { AiUsageLine, ChatBubble, PremiumLock, TrialLine, useAiErrorHandler, useAiTrial } from '../components/AiParts';
 import { confirm, toast } from '../components/feedback';
 import { ReportAiButton } from '../components/ReportAi';
 import { Chips, Section, Sheet } from '../components/ui';
@@ -9,7 +9,7 @@ import { exerciseName, getExercise } from '../data/exercises';
 import { getLang, t } from '../i18n';
 import { aiAvailable, askTrainer, designRoutine, refreshUsage, type AiRoutine } from '../lib/ai';
 import { fmtRange, fmtRest } from '../lib/format';
-import { FREE_TRAINER_TRIES, premiumAvailable, refreshPremium, usePremiumActive } from '../lib/premium';
+import { premiumAvailable, refreshPremium, usePremiumActive } from '../lib/premium';
 import { routineCatalog, trainerContext } from '../lib/trainer';
 import { actions, getState, useStore } from '../store/store';
 import type { AppState, Setup } from '../store/types';
@@ -29,7 +29,7 @@ const HOME_IDEAS = ['trainer.home1', 'trainer.home2', 'trainer.home3', 'trainer.
 let draft = '';
 
 const RoutineSheet = ({ open, onClose, place: initialPlace }: { open: boolean; onClose: () => void; place: Setup }) => {
-    const premium = usePremiumActive();
+    const { premium, canUse: canTry, trial } = useAiTrial('routine');
     const [place, setPlace] = useState<Setup>(initialPlace);
     useEffect(() => { if (open) setPlace(initialPlace); }, [open, initialPlace]);
     const navigate = useNavigate();
@@ -63,10 +63,11 @@ const RoutineSheet = ({ open, onClose, place: initialPlace }: { open: boolean; o
 
     return (
         <Sheet open={open} onClose={onClose} title={t('trainer.routineTitle')}>
-            {!premium ? (
-                <PremiumLock text={t('trainer.locked')} onOpen={onClose} />
+            {!canTry ? (
+                <PremiumLock text={trial ? t('ai.trialUsedOne') : t('trainer.locked')} onOpen={onClose} />
             ) : !result ? (
                 <>
+                    <TrialLine action="routine" className="mb-4" />
                     <p className="label mb-2">{t('trainer.where')}</p>
                     <div className="mb-4">
                         <Chips<Setup> label={t('trainer.where')} value={place} onChange={setPlace} options={[
@@ -133,11 +134,7 @@ export default function Trainer() {
     const premium = usePremiumActive();
     const onAiError = useAiErrorHandler();
     // Free users try it: a few questions a month (counted by the server).
-    // Before the server answers, assume the trial is there.
-    const usage = useStore(s => s.aiUsage);
-    const trial = usage?.trial ?? (usage ? null : { used: 0, limit: FREE_TRAINER_TRIES });
-    const trialLeft = trial ? Math.max(0, trial.limit - trial.used) : 0;
-    const canAsk = premium || trialLeft > 0;
+    const { trial, canUse: canAsk } = useAiTrial('trainer');
 
     // Whether this user has Premium (store and server) and how many AI uses are left.
     useEffect(() => {
@@ -239,13 +236,7 @@ export default function Trainer() {
                         <div className="border-t border-line p-4"><PremiumLock text={trial ? t('trainer.trialUsed', { n: trial.limit }) : t('trainer.locked')} /></div>
                     ) : ai ? (
                         <>
-                            {!premium && trial && (
-                                <div className="mx-4 mb-3 flex items-center gap-2 rounded-xl bg-good/10 px-3 py-2 text-xs font-medium text-white/80 ring-1 ring-inset ring-good/25">
-                                    <Gift size={15} className="shrink-0 text-good" />
-                                    <span className="min-w-0 flex-1">{t('trainer.trialLeft', { n: trialLeft, limit: trial.limit })}</span>
-                                    <Link to="/premium" className="shrink-0 font-bold text-brand">Premium</Link>
-                                </div>
-                            )}
+                            <TrialLine action="trainer" className="mx-4 mb-3" />
                             {!pending && (
                                 <div className="-mx-0 flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
                                     {(setup === 'casa' ? ['trainer.sHome', ...SUGGESTIONS] as const : SUGGESTIONS).map(k => (

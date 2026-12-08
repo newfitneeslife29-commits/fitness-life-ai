@@ -135,6 +135,20 @@ export default function Routines() {
                 </div>
             </PageHeader>
 
+            {/* Used all the time: one tap from the tab. */}
+            <Section>
+                <div className="grid grid-cols-2 gap-2">
+                    <Link to="/ejercicios" className="card flex items-center gap-2.5 p-3 hover:bg-ink-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-snow"><Dumbbell size={20} /></span>
+                        <span className="min-w-0 font-semibold leading-tight">{t('routines.library')}</span>
+                    </Link>
+                    <Link to="/programas" className="card flex items-center gap-2.5 p-3 hover:bg-ink-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-amber-500 text-snow"><Layers size={20} /></span>
+                        <span className="min-w-0 font-semibold leading-tight">{t('programs.title')}</span>
+                    </Link>
+                </div>
+            </Section>
+
             {plan && (
                 <Section title={t('routines.yourPlan', { name: planName(plan) })}>
                     <div className="space-y-2">
@@ -172,28 +186,27 @@ export default function Routines() {
                 </div>
             </Section>
 
-            <Section title={t('calc.section')}>
-                <button onClick={() => setCalc(true)} className="card flex w-full items-center gap-3 p-3 text-left hover:bg-ink-3">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-snow shadow-md shadow-emerald-500/30"><Calculator size={22} /></span>
-                    <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{t('calc.title')}</span>
-                        <span className="block truncate text-sm text-white/50">{t('calc.hint')}</span>
-                    </span>
-                    <ChevronRight size={20} className="text-white/40" />
-                </button>
+            {/* Tools: things that do something for you. */}
+            <Section title={t('routines.tools')}>
+                <div className="grid grid-cols-2 gap-2">
+                    <Explore to="/entrenador" icon={<Bot size={20} />} title={t('trainer.title')} hint={t('trainer.routinesHint')} color="from-violet-500 to-indigo-600 shadow-violet-500/30" photo={namedCover('espalda-5')} />
+                    <Explore to="/entrenadores" icon={<Users size={20} />} title={t('trainers.card')} hint={t('trainers.cardHint')} color="from-sky-500 to-indigo-600 shadow-sky-500/30" photo={namedCover('hombros-1')} />
+                    <Explore to="/movimiento" icon={<Footprints size={20} />} title={t('move.title')} hint={t('move.card')} color="from-teal-500 to-cyan-600 shadow-teal-500/30" photo={kindPhoto('run')} />
+                    <button onClick={() => setCalc(true)} className="relative flex min-h-[10.5rem] flex-col justify-end gap-1 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 p-3.5 text-left text-snow shadow-md active:scale-[0.98]">
+                        <span className="absolute left-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-xl bg-snow/15 text-snow"><Calculator size={20} /></span>
+                        <span className="relative font-semibold leading-tight">{t('calc.title')}</span>
+                        <span className="relative line-clamp-2 text-xs text-snow/75">{t('calc.hint')}</span>
+                    </button>
+                </div>
             </Section>
             {calc && <GymCalculator open onClose={() => setCalc(false)} />}
 
+            {/* Content: things to read and follow. */}
             <Section title={t('learn.title')}>
                 <div className="grid grid-cols-2 gap-2">
-                    <Explore to="/entrenador" icon={<Bot size={20} />} title={t('trainer.title')} hint={t('trainer.routinesHint')} color="from-violet-500 to-indigo-600 shadow-violet-500/30" photo={namedCover('espalda-5')} />
+                    <Explore to="/aprende" icon={<GraduationCap size={20} />} title={t('learn.cardTitle')} hint={t('learn.cardHint')} color="from-sky-500 to-blue-600 shadow-sky-500/30" photo={namedCover('isquios-1')} />
                     <Explore to="/mujeres" icon={<Sparkles size={20} />} title={t('women.card')} hint={t('women.cardHint')} color="from-pink-500 to-rose-500 shadow-pink-500/30" photo={namedCover('gluteos-1')} />
                     <Explore to="/mama" icon={<Baby size={20} />} title={t('mom.card')} hint={t('mom.cardHint')} color="from-rose-400 to-violet-500 shadow-rose-400/30" photo={namedCover('core-1')} />
-                    <Explore to="/entrenadores" icon={<Users size={20} />} title={t('trainers.card')} hint={t('trainers.cardHint')} color="from-sky-500 to-indigo-600 shadow-sky-500/30" photo={namedCover('hombros-1')} />
-                    <Explore to="/programas" icon={<Layers size={20} />} title={t('programs.title')} hint={t('programs.hint')} color="from-brand to-amber-500 shadow-brand/30" photo={namedCover('pecho-2')} />
-                    <Explore to="/aprende" icon={<GraduationCap size={20} />} title={t('learn.cardTitle')} hint={t('learn.cardHint')} color="from-sky-500 to-blue-600 shadow-sky-500/30" photo={namedCover('isquios-1')} />
-                    <Explore to="/ejercicios" icon={<Dumbbell size={20} />} title={t('routines.library')} hint={t('routines.libraryHint')} color="from-emerald-500 to-teal-600 shadow-emerald-500/30" photo={namedCover('gemelos-1')} />
-                    <Explore to="/movimiento" icon={<Footprints size={20} />} title={t('move.title')} hint={t('move.card')} color="from-teal-500 to-cyan-600 shadow-teal-500/30" photo={kindPhoto('run')} />
                 </div>
             </Section>
         </div>

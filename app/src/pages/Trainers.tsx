@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { BadgeCheck, ChevronDown, ChevronRight, ClipboardList, CreditCard, Globe2, GraduationCap, Info, Languages, Loader2, MessageCircle, RefreshCw, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { BadgeCheck, ChevronDown, ChevronRight, ClipboardList, CreditCard, Globe2, GraduationCap, Info, Languages, Loader2, MessageCircle, RefreshCw, ShieldCheck, Sparkles, UserPlus, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
@@ -253,6 +253,16 @@ export default function Trainers() {
                         )}
                         <div className="space-y-3">{shown.map(tr => <TrainerCard key={tr.id} trainer={tr} hire={current(tr.id)} busy={hiring === tr.id} onHire={hire} rating={ratings[tr.id]} onReviews={setReviewsOf}
                             programs={programs.filter(p => p.trainerId === tr.id).length} onPrograms={setProgramsOf} />)}</div>
+                        {/* Few trainers yet: say more are coming, so the list doesn't look abandoned. */}
+                        {trainers.length < 3 && (
+                            <div className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-sky-400/40 bg-sky-500/5 p-4">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-snow"><Sparkles size={20} /></span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block font-semibold">{t('trainers.soonTitle')}</span>
+                                    <span className="block text-sm text-white/55">{t('trainers.soonHint')}</span>
+                                </span>
+                            </div>
+                        )}
                     </>
                 )}
             </Section>

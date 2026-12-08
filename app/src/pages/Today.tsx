@@ -1,10 +1,10 @@
-import { ArrowRight, Bot, Check, ChevronRight, Clock, Crown, Dumbbell, Gift, Flame, GraduationCap, PartyPopper, Play, Plus, Trophy } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Clock, Crown, Dumbbell, Flame, GraduationCap, PartyPopper, Play, Plus, Trophy } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
 import { confirm } from '../components/feedback';
-import { Empty, HeroStat, Photo, Section } from '../components/ui';
-import { namedCover, routineCover } from '../data/covers';
+import { Empty, Section } from '../components/ui';
+import { routineCover } from '../data/covers';
 import { exerciseName } from '../data/exercises';
 import { locale, t, tp } from '../i18n';
 import { planName, routineName } from '../lib/names';
@@ -15,11 +15,10 @@ import { useStreak } from '../lib/streak';
 import { currentPause } from '../lib/pause';
 import { PauseBanner } from '../components/PauseCard';
 import { challengeDef, challengeName, challengeStatus } from '../lib/challenges';
-import { ShopCard } from '../components/ShopCard';
 import { PremiumKeepCard } from '../components/PremiumKeepCard';
 import { localDay } from '../lib/activity';
 import { stepGoalOf, stepsOn } from '../lib/movement';
-import { sessionsThisWeek, streakWeeks, weekStart } from '../lib/stats';
+import { sessionsThisWeek, weekStart } from '../lib/stats';
 import { actions, useStore } from '../store/store';
 import type { PlanUpdate, Routine } from '../store/types';
 import { weekPhase } from '../lib/plan';
@@ -28,9 +27,9 @@ import { estimateMinutes } from '../lib/reminders';
 import { WELCOME_STEPS, welcomeStatus } from '../lib/welcome';
 import { adventWorkout, isAdventKey, travelRoutine } from '../data/travel';
 
-// Home, kept short: the next workout up front, today at a glance (week,
-// food, water, steps), the AI trainer and one promotion. The rest lives in
-// Progress and Nutrition.
+// Home, kept short: today's workout and today's rings up top; seasonal and
+// first-week cards below. Stats live in Progress, the AI trainer in Routines
+// (tools) and the shop in Settings.
 
 // Monday to Sunday: trained days filled, today outlined.
 const WeekStrip = ({ trained }: { trained: Set<number> }) => {
@@ -259,23 +258,6 @@ const AdventCard = ({ onStart }: { onStart: (routine: Routine) => void }) => {
     );
 };
 
-// The Premium personal trainer: shown to everyone, unlocked with Premium.
-const TrainerCard = ({ premium }: { premium: boolean }) => (
-    <Link to="/entrenador" className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 p-4 text-snow shadow-lg shadow-violet-600/25 active:scale-[0.99]">
-        <Photo photo={namedCover('espalda-5')} />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-violet-700/95 via-indigo-600/80 to-indigo-600/30" />
-        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-snow/15 backdrop-blur"><Bot size={22} /></span>
-        <span className="relative min-w-0 flex-1">
-            <span className="flex items-center gap-2 font-bold">
-                {t('trainer.title')}
-                {!premium && <span className="flex items-center gap-1 rounded-full bg-snow px-2 py-0.5 text-[11px] font-bold text-violet-700"><Gift size={11} /> {t('trainer.tryFree')}</span>}
-            </span>
-            <span className="block text-sm text-snow/85">{t('trainer.homeHint')}</span>
-        </span>
-        <ChevronRight className="relative shrink-0" />
-    </Link>
-);
-
 // Shown once after a completed week moved the plan on.
 const PlanUpdateCard = ({ update }: { update: PlanUpdate }) => (
     <div className="welcome-in rounded-2xl border border-good/30 bg-gradient-to-br from-good/15 to-transparent p-4">
@@ -305,7 +287,7 @@ const PremiumBanner = () => (
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/15"><Crown size={22} /></span>
         <span className="min-w-0 flex-1">
             <span className="block font-bold">Fitness Life Premium</span>
-            <span className="block text-sm text-snow/90">{t('home.premium', { price: fallbackPlan('annual').perMonth })}</span>
+            <span className="block text-sm text-snow/90">{t('home.premium', { monthly: fallbackPlan('monthly').price, annual: fallbackPlan('annual').price })}</span>
         </span>
         <ChevronRight className="shrink-0" />
     </Link>
@@ -322,9 +304,7 @@ export default function Today() {
     const next = plan ? routines.find(r => r.id === plan.routineIds[plan.nextIndex]) : undefined;
     const thisWeek = week.length;
     const trainedDays = new Set(week.map(s => (new Date(s.startedAt).getDay() + 6) % 7));
-    const streak = streakWeeks(sessions);
     const now = new Date();
-    const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86_400_000);
 
     const start = async (routineId: string | null, given?: Routine) => {
         if (active && (active.routineId === routineId || !(await confirm({ title: t('active.confirm.title'), message: t('active.confirm.message'), confirmLabel: t('active.confirm.start'), danger: true })))) {
@@ -353,11 +333,6 @@ export default function Today() {
                         <Flame size={16} className={activity.activeStreak > 1 ? 'fill-amber-300 text-amber-300' : ''} /> {activity.activeStreak}
                     </Link>
                 </div>
-                <div className="relative mt-4 grid grid-cols-3 gap-2">
-                    <HeroStat value={`${Math.min(thisWeek, profile.daysPerWeek)}/${profile.daysPerWeek}`} label={t('home.heroWeek')} />
-                    <HeroStat value={fmtNumber(streak)} label={t('progress.heroStreak')} />
-                    <HeroStat value={fmtNumber(sessions.length)} label={t('home.heroTotal')} />
-                </div>
             </header>
 
             {currentPause(profile) && <Section><PauseBanner /></Section>}
@@ -375,25 +350,22 @@ export default function Today() {
                 </button>
             </Section>
 
-            {plan?.update && !plan.update.seen && <Section><PlanUpdateCard update={plan.update} /></Section>}
-
-            <AdventCard onStart={r => void start(r.id, r)} />
-
-            {profile.createdAt && <WelcomeCard startedAt={profile.createdAt} />}
-
-            {premium && <Section><PremiumKeepCard /></Section>}
-
             <Section title={t('home.today')}>
                 <DayCard trained={trainedDays} thisWeek={thisWeek} />
             </Section>
 
+            {plan?.update && !plan.update.seen && <Section><PlanUpdateCard update={plan.update} /></Section>}
+
+            {profile.createdAt && <WelcomeCard startedAt={profile.createdAt} />}
+
             {profile.level === 'principiante' && sessions.length < 6 && <Section><BeginnerCard /></Section>}
 
-            <Section><TrainerCard premium={premium} /></Section>
+            <AdventCard onStart={r => void start(r.id, r)} />
 
-            {/* One promotion at a time. Premium waits until they have trained twice
-                (value first), then takes turns with the shop. */}
-            <Section>{!premium && sessions.length >= 2 && dayOfYear % 2 === 0 ? <PremiumBanner /> : <ShopCard />}</Section>
+            {premium && <Section><PremiumKeepCard /></Section>}
+
+            {/* Premium waits until they have trained twice (value first), at the bottom. */}
+            {!premium && sessions.length >= 2 && <Section><PremiumBanner /></Section>}
         </div>
     );
 }
