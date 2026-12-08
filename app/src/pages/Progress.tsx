@@ -113,7 +113,7 @@ const MonthCompare = ({ unit }: { unit: Unit }) => {
             return (
                 <div className="min-w-0 rounded-2xl bg-ink-3/60 p-3">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{label}</p>
-                    <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{fmt(now)}</p>
+                    <p className="mt-1 truncate font-display text-2xl tabular-nums">{fmt(now)}</p>
                     <p className="truncate text-[11px] text-white/45">{t('progress.thisMonth')}</p>
                 </div>
             );
@@ -126,7 +126,7 @@ const MonthCompare = ({ unit }: { unit: Unit }) => {
         return (
             <div className="min-w-0 rounded-2xl bg-ink-3/60 p-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{label}</p>
-                <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{fmt(now)}</p>
+                <p className="mt-1 truncate font-display text-2xl tabular-nums">{fmt(now)}</p>
                 <p className="truncate text-[11px] text-white/45">{t('progress.before', { value: fmt(before) })}</p>
                 <span className={`mt-2 inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${tone}`}>
                     <Icon size={13} strokeWidth={2.5} />{badge}
@@ -139,7 +139,7 @@ const MonthCompare = ({ unit }: { unit: Unit }) => {
             <div className="grid grid-cols-3 gap-2">
                 {item(t('progress.workouts'), current.workouts, previous.workouts, n => fmtNumber(n))}
                 {item(t('progress.minutes'), current.minutes, previous.minutes, n => fmtNumber(n))}
-                {item(t('progress.volume'), current.volumeKg, previous.volumeKg, n => `${compact(kgToDisplay(n, unit))} ${unit}`)}
+                {item(`${t('progress.volume')} (${unit})`, current.volumeKg, previous.volumeKg, n => compact(kgToDisplay(n, unit)))}
             </div>
             {ready
                 ? <p className="px-1 pt-2 text-[11px] text-white/40">{t('progress.monthHint')}</p>

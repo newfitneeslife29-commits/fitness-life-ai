@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "store-shots": "playwright test -c playwright.store.config.ts",
     "native": "npm run build && cap sync",
     "android": "npm run native && cap open android",
     "ios": "npm run native && cap open ios",
