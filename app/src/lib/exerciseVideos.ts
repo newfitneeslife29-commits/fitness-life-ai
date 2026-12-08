@@ -57,12 +57,15 @@ export const canUploadDemos = async (): Promise<boolean> => {
 };
 
 // The length of a picked video, in seconds (NaN when it can't be read).
+// NaN when this phone can't read it (a codec it doesn't play) or takes too long.
 export const videoSeconds = (file: Blob) => new Promise<number>(resolve => {
     const url = URL.createObjectURL(file);
     const v = document.createElement('video');
+    const done = (s: number) => { window.clearTimeout(timer); URL.revokeObjectURL(url); resolve(s); };
+    const timer = window.setTimeout(() => done(NaN), 8000);
     v.preload = 'metadata';
-    v.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(v.duration); };
-    v.onerror = () => { URL.revokeObjectURL(url); resolve(NaN); };
+    v.onloadedmetadata = () => done(v.duration);
+    v.onerror = () => done(NaN);
     v.src = url;
 });
 

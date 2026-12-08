@@ -35,8 +35,9 @@ export const TrainerVideos = ({ exerciseId }: { exerciseId: string }) => {
 
     const pick = async (file: File) => {
         if (file.size > DEMO_MAX_BYTES) return toast(t('trainerVideo.tooBig'), 4000);
+        // A length this phone can't read (e.g. an iPhone clip on some Android
+        // phones) doesn't stop the upload: the size limit still applies.
         const seconds = await videoSeconds(file);
-        if (Number.isNaN(seconds)) return toast(t('community.videoFailed'), 4000);
         if (Number.isFinite(seconds) && seconds > DEMO_MAX_SECONDS + 0.5) return toast(t('trainerVideo.tooLong', { s: DEMO_MAX_SECONDS }), 4000);
         try {
             await uploadExerciseVideo(exerciseId, file, setBusy);

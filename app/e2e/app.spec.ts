@@ -2181,6 +2181,9 @@ test('trainer videos: an approved trainer uploads a demo to an exercise and it s
         if (req.method() === 'DELETE') { saved = null; return route.fulfill({ status: 204, headers: cors }); }
         return route.fulfill({ status: 204, headers: cors });
     });
+    // A phone that can't read the clip's length (a codec it doesn't play):
+    // the upload still goes ahead (the size limit still applies).
+    await page.addInitScript(() => { Object.defineProperty(HTMLMediaElement.prototype, 'src', { set(this: HTMLMediaElement, _v: string) { void _v; setTimeout(() => this.dispatchEvent(new Event('error')), 10); }, get() { return ''; } }); });
     await signUpWithAccount(page);
     await expect(page.getByText(/Copia en la nube/)).toBeVisible();
 
