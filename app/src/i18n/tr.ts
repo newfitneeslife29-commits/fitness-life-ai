@@ -493,6 +493,15 @@ export const tr: Dict = {
     'demo.alt': "Nasıl yapılır: {name}",
     'demo.start': "Başlangıç",
     'demo.end': "Bitiş",
+    'demo.gif': "Animasyonu gör",
+    'demo.photos': "Fotoğrafları gör",
+    'demo.gifCredit': "Animasyon: ExerciseDB",
+    'exercises.tabCore': "Temel · {n}",
+    'exercises.tabLibrary': "Kütüphane · {n}",
+    'exercises.libraryNote': "Rutinlerine ekleyebileceğin daha fazla egzersiz. Otomatik planlar temel egzersizleri kullanır.",
+    'exercises.inLibrary_one': "Kütüphanede {n} tane daha",
+    'exercises.inLibrary_other': "Kütüphanede {n} tane daha",
+    'picker.library': "Kütüphaneden · {n}",
 
     // Antrenman özeti
     'session.saved': "Antrenman kaydedildi",

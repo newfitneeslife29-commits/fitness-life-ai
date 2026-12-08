@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LineChart } from '../components/Charts';
 import { Section, Stat } from '../components/ui';
 import { ExerciseDemo } from '../components/ExerciseDemo';
+import { HowToSteps } from '../components/HowTo';
 import { equipmentLabel, exerciseName, exerciseTip, getExercise, muscleLabel } from '../data/exercises';
 import { t } from '../i18n';
 import { fmtDate, fmtNumber, fmtWeight } from '../lib/format';
@@ -41,7 +42,9 @@ export default function ExerciseDetail() {
 
             <Section title={t('exercise.howTo')}>
                 <ExerciseDemo id={ex.id} name={exerciseName(ex.id)} />
-                <p className="card mt-2 p-4 text-white/80">{exerciseTip(ex)}</p>
+                {ex.kind === 'library'
+                    ? <div className="mt-3"><HowToSteps id={ex.id} /></div>
+                    : <p className="card mt-2 p-4 text-white/80">{exerciseTip(ex)}</p>}
                 <p className="mt-2 text-xs text-white/40">
                     {ex.stepKg > 0
                         ? t('exercise.progressionLoad', { step: fmtWeight(ex.stepKg, unit) })

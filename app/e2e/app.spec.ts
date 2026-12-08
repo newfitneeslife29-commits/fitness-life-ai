@@ -224,7 +224,7 @@ test('create a custom routine and train it', async ({ page }) => {
     await page.getByLabel('Nombre').fill('Brazos');
     await page.getByRole('button', { name: 'Añadir ejercicio' }).click();
     await page.getByLabel('Buscar ejercicio').fill('martillo');
-    await page.getByRole('button', { name: /Curl martillo/ }).click();
+    await page.getByRole('button', { name: /Curl martillo/ }).first().click(); // the curated one, then the library's
     await page.getByLabel('Series').fill('4');
     await page.getByRole('button', { name: 'Guardar' }).click();
 
@@ -257,6 +257,51 @@ test('exercise library search and detail', async ({ page }) => {
     await expectPhotosLoaded(page);
     await expect(page.getByText('la app te sugerirá una repetición más')).toBeVisible();
     await expect(page.getByText('Todavía no has hecho este ejercicio.')).toBeVisible();
+});
+
+test('full exercise library: search in two languages, steps, animation, and add one to a routine', async ({ page }) => {
+    // Photos and animations come from public CDNs: answer with a tiny image.
+    const images: string[] = [];
+    for (const host of ['https://cdn.jsdelivr.net/**', 'https://static.exercisedb.dev/**']) {
+        await page.route(host, route => { images.push(route.request().url()); return route.fulfill({ contentType: 'image/png', body: PNG }); });
+    }
+    await onboard(page);
+    await startPlan(page);
+    await page.getByRole('link', { name: 'Rutinas', exact: true }).click();
+    await page.getByRole('link', { name: /^Ejercicios/ }).click();
+
+    // Searching the essentials points to the library when it has more.
+    await page.getByLabel('Buscar ejercicio').fill('sit-up');
+    await page.getByRole('button', { name: /más en la biblioteca/ }).click();
+    await expect(page.getByRole('tab', { name: /^Biblioteca/ })).toHaveAttribute('aria-selected', 'true');
+    const item = page.locator('a[href$="/ejercicios/lib-3-4-sit-up"]');
+    await expect(item).toBeVisible();
+    await item.click();
+    await expect(page).toHaveURL(/\/ejercicios\/lib-3-4-sit-up$/);
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Ejercicios');
+
+    const name = (await page.getByRole('heading', { level: 1 }).textContent())!.trim();
+    expect(name.length).toBeGreaterThan(3);
+    await expect(page.locator('ol li')).toHaveCount(5);
+    expect(images.some(u => u.includes('free-exercise-db') && u.endsWith('3_4_Sit-Up/0.jpg'))).toBe(true);
+    await page.getByRole('button', { name: 'Ver animación' }).click();
+    await expect(page.getByText('Animación: ExerciseDB')).toBeVisible();
+    await expect.poll(() => images.some(u => u.startsWith('https://static.exercisedb.dev/media/'))).toBe(true);
+    await page.getByRole('button', { name: 'Ver fotos' }).click();
+    await expect(page.getByText('Animación: ExerciseDB')).toHaveCount(0);
+
+    // Add it to a new routine and train it.
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await page.getByRole('button', { name: 'Volver' }).click();
+    await page.getByRole('link', { name: 'Nueva' }).click();
+    await page.getByLabel('Nombre').fill('Abdomen');
+    await page.getByRole('button', { name: 'Añadir ejercicio' }).click();
+    await page.getByLabel('Buscar ejercicio').fill('sit-up');
+    await expect(page.getByText(/^De la biblioteca/)).toBeVisible();
+    await page.getByRole('button', { name: new RegExp(name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')) }).first().click();
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Empezar Abdomen' }).click();
+    await expect(page.getByRole('region', { name })).toBeVisible();
 });
 
 test('plate calculator, achievements, notes and body weight', async ({ page }) => {

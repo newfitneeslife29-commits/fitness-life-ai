@@ -493,6 +493,15 @@ export const ru: Dict = {
     'demo.alt': "Техника: {name}",
     'demo.start': "Начало",
     'demo.end': "Конец",
+    'demo.gif': "Смотреть анимацию",
+    'demo.photos': "Смотреть фото",
+    'demo.gifCredit': "Анимация: ExerciseDB",
+    'exercises.tabCore': "Основные · {n}",
+    'exercises.tabLibrary': "Библиотека · {n}",
+    'exercises.libraryNote': "Больше упражнений для твоих тренировок. Автоматические планы используют основные.",
+    'exercises.inLibrary_one': "Ещё {n} в библиотеке",
+    'exercises.inLibrary_other': "Ещё {n} в библиотеке",
+    'picker.library': "Из библиотеки · {n}",
 
     // Session summary
     'session.saved': "Тренировка сохранена",

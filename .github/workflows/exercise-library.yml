@@ -1,0 +1,63 @@
+# Translates the exercise library into Spanish with the Claude API and commits
+# app/src/data/library/es.json (and the app's catalog.json) back to the same branch. Only exercises that are
+# not translated yet are sent, so re-runs are cheap.
+# Secret: ANTHROPIC_API_KEY (the same one the backend uses).
+name: exercise-library
+
+on:
+  push:
+    paths:
+      - app/src/data/library/source.json
+      - app/scripts/library/translate.mjs
+      - app/scripts/library/bundle.mjs
+      - .github/workflows/exercise-library.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: exercise-library-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install the Anthropic SDK
+        run: |
+          npm i --prefix "$RUNNER_TEMP/sdk" --no-audit --no-fund @anthropic-ai/sdk@0.132.1
+          ln -s "$RUNNER_TEMP/sdk/node_modules" app/scripts/library/node_modules
+
+      - name: Translate what is missing
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::ANTHROPIC_API_KEY secret is missing"; exit 1; }
+          node app/scripts/library/translate.mjs
+
+      - name: Build the app's catalog
+        if: always()
+        run: node app/scripts/library/bundle.mjs
+
+      - name: Commit the translations
+        if: always()
+        run: |
+          rm -f app/scripts/library/node_modules
+          for f in es catalog steps-en; do if [ -f app/src/data/library/$f.json ]; then git add app/src/data/library/$f.json; fi; done
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898315+github-actions[bot]@users.noreply.github.com"
+          git commit -m "exercise library: Spanish translations"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          exit 1
