@@ -2144,6 +2144,71 @@ test('trainer dashboard: connect payouts with Stripe and see clients', async ({ 
     await expect(page.getByRole('button', { name: /Ver mis ganancias/ })).toBeVisible();
 });
 
+test('trainer videos: an approved trainer uploads a demo to an exercise and it shows there with their name', async ({ page }) => {
+    const ME = '00000000-0000-0000-0000-0000000000aa';
+    const cloud = { row: null, pushed: [] as Record<string, unknown>[] };
+    await mockAccount(page, cloud);
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    let saved: { exercise_id: string; video_path: string } | null = null;
+    const uploads: string[] = [];
+    const removed: string[] = [];
+    await page.route(/http:\/\/ai\.test\/(rest\/v1\/(rpc\/(is_approved_trainer|exercise_videos_for)|exercise_videos|trainer_applications)|storage\/v1\/object\/(public\/)?exercise-videos)/, async route => {
+        const req = route.request();
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const url = req.url();
+        if (url.includes('is_approved_trainer')) return route.fulfill({ headers: cors, json: true });
+        if (url.includes('exercise_videos_for')) {
+            return route.fulfill({ headers: cors, json: saved ? [{ id: 'v1', trainer_id: ME, video_path: saved.video_path, name: 'Sebas Coach', specialty: 'Fuerza', avatar_path: null, avatar_updated: null, updated_at: '2026-12-10T10:00:00Z' }] : [] });
+        }
+        if (url.includes('/object/public/')) return route.fulfill({ headers: cors, contentType: 'video/mp4', body: Buffer.alloc(0) });
+        if (url.includes('storage/v1/object/exercise-videos')) {
+            if (req.method() === 'DELETE') { removed.push(...((req.postDataJSON() as { prefixes?: string[] })?.prefixes ?? [])); return route.fulfill({ headers: cors, json: [] }); }
+            uploads.push(url.split('/exercise-videos/')[1]);
+            return route.fulfill({ headers: cors, json: { Key: 'ok' } });
+        }
+        if (url.includes('trainer_applications')) {
+            return route.fulfill({ headers: cors, json: {
+                id: 't1', user_id: ME, name: 'Sebas Coach', specialty: 'Fuerza', bio: 'Diez años entrenando fuerza con gente real.', experience_years: 10, certifications: '',
+                languages: 'es', price: '', contact: '+34600111222', country: 'México', status: 'approved', app_price: '', payment_url: '', price_cents: 0, currency: 'usd', fee_percent: 25, payouts_ready: false, profile: null,
+            } });
+        }
+        // exercise_videos: read mine, save (upsert) and delete.
+        if (req.method() === 'GET') {
+            const mine = saved ? [{ exercise_id: saved.exercise_id, video_path: saved.video_path, hidden: false, updated_at: '2026-12-10T10:00:00Z' }] : [];
+            return route.fulfill({ headers: cors, json: mine });
+        }
+        if (req.method() === 'POST') { saved = req.postDataJSON() as typeof saved; return route.fulfill({ status: 201, headers: cors, body: '' }); }
+        if (req.method() === 'DELETE') { saved = null; return route.fulfill({ status: 204, headers: cors }); }
+        return route.fulfill({ status: 204, headers: cors });
+    });
+    await signUpWithAccount(page);
+    await expect(page.getByText(/Copia en la nube/)).toBeVisible();
+
+    // The trainer panel points to it.
+    await page.goto('/#/entrenadores/panel');
+    await expect(page.getByRole('heading', { name: 'Tus videos de ejercicios' })).toBeVisible();
+    await page.getByRole('link', { name: 'Elegir un ejercicio' }).click();
+    await page.getByLabel('Buscar ejercicio').fill('dominada');
+    await page.getByRole('link', { name: /Dominadas/ }).first().click();
+    await expect(page.getByRole('heading', { name: 'Dominadas' })).toBeVisible();
+
+    // Upload: a real (short) clip.
+    await page.getByLabel('Subir tu video demo').setInputFiles(path.join(import.meta.dirname, '..', 'src', 'assets', 'motion', 'abductores-maquina.mp4'));
+    await expect(page.getByText('¡Listo! Tu video ya se ve en este ejercicio.')).toBeVisible();
+    expect(uploads[0]).toMatch(new RegExp(`^${ME}/dominadas-\\d+\\.mp4$`));
+    expect(saved).toEqual({ exercise_id: 'dominadas', trainer_id: ME, video_path: uploads[0] });
+    await expect(page.getByLabel('Video de Sebas Coach')).toBeVisible();
+    await expect(page.getByText('Video del entrenador')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cambiar tu video' })).toBeVisible();
+
+    // Remove it.
+    await page.getByRole('button', { name: 'Quitar tu video' }).click();
+    await page.getByRole('button', { name: 'Borrar' }).click();
+    await expect(page.getByLabel('Video de Sebas Coach')).toHaveCount(0);
+    expect(removed).toContain(uploads[0]);
+    await expect(page.getByRole('button', { name: 'Subir tu video demo' })).toBeVisible();
+});
+
 // A tiny PNG for photo uploads.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
