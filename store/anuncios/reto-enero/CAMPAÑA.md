@@ -1,0 +1,26 @@
+# Campaña: reto de 21 días de enero
+
+**Archivos:**
+- Video: `fitness-life-january-challenge.mp4` (30 s, 9:16). Está grabado desde la app real.
+- Imagen: `image-feed-1080x1350.png` (feed) e `image-story-1080x1920.png` (historias).
+
+**Texto principal:**
+🔥 Fitness Life's 21-Day January Challenge: gym + nutrition in one app. Snap a photo of your meal and AI gives you calories and macros instantly. Join free and start January 1.
+
+**Título:** Free 21-Day Challenge — Starts January 1
+
+**Botón:** Install Now
+
+**Configuración:**
+- **Cuenta:** Fitness Life Ads.
+- **Objetivo:** instalaciones de la app (App promotion).
+- **Conjunto de anuncios:** uno solo, amplio.
+  - Ubicación: Estados Unidos.
+  - Edad: de 18 a 65 o más.
+  - Público y ubicaciones: Advantage+.
+- **Anuncios:** dos. Uno con el video y otro con la imagen (feed + historias).
+- **Presupuesto:** $10 al día durante 5 días ($50 en total). Empieza el 26 o el 27 de diciembre.
+
+**Cómo juzgarla:** por registros, es decir, por cuentas creadas con correo.
+- Si cada registro cuesta $5 o menos, seguir y subir el presupuesto.
+- Si se gastan los $50 sin ningún registro, pausar.
