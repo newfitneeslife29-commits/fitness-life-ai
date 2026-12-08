@@ -167,16 +167,26 @@ export const startCloudSync = () => {
         const account = getState().account;
         if (!account) return;
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => void send(account.id), PUSH_DELAY_MS);
+        timer = window.setTimeout(() => { timer = undefined; void send(account.id); }, PUSH_DELAY_MS);
     });
     window.addEventListener('online', retry);
     window.addEventListener('offline', () => { if (status !== 'synced') setStatus('offline'); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retry(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') return retry();
+        // Leaving the app (home button, app switcher): send what is waiting now,
+        // not after the delay, so a workout saved just before closing still goes up.
+        const account = getState().account;
+        if (timer === undefined || !account) return;
+        window.clearTimeout(timer);
+        timer = undefined;
+        void send(account.id);
+    });
 };
 
 // Sends anything not sent yet (before signing out).
 export const flushCloud = async (userId: string) => {
     window.clearTimeout(timer);
+    timer = undefined;
     await current.catch(() => {});
     await pushChecked(userId);
 };
@@ -185,6 +195,7 @@ export const forgetCloudState = () => {
     lastPushed = '';
     reconcilePending = null;
     window.clearTimeout(timer);
+    timer = undefined;
     window.clearTimeout(retryTimer);
     setStatus('synced');
 };
