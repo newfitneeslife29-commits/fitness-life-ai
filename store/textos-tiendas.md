@@ -1,6 +1,6 @@
 # Textos de las tiendas (español, inglés y portugués)
 
-Listos para copiar en **App Store Connect** y en **Google Play Console**. En cada tienda, primero llena el idioma principal (Español) y luego agrega los otros dos idiomas en la ficha:
+En el **App Store** se envían solos (descripción, palabras clave, texto promocional y novedades) cuando `store/app-store/enviar-a-revision.txt` dice `Textos: sí`; el nombre y el subtítulo no. Para **Google Play** hay que copiarlos en la Play Console. En cada tienda, primero llena el idioma principal (Español) y luego agrega los otros dos idiomas en la ficha:
 - **App Store Connect:** en la ficha de la app, menú de idioma arriba a la derecha → **Inglés (EE. UU.)** y **Portugués (Brasil)**.
 - **Play Console:** **Ficha de Play Store principal** → **Administrar traducciones** → **Agregar tus propias traducciones** → **Inglés (Estados Unidos)** y **Portugués (Brasil)**.
 
@@ -15,6 +15,7 @@ Se generan solas desde la app real con `npm run store-shots` (en la carpeta `app
 | Tienda | Tamaño | Carpeta |
 |---|---|---|
 | App Store (iPhone 6,9") | 1290×2796 | [`app-store/es`](app-store/es), [`app-store/en`](app-store/en), [`app-store/pt`](app-store/pt) |
+| App Store (iPad 13") | 2064×2752 | [`app-store/ipad/es`](app-store/ipad/es), [`app-store/ipad/en`](app-store/ipad/en), [`app-store/ipad/pt`](app-store/ipad/pt) |
 | Google Play (teléfono) | 1080×1920 | [`google-play/es`](google-play/es), [`google-play/en`](google-play/en), [`google-play/pt`](google-play/pt) |
 
 El ícono (`google-play/icon-512.png`) y el gráfico de funciones (`google-play/feature-graphic.png`) sirven para los tres idiomas.
@@ -31,12 +32,12 @@ El ícono (`google-play/icon-512.png`) y el gráfico de funciones (`google-play/
 
 **Texto promocional** (máx. 170):
 ```
-Nuevo: pasos claros para hacer cada ejercicio, un entreno más sencillo y fuentes científicas para cada cálculo de salud. Prueba Premium 7 días gratis.
+Nuevo: Reto de 21 días gratis, calorías con una foto de tu plato, más de 800 ejercicios con animaciones y videos de entrenadores. Prueba Premium 7 días gratis.
 ```
 
 **Palabras clave** (máx. 100):
 ```
-gym,rutinas,gimnasio,pesas,fuerza,calorias,proteina,entrenador,casa,mujeres,dieta,ayuno,retos,pasos
+gym,rutinas,gimnasio,pesas,fuerza,calorias,proteina,entrenador,ia,casa,mujeres,dieta,ayuno,reto
 ```
 
 **Descripción:** la de abajo, más este final (Apple lo exige para las suscripciones):
@@ -56,7 +57,7 @@ Privacidad: https://newfitneeslife29-commits.github.io/fitness-life-ai/legal.htm
 
 **Descripción breve** (máx. 80):
 ```
-Rutinas de gym o casa, entreno guiado, nutrición y coach IA. ¡Empieza gratis!
+Rutinas de gym o casa, calorías por foto, reto de 21 días y coach IA. ¡Gratis!
 ```
 
 **Descripción completa:** la de abajo, más este final:
@@ -67,7 +68,13 @@ Entrenar es gratis. Premium añade la IA (entrenador personal, plan de comidas, 
 
 ### Descripción (las dos tiendas)
 ```
-Fitness Life arma tu plan de fuerza en un minuto y te acompaña en cada entreno, cada comida y cada récord. En el gimnasio, con mancuernas o en casa sin material.
+Fitness Life arma tu plan de fuerza en un minuto, cuenta las calorías de tu plato con una foto y te acompaña en cada entreno, cada comida y cada récord. En el gimnasio, con mancuernas o en casa sin material.
+
+NUEVO: EL RETO DE 21 DÍAS
+• Únete gratis con un toque: entrena o muévete 15 de los 21 días.
+• Compite con la comunidad en la clasificación del reto.
+• Comparte tu reto y tu progreso con tarjetas listas para tus historias.
+• Recordatorios para no perder tu racha.
 
 TU PLAN, A TU MEDIDA
 • Dinos tu objetivo, tu nivel, tus días y dónde entrenas, y tu plan está listo.
@@ -78,22 +85,19 @@ TU PLAN, A TU MEDIDA
 ENTRENA GUIADO, ¡Y MANOS LIBRES!
 • Entreno a pantalla completa: prepárate, haz tu serie y descansa con cuenta atrás.
 • Manos libres (Premium): di «listo» o «siguiente» y la app avanza sin tocar el teléfono.
-• Fotos, animaciones y pasos claros de cómo hacer cada ejercicio.
+• Más de 800 ejercicios con fotos, animaciones, pasos claros y videos de entrenadores reales.
 • La app te dice cuándo subir de peso.
 • ¿Máquina ocupada? Cámbiala al instante por otra del mismo músculo.
 • ¿Cómo te sientes hoy? Cansado o con energía, el entreno se adapta.
-• Calculadora del gym: discos para la barra y tu peso máximo.
 • Entrenos de viaje sin material, de 15 a 20 minutos.
 • Un aviso la noche antes con el entreno de mañana.
 • Modo descanso o lesión: pausa tu racha sin perderla.
-• Tu música en un toque, y funciona sin internet.
 
 MIRA Y COMPARTE TU PROGRESO
 • Constancia, récords, 1RM estimado, volumen y peso corporal.
 • Resumen semanal cada domingo con un consejo para mejorar (Premium).
 • Racha de días, calendario de actividad y widget en tu pantalla de inicio.
 • Insignias y Gym Wrapped listos para tus historias de Instagram, Facebook y TikTok.
-• Antes y después con tus fotos.
 • Pasos de cada día con historial de 30 días, caminatas y paseos en bici con GPS, sueño y datos de Salud.
 
 NUTRICIÓN SIN COMPLICARTE
@@ -101,10 +105,10 @@ NUTRICIÓN SIN COMPLICARTE
 • Busca en la tabla de alimentos o añade los tuyos.
 • Agua del día con recordatorios y tus recetas.
 • Planes de comidas gratis.
-• Premium: foto de tu comida y la IA calcula los macros, plan de comidas de 7 días, coach de nutrición con IA, escáner de código de barras, lista de la compra automática y ayuno intermitente.
+• Premium: haz una foto de tu plato y la IA calcula calorías, proteína, carbohidratos y grasa en segundos, plan de comidas de 7 días, coach de nutrición con IA, escáner de código de barras, lista de la compra automática y ayuno intermitente.
 
 MOTIVACIÓN EN COMUNIDAD
-• Retos de 30 días y de temporada, como «25 días hasta Navidad», con clasificación y premios en la tienda.
+• Más retos de 30 días y de temporada, con clasificación y premios en la tienda.
 • Ranking semanal con tus amigos.
 • Publica tu progreso con fotos, historias y videos; da like, comenta y sigue a otros.
 • Invita a un amigo y los dos ganan una semana de Premium.
@@ -118,7 +122,7 @@ TU ENTRENADOR PERSONAL CON IA (PREMIUM)
 
 TU CUENTA, TUS DATOS
 • Úsala sin cuenta o entra con tu correo, Google, Apple o Facebook para guardar una copia en la nube.
-• Cálculos de salud basados en guías oficiales (OMS, CDC) y estudios científicos, con sus fuentes dentro de la app.
+• Cálculos de salud con fuentes oficiales (OMS, CDC) y científicas dentro de la app.
 • Sin anuncios. No vendemos tus datos.
 • En 15 idiomas, con modo claro y oscuro.
 
@@ -147,12 +151,12 @@ Fitness Life no sustituye el consejo de un médico o nutricionista. Consulta a u
 
 **Promotional text** (max 170):
 ```
-New: clear steps for every exercise, simpler workouts and scientific sources for every health number. Try Premium free for 7 days.
+New: the free 21-Day Challenge, calories from a photo of your plate, 800+ exercises with animations and trainer videos. Try Premium free for 7 days.
 ```
 
 **Keywords** (max 100):
 ```
-gym,workout,fitness,weightlifting,strength,calories,protein,trainer,home,women,diet,fasting,steps
+gym,workout,fitness,weightlifting,strength,calories,protein,trainer,ai,home,women,diet,challenge
 ```
 
 **Description:** the one below, plus this ending (Apple requires it for subscriptions):
@@ -172,7 +176,7 @@ Privacy: https://newfitneeslife29-commits.github.io/fitness-life-ai/legal.html#p
 
 **Short description** (max 80):
 ```
-Gym or home workouts, guided training, nutrition and an AI coach. Start free!
+Gym or home workouts, calories from a photo, a 21-day challenge and AI coach.
 ```
 
 **Full description:** the one below, plus this ending:
@@ -183,7 +187,13 @@ Training is free. Premium adds the AI (personal trainer, meal plan, nutrition co
 
 ### Description (both stores)
 ```
-Fitness Life builds your strength plan in one minute and is with you for every workout, every meal and every record. At the gym, with dumbbells or at home with no equipment.
+Fitness Life builds your strength plan in one minute, counts the calories on your plate from a photo and is with you for every workout, every meal and every record. At the gym, with dumbbells or at home with no equipment.
+
+NEW: THE 21-DAY CHALLENGE
+• Join free in one tap: train or move on 15 of the 21 days.
+• Compete with the community on the challenge leaderboard.
+• Share your challenge and your progress with cards ready for your stories.
+• Reminders so you don't lose your streak.
 
 YOUR PLAN, MADE FOR YOU
 • Tell us your goal, level, days and where you train, and your plan is ready.
@@ -194,22 +204,19 @@ YOUR PLAN, MADE FOR YOU
 GUIDED WORKOUTS, HANDS-FREE
 • Full-screen workouts: get ready, do your set and rest with a countdown.
 • Hands-free (Premium): say "done" or "next" and the app moves on without touching your phone.
-• Photos, animations and clear steps showing how to do every exercise.
+• 800+ exercises with photos, animations, clear steps and videos from real trainers.
 • The app tells you when to add weight.
 • Machine taken? Swap it instantly for another one for the same muscle.
 • How do you feel today? Tired or full of energy, your workout adapts.
-• Gym calculator: plates for the bar and your one-rep max.
 • No-equipment travel workouts in 15 to 20 minutes.
 • A reminder the night before with tomorrow's workout.
 • Rest or injury mode: pause your streak without losing it.
-• Your music in one tap, and it works offline.
 
 SEE AND SHARE YOUR PROGRESS
 • Consistency, records, estimated 1RM, volume and body weight.
 • A weekly summary every Sunday with a tip to improve (Premium).
 • Day streak, activity calendar and a home screen widget.
 • Badges and Gym Wrapped ready for your Instagram, Facebook and TikTok stories.
-• Before and after with your photos.
 • Daily steps with a 30-day history, walks and bike rides with GPS, sleep and Health data.
 
 NUTRITION MADE SIMPLE
@@ -217,10 +224,10 @@ NUTRITION MADE SIMPLE
 • Search the food table or add your own foods.
 • Daily water with reminders and your own recipes.
 • Free meal plans.
-• Premium: snap your meal and the AI counts the macros, a 7-day meal plan, an AI nutrition coach, barcode scanner, automatic shopping list and intermittent fasting.
+• Premium: snap a photo of your plate and the AI counts calories, protein, carbs and fat in seconds, a 7-day meal plan, an AI nutrition coach, barcode scanner, automatic shopping list and intermittent fasting.
 
 A COMMUNITY THAT KEEPS YOU GOING
-• 30-day and seasonal challenges, like "25 Days to Christmas", with leaderboards and store rewards.
+• More 30-day and seasonal challenges, with leaderboards and store rewards.
 • A weekly ranking with your friends.
 • Share your progress with photos, stories and videos; like, comment and follow others.
 • Invite a friend and you both get a week of Premium.
@@ -234,7 +241,7 @@ YOUR AI PERSONAL TRAINER (PREMIUM)
 
 YOUR ACCOUNT, YOUR DATA
 • Use it without an account, or sign in with email, Google, Apple or Facebook to keep a copy in the cloud.
-• Health numbers based on official guidelines (WHO, CDC) and scientific studies, with their sources inside the app.
+• Health numbers from official (WHO, CDC) and scientific sources, shown in the app.
 • No ads. We don't sell your data.
 • In 15 languages, with light and dark mode.
 
@@ -263,12 +270,12 @@ Fitness Life does not replace the advice of a doctor or nutritionist. Talk to a 
 
 **Texto promocional** (máx. 170):
 ```
-Novo: passos claros para cada exercício, treino mais simples e fontes científicas para cada cálculo de saúde. Teste o Premium grátis por 7 dias.
+Novo: Desafio de 21 dias grátis, calorias com uma foto do prato, mais de 800 exercícios com animações e vídeos de treinadores. Teste o Premium grátis por 7 dias.
 ```
 
 **Palavras-chave** (máx. 100):
 ```
-academia,treino,musculacao,forca,calorias,proteina,personal,casa,mulheres,dieta,jejum,desafios
+academia,treino,musculacao,forca,calorias,proteina,personal,ia,casa,mulheres,dieta,jejum,desafio
 ```
 
 **Descrição:** a de baixo, mais este final (a Apple exige para assinaturas):
@@ -288,7 +295,7 @@ Privacidade: https://newfitneeslife29-commits.github.io/fitness-life-ai/legal.ht
 
 **Descrição curta** (máx. 80):
 ```
-Treinos na academia ou em casa, treino guiado, nutrição e coach com IA. Grátis!
+Academia ou casa, calorias por foto, desafio de 21 dias e coach IA. Grátis!
 ```
 
 **Descrição completa:** a de baixo, mais este final:
@@ -299,7 +306,13 @@ Treinar é grátis. O Premium adiciona a IA (personal trainer, plano de refeiç�
 
 ### Descrição (as duas lojas)
 ```
-O Fitness Life monta seu plano de força em um minuto e acompanha você em cada treino, cada refeição e cada recorde. Na academia, com halteres ou em casa sem equipamento.
+O Fitness Life monta seu plano de força em um minuto, conta as calorias do seu prato com uma foto e acompanha você em cada treino, cada refeição e cada recorde. Na academia, com halteres ou em casa sem equipamento.
+
+NOVO: O DESAFIO DE 21 DIAS
+• Participe grátis com um toque: treine ou se mexa em 15 dos 21 dias.
+• Dispute com a comunidade na classificação do desafio.
+• Compartilhe seu desafio e seu progresso com cartões prontos para os stories.
+• Lembretes para não perder sua sequência.
 
 SEU PLANO, DO SEU JEITO
 • Diga seu objetivo, nível, dias e onde treina, e seu plano está pronto.
@@ -310,22 +323,19 @@ SEU PLANO, DO SEU JEITO
 TREINO GUIADO, COM MÃOS LIVRES
 • Treino em tela cheia: prepare-se, faça sua série e descanse com contagem regressiva.
 • Mãos livres (Premium): diga «pronto» ou «próximo» e o app avança sem tocar no celular.
-• Fotos, animações e passos claros de como fazer cada exercício.
+• Mais de 800 exercícios com fotos, animações, passos claros e vídeos de treinadores de verdade.
 • O app diz quando subir o peso.
 • Aparelho ocupado? Troque na hora por outro do mesmo músculo.
 • Como você se sente hoje? Cansado ou com energia, o treino se adapta.
-• Calculadora da academia: anilhas para a barra e seu peso máximo.
 • Treinos de viagem sem equipamento, de 15 a 20 minutos.
 • Um aviso na noite anterior com o treino de amanhã.
 • Modo descanso ou lesão: pause sua sequência sem perdê-la.
-• Sua música em um toque, e funciona sem internet.
 
 VEJA E COMPARTILHE SEU PROGRESSO
 • Constância, recordes, 1RM estimado, volume e peso corporal.
 • Resumo semanal todo domingo com uma dica para melhorar (Premium).
 • Sequência de dias, calendário de atividade e widget na tela inicial.
 • Insígnias e Gym Wrapped prontos para seus stories do Instagram, Facebook e TikTok.
-• Antes e depois com suas fotos.
 • Passos de cada dia com histórico de 30 dias, caminhadas e pedaladas com GPS, sono e dados de Saúde.
 
 NUTRIÇÃO SEM COMPLICAÇÃO
@@ -333,10 +343,10 @@ NUTRIÇÃO SEM COMPLICAÇÃO
 • Busque na tabela de alimentos ou adicione os seus.
 • Água do dia com lembretes e suas receitas.
 • Planos de refeições grátis.
-• Premium: foto da refeição e a IA calcula os macros, plano de refeições de 7 dias, coach de nutrição com IA, leitor de código de barras, lista de compras automática e jejum intermitente.
+• Premium: tire uma foto do prato e a IA calcula calorias, proteína, carboidratos e gordura em segundos, plano de refeições de 7 dias, coach de nutrição com IA, leitor de código de barras, lista de compras automática e jejum intermitente.
 
 MOTIVAÇÃO EM COMUNIDADE
-• Desafios de 30 dias e de temporada, como «25 dias até o Natal», com classificação e prêmios na loja.
+• Mais desafios de 30 dias e de temporada, com classificação e prêmios na loja.
 • Ranking semanal com seus amigos.
 • Publique seu progresso com fotos, stories e vídeos; curta, comente e siga outras pessoas.
 • Convide um amigo e os dois ganham uma semana de Premium.
@@ -350,7 +360,7 @@ SEU PERSONAL TRAINER COM IA (PREMIUM)
 
 SUA CONTA, SEUS DADOS
 • Use sem conta ou entre com e-mail, Google, Apple ou Facebook para guardar uma cópia na nuvem.
-• Cálculos de saúde baseados em diretrizes oficiais (OMS, CDC) e estudos científicos, com as fontes dentro do app.
+• Cálculos de saúde com fontes oficiais (OMS, CDC) e científicas dentro do app.
 • Sem anúncios. Não vendemos seus dados.
 • Em 15 idiomas, com modo claro e escuro.
 

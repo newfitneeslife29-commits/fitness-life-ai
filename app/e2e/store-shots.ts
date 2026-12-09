@@ -15,11 +15,17 @@ const LANGS: Lang[] = (process.env.SHOT_LANGS?.split(',') as Lang[] | undefined)
 const LOCALES: Record<Lang, string> = { es: 'es-ES', en: 'en-US', pt: 'pt-BR' };
 // A Monday in the January challenge, at the classic 9:41.
 const NOW = new Date('2027-01-11T09:41:00');
-// The phone screen: an iPhone 6.9" minus the status bar and the home bar.
-const SCREEN = { width: 430, height: 932 };
-const STATUS = 54;
-const HOME = 34;
-const VIEW = { width: SCREEN.width, height: SCREEN.height - STATUS - HOME };
+// The screens: an iPhone 6.9" and an iPad 13", each minus the status bar and
+// the home bar.
+type Device = 'phone' | 'tablet';
+const DEVICES: Record<Device, { screen: { width: number; height: number }; status: number; home: number; scale: number }> = {
+    phone: { screen: { width: 430, height: 932 }, status: 54, home: 34, scale: 3 },
+    // iPad mini size: the app is a centred column on iPads, and here it fills more of the screen.
+    tablet: { screen: { width: 744, height: 1133 }, status: 24, home: 20, scale: 2.5 },
+};
+const view = (d: Device) => ({ width: DEVICES[d].screen.width, height: DEVICES[d].screen.height - DEVICES[d].status - DEVICES[d].home });
+const rawDir = (lang: Lang, d: Device) => path.join(RAW, d === 'phone' ? lang : `${lang}-tablet`);
+const deviceOf = (frame: Frame): Device => frame.device ?? 'phone';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(15 * 60_000);
@@ -133,9 +139,9 @@ const mockBackend = async (page: Page, lang: Lang) => {
     });
 };
 
-const newPhone = async (browser: Browser, lang: Lang, state: State | null) => {
+const newPhone = async (browser: Browser, lang: Lang, state: State | null, device: Device = 'phone') => {
     const context = await browser.newContext({
-        viewport: VIEW, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: LOCALES[lang], colorScheme: 'dark',
+        viewport: view(device), deviceScaleFactor: DEVICES[device].scale, isMobile: true, hasTouch: true, locale: LOCALES[lang], colorScheme: 'dark',
         baseURL: 'http://localhost:4321',
     });
     const page = await context.newPage();
@@ -191,10 +197,10 @@ const settle = async (page: Page) => {
     await page.waitForTimeout(700);
 };
 
-const snap = async (page: Page, lang: Lang, shot: ShotId) => {
+const snap = async (page: Page, lang: Lang, shot: ShotId, device: Device) => {
     await settle(page);
-    mkdirSync(path.join(RAW, lang), { recursive: true });
-    await page.screenshot({ path: path.join(RAW, lang, `${shot}.png`), animations: 'disabled', caret: 'hide' });
+    mkdirSync(rawDir(lang, device), { recursive: true });
+    await page.screenshot({ path: path.join(rawDir(lang, device), `${shot}.png`), animations: 'disabled', caret: 'hide' });
 };
 
 const go = async (page: Page, to: string) => {
@@ -234,18 +240,27 @@ const SCENES: Record<ShotId, (page: Page, lang: Lang, state: State) => Promise<v
     'como-se-hace': async (page, _l, state) => { await go(page, `/ejercicios/${state.routines[0].exercises[0].exerciseId}`); },
 };
 
+// SHOT_FRAMES=app-store-ipad makes only those images (and only their screens).
+const ONLY = process.env.SHOT_FRAMES?.split(',');
+const FRAMES_TO_MAKE = FRAMES.filter(f => !ONLY || ONLY.includes(f.name));
+const DEVICES_NEEDED = [...new Set(FRAMES_TO_MAKE.map(deviceOf))];
+
 test('raw screens from the app', async ({ browser }) => {
     const base = await basePlan(browser);
     for (const lang of LANGS) {
         n = 0;
         const state = seed(base, lang);
-        for (const shot of SHOTS) {
-            const page = await newPhone(browser, lang, state);
-            await page.goto('/');
-            await expect(page.getByRole('link', { name: /./ }).first()).toBeVisible();
-            await SCENES[shot](page, lang, state);
-            await snap(page, lang, shot);
-            await page.context().close();
+        for (const device of DEVICES_NEEDED) {
+            const shots = new Set(FRAMES.filter(f => deviceOf(f) === device && (!f.langs || f.langs.includes(lang))).flatMap(f => f.shots));
+            for (const shot of SHOTS) {
+                if (!shots.has(shot)) continue;
+                const page = await newPhone(browser, lang, state, device);
+                await page.goto('/');
+                await expect(page.getByRole('link', { name: /./ }).first()).toBeVisible();
+                await SCENES[shot](page, lang, state);
+                await snap(page, lang, shot, device);
+                await page.context().close();
+            }
         }
     }
 });
@@ -255,7 +270,12 @@ test('raw screens from the app', async ({ browser }) => {
 const dataUrl = (file: string) => `data:image/png;base64,${readFileSync(file).toString('base64')}`;
 const font = (weight: number) => dataUrl(path.join(import.meta.dirname, '..', 'node_modules', '@fontsource', 'barlow-condensed', 'files', `barlow-condensed-latin-${weight}-normal.woff2`)).replace('image/png', 'font/woff2');
 
-const frameHtml = (frame: Frame, shot: string, title: string, sub: string, index: number) => `<!doctype html>
+const frameHtml = (frame: Frame, shot: string, title: string, sub: string, index: number) => {
+    const { screen: SCREEN, status: STATUS, home: HOME } = DEVICES[deviceOf(frame)];
+    const tablet = deviceOf(frame) === 'tablet';
+    // Sizes inside the device, in % of its width: the phone's, scaled to the screen.
+    const k = 430 / SCREEN.width;
+    return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 @font-face { font-family: Display; font-weight: 800; src: url(${font(800)}) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
@@ -271,14 +291,14 @@ body { background: #0d0d0f; color: #fff; font-family: -apple-system, 'Inter', 'S
 h1 { font: 800 ${frame.title}px/0.95 Display; text-transform: uppercase; letter-spacing: .005em; margin-top: 10px; }
 h1 b { color: #f97316; font-weight: 800; }
 p { font-size: ${frame.sub}px; color: rgba(255,255,255,.7); margin-top: 12px; line-height: 1.3; }
-.phone { position: relative; width: ${frame.phone}px; aspect-ratio: ${SCREEN.width + 24} / ${SCREEN.height + 24}; border-radius: ${frame.phone * 0.14}px; padding: ${frame.phone * 0.028}px;
+.phone { position: relative; width: ${frame.phone}px; aspect-ratio: ${SCREEN.width + 24} / ${SCREEN.height + 24}; border-radius: ${frame.phone * (tablet ? 0.045 : 0.14)}px; padding: ${frame.phone * (tablet ? 0.018 : 0.028)}px;
   background: linear-gradient(145deg, #3a3a40, #16161a 40%, #2a2a30); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08) inset, 0 0 120px rgba(249,115,22,.18); container-type: inline-size; ${frame.landscape ? '' : `margin-top: ${frame.phoneTop}px;`} }
-.screen { position: relative; width: 100%; height: 100%; border-radius: 12cqw; overflow: hidden; background: var(--top); display: flex; flex-direction: column; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: ${tablet ? 3 : 12}cqw; overflow: hidden; background: var(--top); display: flex; flex-direction: column; }
 .status, .home { flex: none; position: relative; }
-.status { height: ${(STATUS / SCREEN.height) * 100}%; background: var(--top); display: flex; align-items: center; justify-content: space-between; padding: 0 9%; font-weight: 600; font-size: 4.4cqw; color: #fff; }
-.icons svg { height: 2.9cqw; width: auto; }
-.island { position: absolute; left: 50%; top: 22%; width: 30%; height: 56%; background: #000; border-radius: 999px; transform: translateX(-50%); }
-.icons { display: flex; gap: 1.3cqw; align-items: center; }
+.status { height: ${(STATUS / SCREEN.height) * 100}%; background: var(--top); display: flex; align-items: center; justify-content: space-between; padding: 0 ${tablet ? 4 : 9}%; font-weight: 600; font-size: ${4.4 * k}cqw; color: #fff; }
+.icons svg { height: ${2.9 * k}cqw; width: auto; }
+.island { ${tablet ? 'display: none;' : ''} position: absolute; left: 50%; top: 22%; width: 30%; height: 56%; background: #000; border-radius: 999px; transform: translateX(-50%); }
+.icons { display: flex; gap: ${1.3 * k}cqw; align-items: center; }
 .app { flex: 1; min-height: 0; background: url(${shot}) top / 100% auto no-repeat; }
 .home { height: ${(HOME / SCREEN.height) * 100}%; background: var(--bottom); }
 .home::after { content: ''; position: absolute; left: 50%; bottom: 26%; width: 36%; height: 14%; max-height: 6px; transform: translateX(-50%); background: rgba(255,255,255,.75); border-radius: 9px; }
@@ -296,6 +316,7 @@ p { font-size: ${frame.sub}px; color: rgba(255,255,255,.7); margin-top: 12px; li
     <div class="home"></div>
   </div></div>
 </div></body></html>`;
+};
 
 // The colour at the top and bottom of a screen, to continue it under the
 // status bar and the home bar.
@@ -322,11 +343,11 @@ const edgeColours = async (page: Page, shot: string) => page.evaluate(async src 
 
 test('compose the store images', async ({ browser }) => {
     for (const lang of LANGS) {
-        for (const frame of FRAMES) {
+        for (const frame of FRAMES_TO_MAKE) {
             if (frame.langs && !frame.langs.includes(lang)) continue;
             const page = await browser.newPage({ viewport: frame.css, deviceScaleFactor: frame.scale, isMobile: false, hasTouch: false });
             for (const [i, shot] of frame.shots.entries()) {
-                const raw = dataUrl(path.join(RAW, lang, `${shot}.png`));
+                const raw = dataUrl(path.join(rawDir(lang, deviceOf(frame)), `${shot}.png`));
                 const [title, sub] = HEADLINES[lang][shot];
                 await page.setContent(frameHtml(frame, raw, title, frame.noSub ? '' : sub, i));
                 const { top, bottom } = await edgeColours(page, raw);

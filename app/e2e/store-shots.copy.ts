@@ -62,6 +62,7 @@ export interface Frame {
     langs?: Lang[];
     landscape?: boolean;
     noSub?: boolean;
+    device?: 'phone' | 'tablet'; // the screen inside: an iPhone (the default) or an iPad
     // Sizes in css pixels.
     copyTop: number; brand: number; title: number; sub: number; phone: number; phoneTop: number; bottom: number;
     file: (lang: Lang, index: number, shot: ShotId) => string; // from the repository root
@@ -75,6 +76,12 @@ export const FRAMES: Frame[] = [
         name: 'app-store', css: { width: 430, height: 932 }, scale: 3, format: 'png', shots: SHOTS,
         copyTop: 54, brand: 17, title: 50, sub: 18, phone: 330, phoneTop: 30, bottom: 34,
         file: numbered(l => `store/app-store/${l}`, 'png'),
+    },
+    {
+        // iPad 13": 2064×2752. The iPad runs off the bottom edge, to show the app bigger.
+        name: 'app-store-ipad', css: { width: 1032, height: 1376 }, scale: 2, format: 'png', shots: SHOTS, device: 'tablet',
+        copyTop: 60, brand: 22, title: 70, sub: 24, phone: 880, phoneTop: 36, bottom: -190,
+        file: numbered(l => `store/app-store/ipad/${l}`, 'png'),
     },
     {
         // Google Play phone: 1080×1920, the first 8.
