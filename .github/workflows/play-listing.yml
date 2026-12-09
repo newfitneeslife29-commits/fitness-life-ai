@@ -1,0 +1,28 @@
+name: Google Play listing
+
+# Shows what is in Google Play (listings, tracks) or, with "send", updates the
+# store texts and phone screenshots without a new App Bundle. Uses the
+# PLAY_SERVICE_ACCOUNT_JSON secret (see android-release.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: Send the texts and screenshots (off = only show what is there)
+        type: boolean
+        default: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          SEND: ${{ inputs.send }}
+        run: |
+          if [ "$SEND" = true ]; then LISTING=true DRY_RUN=false node .github/scripts/play-publish.mjs
+          else DRY_RUN=true node .github/scripts/play-publish.mjs; fi

@@ -1,11 +1,33 @@
 name: Android for Google Play
 
-# Builds the signed Android App Bundle (.aab) to upload to Google Play
-# Console. Run it from Actions → "Android for Google Play" → Run workflow,
-# then download the bundle from the run's page (Artifacts).
+# Builds the signed Android App Bundle (.aab) and, with the
+# PLAY_SERVICE_ACCOUNT_JSON secret, sends it to Google Play review with the
+# release notes, the store texts and the screenshots
+# (.github/scripts/play-publish.mjs). Without the secret, download the bundle
+# from the run's page (Artifacts) and upload it in Play Console.
+# Run it from Actions → "Android for Google Play" → Run workflow.
 # Every run gets a higher version code, as Play requires.
+#
+# PLAY_SERVICE_ACCOUNT_JSON: the JSON key of a Google Cloud service account
+# (with the Google Play Android Developer API turned on) that is a user of
+# the app in Play Console → Users and permissions, with the rights to
+# release to production and edit the store listing.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Send to Google Play (needs the PLAY_SERVICE_ACCOUNT_JSON secret)
+        type: boolean
+        default: true
+      track:
+        description: Google Play track
+        type: choice
+        options: [production, beta, alpha, internal]
+        default: production
+      listing:
+        description: Also update the store texts and phone screenshots
+        type: boolean
+        default: true
   # Also checks changes to this build itself.
   pull_request:
     paths: ['.github/workflows/android-release.yml', '.github/scripts/android-upload-key.sh', 'app/android/app/build.gradle']
@@ -95,9 +117,22 @@ jobs:
           name: fitness-life-${{ env.VERSION_NAME }}
           path: app/android/app/build/outputs/bundle/release/fitness-life-${{ env.VERSION_NAME }}.aab
           if-no-files-found: error
+      - name: Send to Google Play
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        working-directory: .
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.track }}
+          LISTING: ${{ inputs.listing }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::No PLAY_SERVICE_ACCOUNT_JSON secret: download the bundle under Artifacts and upload it in Play Console (see the top of android-release.yml)."
+            exit 0
+          fi
+          AAB="app/android/app/build/outputs/bundle/release/fitness-life-$VERSION_NAME.aab" node .github/scripts/play-publish.mjs
       - name: Summary
         run: |
           {
             echo "### Fitness Life $VERSION_NAME (version code $VERSION_CODE)"
-            echo "Download **fitness-life-$VERSION_NAME** under Artifacts below, unzip it and upload the .aab file in Play Console."
+            echo "Sent to Google Play when the PLAY_SERVICE_ACCOUNT_JSON secret is set; otherwise download **fitness-life-$VERSION_NAME** under Artifacts below, unzip it and upload the .aab file in Play Console."
           } >> "$GITHUB_STEP_SUMMARY"
