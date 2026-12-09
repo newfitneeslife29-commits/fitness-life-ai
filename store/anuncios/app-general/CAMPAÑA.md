@@ -3,7 +3,8 @@
 No menciona el reto ni fechas, así que se puede usar varios meses.
 
 **Archivo:**
-- Video: `fitness-life-app.mp4` (27,5 s, 9:16, 1080x1920, inglés). Escenas grabadas desde la app real, con dos planos cortos con personas (gym y foto a un plato) hechos con IA en Higgsfield.
+- Video en inglés: `fitness-life-app.mp4` (27,5 s, 9:16, 1080x1920). Escenas grabadas desde la app real, con dos planos cortos con personas (gym y foto a un plato) hechos con IA en Higgsfield. Música propia (no es la del anuncio del reto).
+- Video en español: `fitness-life-app-es.mp4`. Es el mismo video, con los textos y las pantallas de la app en español y los pesos en kg.
 
 **Escenas:**
 1. Inicio con el entreno del día. Texto: "Stop guessing at the gym." / "Get a plan that works."
@@ -20,3 +21,8 @@ Your gym plan, your meals and your progress, all in one app. Fitness Life builds
 
 **Titular:** Gym + nutrition in one app
 **Botón:** Download / Descargar
+
+**Versión en español:**
+- Textos: "Deja de adivinar en el gym." / "Ten un plan que funciona." / "Tu entreno, hecho para ti" / "Foto a tu comida" / "Calorías y macros en segundos" / "Un entrenador IA en tu bolsillo" / "Cada día más fuerte" / "Gym + nutrición en una sola app" · Descárgala gratis
+- Texto principal: Tu plan de gym, tus comidas y tu progreso en una sola app. Fitness Life arma tus entrenos, calcula calorías y macros con una foto de tu comida y te da un entrenador con IA al que le puedes preguntar lo que quieras. Descárgala gratis.
+- Titular: Gym + nutrición en una sola app
