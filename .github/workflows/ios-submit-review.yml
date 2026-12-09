@@ -3,8 +3,9 @@ name: iOS to App Store review
 # Sends a build already in App Store Connect (from "iOS for TestFlight") to
 # App Store review, with "What's New" in every language. Apple releases it on
 # its own once approved.
-# Run it from Actions → "iOS to App Store review" → Run workflow, or change the
-# build number in store/app-store/enviar-a-revision.txt on main.
+# Run it from Actions → "iOS to App Store review" → Run workflow, or change
+# store/app-store/enviar-a-revision.txt on main ("Build: <n>", and "Fotos: sí"
+# to also replace the iPhone screenshots with those in store/app-store).
 # Uses the same App Store Connect API key as "iOS for TestFlight".
 on:
   workflow_dispatch:
@@ -12,6 +13,10 @@ on:
       build:
         description: Build number (empty = the newest)
         required: false
+      screenshots:
+        description: Also replace the iPhone screenshots with store/app-store/<es|en|pt>
+        type: boolean
+        default: false
       dry_run:
         description: Only show what is there, send nothing
         type: boolean
@@ -52,10 +57,17 @@ jobs:
         env:
           INPUT_BUILD: ${{ inputs.build }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          INPUT_SCREENSHOTS: ${{ inputs.screenshots || 'false' }}
         run: |
           BUILD="$INPUT_BUILD"
-          if [ "${{ github.event_name }}" = push ]; then BUILD=$(grep -o '[0-9]\+' store/app-store/enviar-a-revision.txt | head -1); fi
-          BUILD="$BUILD" KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-submit-review.mjs
+          SCREENSHOTS="$INPUT_SCREENSHOTS"
+          if [ "${{ github.event_name }}" = push ]; then
+            file=store/app-store/enviar-a-revision.txt
+            BUILD=$(grep -i '^build' "$file" | grep -o '[0-9]\+' | head -1)
+            if grep -qiE '^fotos: *s' "$file"; then SCREENSHOTS=true; else SCREENSHOTS=false; fi
+          fi
+          echo "Build: ${BUILD:-newest} · screenshots: $SCREENSHOTS"
+          BUILD="$BUILD" SCREENSHOTS="$SCREENSHOTS" KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-submit-review.mjs
       - name: Remove the key
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"
