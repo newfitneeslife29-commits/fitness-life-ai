@@ -4,8 +4,10 @@ name: iOS to App Store review
 # App Store review, with "What's New" in every language. Apple releases it on
 # its own once approved.
 # Run it from Actions → "iOS to App Store review" → Run workflow, or change
-# store/app-store/enviar-a-revision.txt on main ("Build: <n>", and "Fotos: sí"
-# to also replace the iPhone screenshots with those in store/app-store).
+# store/app-store/enviar-a-revision.txt on main ("Build: <n>"; "Fotos: sí"
+# to also replace the iPhone and iPad screenshots with those in store/app-store;
+# "Textos: sí" to also send the description, keywords and promotional text
+# from store/textos-tiendas.md).
 # Uses the same App Store Connect API key as "iOS for TestFlight".
 on:
   workflow_dispatch:
@@ -14,7 +16,11 @@ on:
         description: Build number (empty = the newest)
         required: false
       screenshots:
-        description: Also replace the iPhone screenshots with store/app-store/<es|en|pt>
+        description: Also replace the iPhone and iPad screenshots with store/app-store
+        type: boolean
+        default: false
+      texts:
+        description: Also send the description, keywords and promotional text from store/textos-tiendas.md
         type: boolean
         default: false
       dry_run:
@@ -58,16 +64,19 @@ jobs:
           INPUT_BUILD: ${{ inputs.build }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           INPUT_SCREENSHOTS: ${{ inputs.screenshots || 'false' }}
+          INPUT_TEXTS: ${{ inputs.texts || 'false' }}
         run: |
           BUILD="$INPUT_BUILD"
           SCREENSHOTS="$INPUT_SCREENSHOTS"
+          TEXTS="$INPUT_TEXTS"
           if [ "${{ github.event_name }}" = push ]; then
             file=store/app-store/enviar-a-revision.txt
             BUILD=$(grep -i '^build' "$file" | grep -o '[0-9]\+' | head -1)
             if grep -qiE '^fotos: *s' "$file"; then SCREENSHOTS=true; else SCREENSHOTS=false; fi
+            if grep -qiE '^textos: *s' "$file"; then TEXTS=true; else TEXTS=false; fi
           fi
-          echo "Build: ${BUILD:-newest} · screenshots: $SCREENSHOTS"
-          BUILD="$BUILD" SCREENSHOTS="$SCREENSHOTS" KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-submit-review.mjs
+          echo "Build: ${BUILD:-newest} · screenshots: $SCREENSHOTS · texts: $TEXTS"
+          BUILD="$BUILD" SCREENSHOTS="$SCREENSHOTS" TEXTS="$TEXTS" KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-submit-review.mjs
       - name: Remove the key
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"

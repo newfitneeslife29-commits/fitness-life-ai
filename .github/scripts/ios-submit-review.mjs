@@ -16,32 +16,37 @@ const BUNDLE = 'com.fitnesslife.app';
 const API = 'https://api.appstoreconnect.apple.com/v1';
 const { KEY_ID, ISSUER_ID, KEY_PATH, BUILD = '', DRY_RUN = 'false' } = process.env;
 const dry = DRY_RUN === 'true';
-// "true": also replace the iPhone screenshots with the ones in store/app-store/<es|en|pt>.
+// "true": also replace the iPhone and iPad screenshots with the ones in
+// store/app-store/<es|en|pt> and store/app-store/ipad/<es|en|pt>.
 const SCREENSHOTS = process.env.SCREENSHOTS === 'true';
 const SHOTS_DIR = 'store/app-store';
 const SMALL_IPHONE = ['APP_IPHONE_65', 'APP_IPHONE_61', 'APP_IPHONE_58', 'APP_IPHONE_55', 'APP_IPHONE_47', 'APP_IPHONE_40', 'APP_IPHONE_35'];
 
-// "What's New" by language; other languages get the English text.
-const NOTES = {
-    es: `• Nuevo: el Reto de 21 días de enero. Únete gratis y entrena o muévete 15 de los 21 días.
-• Recordatorios para no perder tu racha.
-• Comparte tu progreso con una tarjeta lista para redes.
-• Videos de entrenadores en la ficha de cada ejercicio.
-• Cientos de ejercicios nuevos con fotos, pasos y animaciones.
-• Correcciones y mejoras generales.`,
-    en: `• New: the 21-Day January Challenge. Join free and train or move on 15 of 21 days.
-• Reminders so you don't lose your streak.
-• Share your progress with a card ready for social media.
-• Trainer videos on each exercise.
-• Hundreds of new exercises with photos, steps and animations.
-• Bug fixes and general improvements.`,
-    pt: `• Novo: o Desafio de 21 dias de janeiro. Participe grátis e treine ou se mexa em 15 dos 21 dias.
-• Lembretes para não perder sua sequência.
-• Compartilhe seu progresso com um cartão pronto para as redes.
-• Vídeos de treinadores na ficha de cada exercício.
-• Centenas de exercícios novos com fotos, passos e animações.
-• Correções e melhorias gerais.`,
-};
+// The store texts, from store/textos-tiendas.md (one place for both stores).
+// In each language section the code blocks come in this order: promotional
+// text, keywords, the App Store's subscription ending, Play's short
+// description, Play's ending, the description, What's New.
+const TEXTS = process.env.TEXTS === 'true';
+function storeTexts(file = 'store/textos-tiendas.md') {
+    const md = readFileSync(file, 'utf8');
+    const out = {};
+    for (const [lang, heading] of [['es', '## Español'], ['en', '## English'], ['pt', '## Português']]) {
+        const from = md.indexOf(`\n${heading}\n`);
+        if (from < 0) throw new Error(`${file}: no "${heading}" section.`);
+        const next = md.indexOf('\n## ', from + heading.length + 2);
+        const section = md.slice(from, next < 0 ? undefined : next);
+        const blocks = [...section.matchAll(/```\n([\s\S]*?)\n```/g)].map(m => m[1].trim());
+        if (blocks.length !== 7) throw new Error(`${file}: "${heading}" has ${blocks.length} code blocks, expected 7.`);
+        const [promotionalText, keywords, appleEnding, , , description, whatsNew] = blocks;
+        out[lang] = { promotionalText, keywords, description: `${description}\n\n${appleEnding}`, whatsNew };
+        for (const [field, max] of [['promotionalText', 170], ['keywords', 100], ['description', 4000], ['whatsNew', 4000]])
+            if (out[lang][field].length > max) throw new Error(`${lang} ${field}: ${out[lang][field].length} characters, Apple allows ${max}.`);
+    }
+    return out;
+}
+const STORE = storeTexts();
+// Other languages get the English texts.
+const textsFor = locale => STORE[locale.slice(0, 2)] ?? STORE.en;
 
 function token() {
     const now = Math.floor(Date.now() / 1000);
@@ -102,14 +107,14 @@ const listVersions = async () => (await api('GET', `/apps/${app.id}/appStoreVers
 let versions = await listVersions();
 console.log(`::notice::App Store versions: ${versions.map(v => `${v.attributes.versionString} ${v.attributes.appStoreState}`).join(', ') || 'none'}`);
 const busy = versions.find(v => UNDER_REVIEW.includes(v.attributes.appStoreState));
-if (busy && !(SCREENSHOTS && busy.attributes.appStoreState === 'WAITING_FOR_REVIEW')) {
+if (busy && !((SCREENSHOTS || TEXTS) && busy.attributes.appStoreState === 'WAITING_FOR_REVIEW')) {
     console.log(`::notice::Version ${busy.attributes.versionString} is already ${busy.attributes.appStoreState}; nothing sent.`);
     process.exit(0);
 }
 const live = versions.some(v => v.attributes.appStoreState === 'READY_FOR_SALE');
 if (dry) { console.log('Dry run: nothing changed.'); process.exit(0); }
 
-// New screenshots can't go on a version waiting for review: take it out of
+// New screenshots or texts can't go on a version waiting for review: take it out of
 // the queue first (it goes back to "Developer Rejected", editable), then send it again below.
 if (busy) {
     const waiting = (await api('GET', `/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5`)).data;
@@ -122,7 +127,7 @@ if (busy) {
     }
     const state = versions.find(v => v.id === busy.id)?.attributes.appStoreState;
     if (!EDITABLE.includes(state)) throw new Error(`Version ${busy.attributes.versionString} is still ${state} after cancelling its review.`);
-    console.log(`::notice::Took version ${busy.attributes.versionString} out of the review queue to change its screenshots.`);
+    console.log(`::notice::Took version ${busy.attributes.versionString} out of the review queue to change its screenshots or texts.`);
 }
 
 // Make or reuse the version, released as soon as Apple approves it.
@@ -152,39 +157,44 @@ console.log(`Attached build ${build.attributes.version}`);
 
 const locs = (await api('GET', `/appStoreVersions/${target.id}/appStoreVersionLocalizations?limit=50`)).data;
 
-// "What's New" (an app's first version has none).
-if (live) {
-    for (const loc of locs) {
-        const text = NOTES[loc.attributes.locale.slice(0, 2)] ?? NOTES.en;
-        await api('PATCH', `/appStoreVersionLocalizations/${loc.id}`, {
-            data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: { whatsNew: text } },
-        });
-    }
-    console.log(`::notice::What's New set in ${locs.map(l => l.attributes.locale).join(', ')}`);
-} else console.log("::notice::First version of the app: Apple doesn't take What's New for it.");
+// "What's New" (an app's first version has none) and, with TEXTS, the
+// description, keywords and promotional text.
+for (const loc of locs) {
+    const t = textsFor(loc.attributes.locale);
+    const attributes = {
+        ...(live ? { whatsNew: t.whatsNew } : {}),
+        ...(TEXTS ? { description: t.description, keywords: t.keywords, promotionalText: t.promotionalText } : {}),
+    };
+    if (Object.keys(attributes).length)
+        await api('PATCH', `/appStoreVersionLocalizations/${loc.id}`, { data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes } });
+}
+if (!live) console.log("::notice::First version of the app: Apple doesn't take What's New for it.");
+console.log(`::notice::Set in ${locs.map(l => l.attributes.locale).join(', ')}: ${[live && "What's New", TEXTS && 'description, keywords, promotional text'].filter(Boolean).join(', ')}`);
 
-// iPhone screenshots (6.7"/6.9", 1290 x 2796): Spanish and Portuguese languages
-// get theirs, every other language the English ones, in file name order.
-async function replaceScreenshots(loc) {
+// Screenshots: iPhone 6.7"/6.9" (1290 x 2796) and iPad 13" (2064 x 2752).
+// Spanish and Portuguese languages get theirs, every other language the
+// English ones, in file name order.
+const SHOT_SETS = [['APP_IPHONE_67', SHOTS_DIR], ['APP_IPAD_PRO_3GEN_129', join(SHOTS_DIR, 'ipad')]];
+async function replaceScreenshots(loc, type, root) {
     const lang = loc.attributes.locale.slice(0, 2);
-    const dir = join(SHOTS_DIR, ['es', 'pt'].includes(lang) ? lang : 'en');
+    const dir = join(root, ['es', 'pt'].includes(lang) ? lang : 'en');
     const files = readdirSync(dir).filter(f => f.endsWith('.png')).sort();
     const sets = (await api('GET', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`)).data;
-    let set = sets.find(s => s.attributes.screenshotDisplayType === 'APP_IPHONE_67');
+    let set = sets.find(s => s.attributes.screenshotDisplayType === type);
     if (set) {
         const old = (await api('GET', `/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data;
         for (const s of old) await api('DELETE', `/appScreenshots/${s.id}`).catch(e => { if (e.status !== 404) throw e; });
     } else {
         set = (await api('POST', '/appScreenshotSets', {
             data: {
-                type: 'appScreenshotSets', attributes: { screenshotDisplayType: 'APP_IPHONE_67' },
+                type: 'appScreenshotSets', attributes: { screenshotDisplayType: type },
                 relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } },
             },
         })).data;
     }
     // Older, smaller iPhone sets would keep showing old screenshots on those
     // phones; without them Apple scales the 6.7"/6.9" ones down. iPad and iMessage sets stay.
-    for (const s of sets.filter(s => SMALL_IPHONE.includes(s.attributes.screenshotDisplayType))) {
+    for (const s of sets.filter(s => type === 'APP_IPHONE_67' && SMALL_IPHONE.includes(s.attributes.screenshotDisplayType))) {
         await api('DELETE', `/appScreenshotSets/${s.id}`).catch(e => { if (e.status !== 404) throw e; });
         s.removed = true;
     }
@@ -211,12 +221,12 @@ async function replaceScreenshots(loc) {
     await api('PATCH', `/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map(id => ({ type: 'appScreenshots', id })) });
     const removed = sets.filter(s => s.removed).map(s => s.attributes.screenshotDisplayType);
     const others = sets.filter(s => s.id !== set.id && !s.removed).map(s => s.attributes.screenshotDisplayType);
-    return `${loc.attributes.locale}: ${ids.length} from ${dir}${removed.length ? `, old sets removed: ${removed.join(', ')}` : ''}${others.length ? `, other sets kept: ${others.join(', ')}` : ''}`;
+    return `${loc.attributes.locale} ${type}: ${ids.length} from ${dir}${removed.length ? `, old sets removed: ${removed.join(', ')}` : ''}${others.length ? `, other sets kept: ${others.join(', ')}` : ''}`;
 }
 
 if (SCREENSHOTS) {
     const done = [];
-    for (const loc of locs) done.push(await replaceScreenshots(loc));
+    for (const loc of locs) for (const [type, root] of SHOT_SETS) done.push(await replaceScreenshots(loc, type, root));
     // Apple processes each picture; the submission waits until all are ready.
     for (let i = 0; i < 60; i++) {
         const states = [];
