@@ -127,10 +127,11 @@ Fitness Life no sustituye el consejo de un médico o nutricionista. Consulta a u
 
 ### Novedades de esta versión (las dos tiendas)
 ```
-• Nueva página de Fuentes: mira de dónde salen tus calorías, proteína, IMC, agua y consejos de salud.
-• Entrenos más fáciles: cada ejercicio con pasos claros de cómo hacerlo.
-• Menos botones en el entreno: todo en «Más opciones».
-• Si dejas un entreno abierto, la app te pregunta si guardarlo.
+• Nuevo: el Reto de 21 días de enero. Únete gratis y entrena o muévete 15 de los 21 días.
+• Recordatorios para no perder tu racha.
+• Comparte tu progreso con una tarjeta lista para redes.
+• Videos de entrenadores en la ficha de cada ejercicio.
+• Cientos de ejercicios nuevos con fotos, pasos y animaciones.
 • Correcciones y mejoras generales.
 ```
 
@@ -242,10 +243,11 @@ Fitness Life does not replace the advice of a doctor or nutritionist. Talk to a 
 
 ### What's new (both stores)
 ```
-• New Sources page: see where your calories, protein, BMI, water and health tips come from.
-• Easier workouts: clear steps showing how to do each exercise.
-• Fewer buttons during workouts: everything is under "More options".
-• If you leave a workout open, the app asks whether to save it.
+• New: the 21-Day January Challenge. Join free and train or move on 15 of 21 days.
+• Reminders so you don't lose your streak.
+• Share your progress with a card ready for social media.
+• Trainer videos on each exercise.
+• Hundreds of new exercises with photos, steps and animations.
 • Bug fixes and general improvements.
 ```
 
@@ -357,9 +359,10 @@ O Fitness Life não substitui o conselho de um médico ou nutricionista. Consult
 
 ### Novidades desta versão (as duas lojas)
 ```
-• Nova página de Fontes: veja de onde vêm suas calorias, proteína, IMC, água e dicas de saúde.
-• Treinos mais fáceis: cada exercício com passos claros de como fazer.
-• Menos botões no treino: tudo em «Mais opções».
-• Se você deixar um treino aberto, o app pergunta se quer salvá-lo.
+• Novo: o Desafio de 21 dias de janeiro. Participe grátis e treine ou se mexa em 15 dos 21 dias.
+• Lembretes para não perder sua sequência.
+• Compartilhe seu progresso com um cartão pronto para as redes.
+• Vídeos de treinadores na ficha de cada exercício.
+• Centenas de exercícios novos com fotos, passos e animações.
 • Correções e melhorias gerais.
 ```
