@@ -19,6 +19,7 @@ const dry = DRY_RUN === 'true';
 // "true": also replace the iPhone screenshots with the ones in store/app-store/<es|en|pt>.
 const SCREENSHOTS = process.env.SCREENSHOTS === 'true';
 const SHOTS_DIR = 'store/app-store';
+const SMALL_IPHONE = ['APP_IPHONE_65', 'APP_IPHONE_61', 'APP_IPHONE_58', 'APP_IPHONE_55', 'APP_IPHONE_47', 'APP_IPHONE_40', 'APP_IPHONE_35'];
 
 // "What's New" by language; other languages get the English text.
 const NOTES = {
@@ -181,6 +182,12 @@ async function replaceScreenshots(loc) {
             },
         })).data;
     }
+    // Older, smaller iPhone sets would keep showing old screenshots on those
+    // phones; without them Apple scales the 6.7"/6.9" ones down. iPad and iMessage sets stay.
+    for (const s of sets.filter(s => SMALL_IPHONE.includes(s.attributes.screenshotDisplayType))) {
+        await api('DELETE', `/appScreenshotSets/${s.id}`).catch(e => { if (e.status !== 404) throw e; });
+        s.removed = true;
+    }
     const ids = [];
     for (const name of files) {
         const bytes = readFileSync(join(dir, name));
@@ -202,8 +209,9 @@ async function replaceScreenshots(loc) {
     }
     // Keep the file name order.
     await api('PATCH', `/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map(id => ({ type: 'appScreenshots', id })) });
-    const others = sets.filter(s => s.id !== set.id).map(s => s.attributes.screenshotDisplayType);
-    return `${loc.attributes.locale}: ${ids.length} from ${dir}${others.length ? ` (other sets kept: ${others.join(', ')})` : ''}`;
+    const removed = sets.filter(s => s.removed).map(s => s.attributes.screenshotDisplayType);
+    const others = sets.filter(s => s.id !== set.id && !s.removed).map(s => s.attributes.screenshotDisplayType);
+    return `${loc.attributes.locale}: ${ids.length} from ${dir}${removed.length ? `, old sets removed: ${removed.join(', ')}` : ''}${others.length ? `, other sets kept: ${others.join(', ')}` : ''}`;
 }
 
 if (SCREENSHOTS) {
