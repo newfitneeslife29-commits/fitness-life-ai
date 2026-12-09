@@ -78,11 +78,18 @@ const describe = errors => errors.map(e => {
 }).join('\n');
 
 async function api(method, path, body) {
-    const res = await fetch(path.startsWith('http') ? path : `${API}${path}`, {
-        method,
-        headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
-        body: body && JSON.stringify(body),
-    });
+    let res;
+    // Apple's server sometimes answers 500 and works on the next try.
+    for (let attempt = 1; ; attempt++) {
+        res = await fetch(path.startsWith('http') ? path : `${API}${path}`, {
+            method,
+            headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
+            body: body && JSON.stringify(body),
+        });
+        if (res.status < 500 || attempt === 4) break;
+        console.log(`${method} ${path} → ${res.status}, trying again`);
+        await new Promise(r => setTimeout(r, attempt * 5000));
+    }
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
         const errors = json.errors ?? [];
@@ -187,10 +194,23 @@ async function replaceScreenshots(loc, type, root) {
     const files = readdirSync(dir).filter(f => f.endsWith('.png')).sort();
     const sets = (await api('GET', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`)).data;
     let set = sets.find(s => s.attributes.screenshotDisplayType === type);
+    // Remove the old set whole and make a new one (deleting single old
+    // screenshots can fail on Apple's side); if that is refused, empty it.
     if (set) {
-        const old = (await api('GET', `/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data;
-        for (const s of old) await api('DELETE', `/appScreenshots/${s.id}`).catch(e => { if (e.status !== 404) throw e; });
-    } else {
+        try {
+            await api('DELETE', `/appScreenshotSets/${set.id}`);
+            set.removed = true;
+            set = null;
+        } catch (e) {
+            if (e.status === 404) { set.removed = true; set = null; }
+            else {
+                console.log(`Could not remove the ${type} set, emptying it instead:\n${e.message}`);
+                const old = (await api('GET', `/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data;
+                for (const s of old) await api('DELETE', `/appScreenshots/${s.id}`).catch(e => { if (e.status !== 404) throw e; });
+            }
+        }
+    }
+    if (!set) {
         set = (await api('POST', '/appScreenshotSets', {
             data: {
                 type: 'appScreenshotSets', attributes: { screenshotDisplayType: type },
@@ -225,8 +245,8 @@ async function replaceScreenshots(loc, type, root) {
     }
     // Keep the file name order.
     await api('PATCH', `/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map(id => ({ type: 'appScreenshots', id })) });
-    const removed = sets.filter(s => s.removed).map(s => s.attributes.screenshotDisplayType);
-    const others = sets.filter(s => s.id !== set.id && !s.removed).map(s => s.attributes.screenshotDisplayType);
+    const removed = sets.filter(s => s.removed && s.attributes.screenshotDisplayType !== type).map(s => s.attributes.screenshotDisplayType);
+    const others = sets.filter(s => s.id !== set.id && !s.removed && s.attributes.screenshotDisplayType !== type).map(s => s.attributes.screenshotDisplayType);
     return `${loc.attributes.locale} ${type}: ${ids.length} from ${dir}${removed.length ? `, old sets removed: ${removed.join(', ')}` : ''}${others.length ? `, other sets kept: ${others.join(', ')}` : ''}`;
 }
 
