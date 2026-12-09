@@ -25,3 +25,9 @@
 **Cómo juzgarla:** por registros, es decir, por cuentas creadas con correo.
 - Si cada registro cuesta $5 o menos, seguir y subir el presupuesto.
 - Si se gastan los $50 sin ningún registro, pausar.
+
+**En Meta (creada el 8 de diciembre):**
+- Campaña "Fitness Life – Reto 21 días enero (EN + ES)", cuenta Fitness Life Ads.
+- Tráfico (clics al enlace) hacia la página de descarga. $10 al día para toda la campaña.
+- Va del 26 de diciembre al 5 de febrero.
+- Dos conjuntos: EE. UU., 18 a 65 años, solo móvil, público Advantage+. Uno para gente con Facebook en inglés (video EN) y otro para gente con Facebook en español (video ES).

@@ -26,3 +26,8 @@ Your gym plan, your meals and your progress, all in one app. Fitness Life builds
 - Textos: "Deja de adivinar en el gym." / "Ten un plan que funciona." / "Tu entreno, hecho para ti" / "Foto a tu comida" / "Calorías y macros en segundos" / "Un entrenador IA en tu bolsillo" / "Cada día más fuerte" / "Gym + nutrición en una sola app" · Descárgala gratis
 - Texto principal: Tu plan de gym, tus comidas y tu progreso en una sola app. Fitness Life arma tus entrenos, calcula calorías y macros con una foto de tu comida y te da un entrenador con IA al que le puedes preguntar lo que quieras. Descárgala gratis.
 - Titular: Gym + nutrición en una sola app
+
+**En Meta (creada el 8 de diciembre):**
+- Campaña "Fitness Life – App general (EN + ES)", cuenta Fitness Life Ads.
+- Tráfico (clics al enlace) hacia la página de descarga. $5 al día. Empieza el 26 de diciembre y no tiene fecha de fin.
+- Dos conjuntos: EE. UU., 18 a 65 años, solo móvil, público Advantage+. Uno en inglés (video EN) y otro en español (video ES).
