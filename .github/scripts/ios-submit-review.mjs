@@ -268,6 +268,29 @@ if (SCREENSHOTS) {
     console.log(`::notice::Screenshots replaced: ${done.join(' · ')}`);
 }
 
+// Age rating: AGE_RATING is JSON with questionnaire answers to change, e.g.
+// {"ageRatingOverrideV2":"NONE"}. Apple takes it only on the App Info of a
+// version being prepared, so it goes out with this version.
+const AGE_RATING = process.env.AGE_RATING?.trim();
+if (AGE_RATING) {
+    const changes = JSON.parse(AGE_RATING);
+    const infos = (await api('GET', `/apps/${app.id}/appInfos`)).data;
+    const info = infos.find(i => EDITABLE.includes(i.attributes.state ?? i.attributes.appStoreState));
+    if (!info) throw new Error(`No editable App Info for the age rating (states: ${infos.map(i => i.attributes.state).join(', ')}).`);
+    const decl = (await api('GET', `/appInfos/${info.id}/ageRatingDeclaration`)).data;
+    try {
+        await api('PATCH', `/ageRatingDeclarations/${decl.id}`, { data: { type: 'ageRatingDeclarations', id: decl.id, attributes: changes } });
+    } catch (e) {
+        // The old override field may be refused now; the V2 one is what counts.
+        if (!('ageRatingOverride' in changes)) throw e;
+        console.log(`Age rating with ageRatingOverride refused, trying without it:\n${e.message}`);
+        const { ageRatingOverride, ...rest } = changes;
+        await api('PATCH', `/ageRatingDeclarations/${decl.id}`, { data: { type: 'ageRatingDeclarations', id: decl.id, attributes: rest } });
+    }
+    const after = (await api('GET', `/appInfos/${info.id}`)).data.attributes;
+    console.log(`::notice::Age rating changed (${Object.entries(changes).map(([k, v]) => `${k}=${v}`).join(', ')}); rating now ${after.appStoreAgeRating ?? '?'}`);
+}
+
 // Submit: reuse an open draft submission or make one, add the version, send it.
 const open = (await api('GET', `/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW,UNRESOLVED_ISSUES&limit=5`)).data;
 const submission = open[0] ?? (await api('POST', '/reviewSubmissions', {
