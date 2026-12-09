@@ -7,6 +7,10 @@ Todo lo que pide Play Console, listo para copiar. Las imágenes están en [`goog
   `01-foto-ia`, `02-inicio`, `03-guiado`, `04-entreno-guardado`, `05-progreso`, `06-nutricion`, `07-retos`, `08-entrenador`.
 - **Capturas para computadoras y Chromebook:** en horizontal (1920×1080), en [`google-play/chromebook/`](google-play/chromebook/).
 
+## Publicar sin entrar a Play Console
+
+Con el secreto `PLAY_SERVICE_ACCOUNT_JSON` en GitHub, **Actions → Android for Google Play → Run workflow** arma la app y la manda a revisión con las novedades, los textos y las capturas. **Google Play listing** cambia solo los textos y las capturas. Cómo crear ese secreto: el comentario al principio de `.github/workflows/android-release.yml`.
+
 ## Ficha de Play Store principal
 
 Los textos (nombre, descripción breve, descripción completa y novedades) en español, inglés y portugués están en [`textos-tiendas.md`](textos-tiendas.md).
