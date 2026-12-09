@@ -8,13 +8,17 @@
 // Reads KEY_ID, ISSUER_ID, KEY_PATH (the .p8) from the environment, plus
 // BUILD (a build number; the newest valid build when empty) and DRY_RUN
 // ("true": only show what is there, change nothing).
-import { createPrivateKey, sign } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { createHash, createPrivateKey, sign } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const BUNDLE = 'com.fitnesslife.app';
 const API = 'https://api.appstoreconnect.apple.com/v1';
 const { KEY_ID, ISSUER_ID, KEY_PATH, BUILD = '', DRY_RUN = 'false' } = process.env;
 const dry = DRY_RUN === 'true';
+// "true": also replace the iPhone screenshots with the ones in store/app-store/<es|en|pt>.
+const SCREENSHOTS = process.env.SCREENSHOTS === 'true';
+const SHOTS_DIR = 'store/app-store';
 
 // "What's New" by language; other languages get the English text.
 const NOTES = {
@@ -93,15 +97,32 @@ if (build.attributes.processingState !== 'VALID' || build.attributes.expired)
     throw new Error('The build is not ready for review (still processing, invalid or expired).');
 
 // The App Store versions there are now.
-const versions = (await api('GET', `/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data;
-for (const v of versions) console.log(`Version ${v.attributes.versionString}: ${v.attributes.appStoreState}`);
+const listVersions = async () => (await api('GET', `/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data;
+let versions = await listVersions();
+console.log(`::notice::App Store versions: ${versions.map(v => `${v.attributes.versionString} ${v.attributes.appStoreState}`).join(', ') || 'none'}`);
 const busy = versions.find(v => UNDER_REVIEW.includes(v.attributes.appStoreState));
-if (busy) {
+if (busy && !(SCREENSHOTS && busy.attributes.appStoreState === 'WAITING_FOR_REVIEW')) {
     console.log(`::notice::Version ${busy.attributes.versionString} is already ${busy.attributes.appStoreState}; nothing sent.`);
     process.exit(0);
 }
 const live = versions.some(v => v.attributes.appStoreState === 'READY_FOR_SALE');
 if (dry) { console.log('Dry run: nothing changed.'); process.exit(0); }
+
+// New screenshots can't go on a version waiting for review: take it out of
+// the queue first (it goes back to "Developer Rejected", editable), then send it again below.
+if (busy) {
+    const waiting = (await api('GET', `/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5`)).data;
+    for (const s of waiting)
+        await api('PATCH', `/reviewSubmissions/${s.id}`, { data: { type: 'reviewSubmissions', id: s.id, attributes: { canceled: true } } });
+    for (let i = 0; i < 40; i++) {
+        versions = await listVersions();
+        if (versions.some(v => v.id === busy.id && EDITABLE.includes(v.attributes.appStoreState))) break;
+        await new Promise(r => setTimeout(r, 6000));
+    }
+    const state = versions.find(v => v.id === busy.id)?.attributes.appStoreState;
+    if (!EDITABLE.includes(state)) throw new Error(`Version ${busy.attributes.versionString} is still ${state} after cancelling its review.`);
+    console.log(`::notice::Took version ${busy.attributes.versionString} out of the review queue to change its screenshots.`);
+}
 
 // Make or reuse the version, released as soon as Apple approves it.
 let target = versions.find(v => EDITABLE.includes(v.attributes.appStoreState));
@@ -128,16 +149,79 @@ if (build.attributes.usesNonExemptEncryption == null) {
 await api('PATCH', `/appStoreVersions/${target.id}/relationships/build`, { data: { type: 'builds', id: build.id } });
 console.log(`Attached build ${build.attributes.version}`);
 
+const locs = (await api('GET', `/appStoreVersions/${target.id}/appStoreVersionLocalizations?limit=50`)).data;
+
 // "What's New" (an app's first version has none).
 if (live) {
-    const locs = (await api('GET', `/appStoreVersions/${target.id}/appStoreVersionLocalizations?limit=50`)).data;
     for (const loc of locs) {
         const text = NOTES[loc.attributes.locale.slice(0, 2)] ?? NOTES.en;
         await api('PATCH', `/appStoreVersionLocalizations/${loc.id}`, {
             data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: { whatsNew: text } },
         });
-        console.log(`What's New: ${loc.attributes.locale}`);
     }
+    console.log(`::notice::What's New set in ${locs.map(l => l.attributes.locale).join(', ')}`);
+} else console.log("::notice::First version of the app: Apple doesn't take What's New for it.");
+
+// iPhone screenshots (6.7"/6.9", 1290 x 2796): Spanish and Portuguese languages
+// get theirs, every other language the English ones, in file name order.
+async function replaceScreenshots(loc) {
+    const lang = loc.attributes.locale.slice(0, 2);
+    const dir = join(SHOTS_DIR, ['es', 'pt'].includes(lang) ? lang : 'en');
+    const files = readdirSync(dir).filter(f => f.endsWith('.png')).sort();
+    const sets = (await api('GET', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`)).data;
+    let set = sets.find(s => s.attributes.screenshotDisplayType === 'APP_IPHONE_67');
+    if (set) {
+        const old = (await api('GET', `/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data;
+        for (const s of old) await api('DELETE', `/appScreenshots/${s.id}`).catch(e => { if (e.status !== 404) throw e; });
+    } else {
+        set = (await api('POST', '/appScreenshotSets', {
+            data: {
+                type: 'appScreenshotSets', attributes: { screenshotDisplayType: 'APP_IPHONE_67' },
+                relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } },
+            },
+        })).data;
+    }
+    const ids = [];
+    for (const name of files) {
+        const bytes = readFileSync(join(dir, name));
+        const shot = (await api('POST', '/appScreenshots', {
+            data: {
+                type: 'appScreenshots', attributes: { fileName: name, fileSize: bytes.length },
+                relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } },
+            },
+        })).data;
+        for (const op of shot.attributes.uploadOperations) {
+            const headers = Object.fromEntries((op.requestHeaders ?? []).map(h => [h.name, h.value]));
+            const res = await fetch(op.url, { method: op.method, headers, body: bytes.subarray(op.offset, op.offset + op.length) });
+            if (!res.ok) throw new Error(`Uploading ${name} → ${res.status}`);
+        }
+        await api('PATCH', `/appScreenshots/${shot.id}`, {
+            data: { type: 'appScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: createHash('md5').update(bytes).digest('hex') } },
+        });
+        ids.push(shot.id);
+    }
+    // Keep the file name order.
+    await api('PATCH', `/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map(id => ({ type: 'appScreenshots', id })) });
+    const others = sets.filter(s => s.id !== set.id).map(s => s.attributes.screenshotDisplayType);
+    return `${loc.attributes.locale}: ${ids.length} from ${dir}${others.length ? ` (other sets kept: ${others.join(', ')})` : ''}`;
+}
+
+if (SCREENSHOTS) {
+    const done = [];
+    for (const loc of locs) done.push(await replaceScreenshots(loc));
+    // Apple processes each picture; the submission waits until all are ready.
+    for (let i = 0; i < 60; i++) {
+        const states = [];
+        for (const loc of locs) {
+            const sets = (await api('GET', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50&include=appScreenshots`)).included ?? [];
+            states.push(...sets.filter(x => x.type === 'appScreenshots').map(x => x.attributes.assetDeliveryState?.state));
+        }
+        const failed = states.filter(s => s === 'FAILED').length;
+        if (failed) throw new Error(`${failed} screenshots failed Apple's processing.`);
+        if (states.every(s => s === 'COMPLETE')) break;
+        await new Promise(r => setTimeout(r, 5000));
+    }
+    console.log(`::notice::Screenshots replaced: ${done.join(' · ')}`);
 }
 
 // Submit: reuse an open draft submission or make one, add the version, send it.
