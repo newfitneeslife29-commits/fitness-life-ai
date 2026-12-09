@@ -1,0 +1,37 @@
+name: iOS age rating
+
+# Shows the App Store age rating answers and, with "changes", changes some
+# of them (only while a new version is being prepared). See
+# .github/scripts/ios-age-rating.mjs. Uses the same App Store Connect API key
+# as "iOS for TestFlight".
+on:
+  workflow_dispatch:
+    inputs:
+      changes:
+        description: 'Answers to change as JSON, e.g. {"unrestrictedWebAccess":false}; empty = only show'
+        required: false
+
+jobs:
+  age-rating:
+    runs-on: ubuntu-latest
+    env:
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Write the key
+        env:
+          PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+      - name: Age rating
+        env:
+          CHANGES: ${{ inputs.changes }}
+        run: KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-age-rating.mjs
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
