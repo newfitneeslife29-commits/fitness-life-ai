@@ -12,6 +12,12 @@ import { createHash, createPrivateKey, sign } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// Show any failure as an annotation on the run, where it can be read without the log.
+process.on('uncaughtException', e => {
+    console.log(`::error::${String(e.stack ?? e).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
+    process.exit(1);
+});
+
 const BUNDLE = 'com.fitnesslife.app';
 const API = 'https://api.appstoreconnect.apple.com/v1';
 const { KEY_ID, ISSUER_ID, KEY_PATH, BUILD = '', DRY_RUN = 'false' } = process.env;
