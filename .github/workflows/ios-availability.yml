@@ -1,0 +1,36 @@
+name: iOS countries
+
+# Shows in which countries the app is on the App Store and, with
+# "make_available", turns more on. See .github/scripts/ios-availability.mjs.
+# Uses the same App Store Connect API key as "iOS for TestFlight".
+on:
+  workflow_dispatch:
+    inputs:
+      make_available:
+        description: 'Countries to turn on: "all", or codes like DEU,FRA,JPN; empty = only show'
+        required: false
+
+jobs:
+  countries:
+    runs-on: ubuntu-latest
+    env:
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Write the key
+        env:
+          PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+      - name: Countries
+        env:
+          MAKE_AVAILABLE: ${{ inputs.make_available }}
+        run: KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-availability.mjs
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
