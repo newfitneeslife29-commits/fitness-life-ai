@@ -131,6 +131,7 @@ Fitness Life no sustituye el consejo de un médico o nutricionista. Consulta a u
 
 ### Novedades de esta versión (las dos tiendas)
 ```
+• Nuevo: el Equipo Fitness Life publica cada día en la comunidad, en tu idioma.
 • Nuevo: el Reto de 21 días de enero. Únete gratis y entrena o muévete 15 de los 21 días.
 • Recordatorios para no perder tu racha.
 • Comparte tu progreso con una tarjeta lista para redes.
@@ -250,6 +251,7 @@ Fitness Life does not replace the advice of a doctor or nutritionist. Talk to a 
 
 ### What's new (both stores)
 ```
+• New: the Fitness Life Team posts in the community every day, in your language.
 • New: the 21-Day January Challenge. Join free and train or move on 15 of 21 days.
 • Reminders so you don't lose your streak.
 • Share your progress with a card ready for social media.
@@ -369,6 +371,7 @@ O Fitness Life não substitui o conselho de um médico ou nutricionista. Consult
 
 ### Novidades desta versão (as duas lojas)
 ```
+• Novo: a Equipe Fitness Life publica todos os dias na comunidade, no seu idioma.
 • Novo: o Desafio de 21 dias de janeiro. Participe grátis e treine ou se mexa em 15 dos 21 dias.
 • Lembretes para não perder sua sequência.
 • Compartilhe seu progresso com um cartão pronto para as redes.
