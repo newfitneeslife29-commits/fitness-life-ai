@@ -200,6 +200,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Advertising ID for the Meta SDK (installs from ads), as declared in Play Console;
+         without it Android hands out zeros. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <!-- Meal photos, profile picture and community posts. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
