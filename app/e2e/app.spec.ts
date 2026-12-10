@@ -1600,6 +1600,40 @@ const signUpWithAccount = async (page: Page) => {
     await expect(page.getByRole('link', { name: 'Crear cuenta o iniciar sesión' })).toHaveCount(0);
 };
 
+test('community: the official account, pinned and in the app language', async ({ page }) => {
+    await mockAccount(page, { row: null, pushed: [] as Record<string, unknown>[] });
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    const official = { name: 'Equipo Fitness Life', avatar_path: null, updated_at: '2026-12-10T10:00:00Z', is_official: true };
+    const at = new Date(Date.now() - 86400_000).toISOString();
+    const welcome = [
+        { id: 'w-es', lang: 'es', body: '¡Bienvenidos a la comunidad de Fitness Life! 💪' },
+        { id: 'w-en', lang: 'en', body: 'Welcome to the Fitness Life community! 💪' },
+        { id: 'w-pt', lang: 'pt', body: 'Bem-vindos à comunidade Fitness Life! 💪' },
+    ].map(p => ({ ...p, kind: 'general', pinned: true, video_path: null, image_path: null, created_at: at, user_id: 'team', author: official, community_likes: [{ count: 0 }], community_comments: [{ count: 0 }] }));
+    const daily = [{ id: 'd-es', lang: 'es', body: 'Pregunta del día: ¿gym, casa o parque?' }, { id: 'd-en', lang: 'en', body: 'Question of the day: gym, home or park?' }]
+        .map(p => ({ ...p, kind: 'question', pinned: false, video_path: null, image_path: null, created_at: new Date().toISOString(), user_id: 'team', author: official, community_likes: [{ count: 0 }], community_comments: [{ count: 0 }] }));
+    await page.route(/http:\/\/ai\.test\/rest\/v1\/community_/, async route => {
+        const req = route.request();
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const url = decodeURIComponent(req.url());
+        if (url.includes('community_posts')) return route.fulfill({ headers: cors, json: url.includes('pinned=eq.true') ? welcome : [...daily, ...welcome] });
+        return route.fulfill({ headers: cors, json: [] });
+    });
+    await onboard(page);
+    await startPlan(page);
+    await page.getByRole('link', { name: 'Comunidad', exact: true }).click();
+    // The welcome first, once, in Spanish; the English and Portuguese ones are not shown.
+    const posts = page.locator('article');
+    await expect(posts.first()).toContainText('¡Bienvenidos a la comunidad de Fitness Life!');
+    await expect(posts.first()).toContainText('Fijado');
+    await expect(posts.first()).toContainText('Oficial');
+    await expect(posts.first()).toContainText('Equipo Fitness Life');
+    await expect(page.getByText('Pregunta del día: ¿gym, casa o parque?')).toBeVisible();
+    await expect(posts).toHaveCount(2);
+    await expect(page.getByText('Welcome to the Fitness Life community!')).toHaveCount(0);
+    await expect(page.getByText('Question of the day')).toHaveCount(0);
+});
+
 test('community: stories, following someone with a private profile, and my own private profile', async ({ page }) => {
     const ME = '00000000-0000-0000-0000-0000000000aa';
     const cloud = { row: null, pushed: [] as Record<string, unknown>[] };

@@ -20,6 +20,8 @@ export const PAGE_SIZE = 20;
 export interface Author {
     name: string;
     avatarUrl: string | null;
+    // The app's own account ("Equipo Fitness Life").
+    isOfficial?: boolean;
 }
 
 // What a post is about; the feed can show only one kind.
@@ -41,6 +43,9 @@ export interface Post {
     likes: number;
     comments: number;
     liked: boolean;
+    // Official posts come in several languages (one post each) and can be pinned.
+    lang?: string | null;
+    pinned?: boolean;
 }
 
 export interface Comment {
@@ -54,8 +59,8 @@ export interface Comment {
 export const publicUrl = (path: string | null, version?: string) =>
     path ? `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}${version ? `?v=${Date.parse(version) || version}` : ''}` : null;
 
-type ProfileRow = { name: string; avatar_path: string | null; updated_at: string } | null;
-const authorOf = (p: ProfileRow): Author => ({ name: p?.name?.trim() || '', avatarUrl: publicUrl(p?.avatar_path ?? null, p?.updated_at) });
+type ProfileRow = { name: string; avatar_path: string | null; updated_at: string; is_official?: boolean } | null;
+const authorOf = (p: ProfileRow): Author => ({ name: p?.name?.trim() || '', avatarUrl: publicUrl(p?.avatar_path ?? null, p?.updated_at), isOfficial: Boolean(p?.is_official) });
 
 const myId = async () => {
     const supabase = await getSupabase();
@@ -68,10 +73,50 @@ const myId = async () => {
 const reader = getSessionClient;
 
 const POST_COLUMNS = 'id, body, image_path, created_at, user_id, author:community_profiles!community_posts_user_id_fkey(name, avatar_path, updated_at), community_likes(count), community_comments(count)';
-// Until the server has post kinds (its database updated), ask without them.
+const NEW_COLUMNS = 'kind, video_path, lang, pinned, id, body, image_path, created_at, user_id, author:community_profiles!community_posts_user_id_fkey(name, avatar_path, updated_at, is_official), community_likes(count), community_comments(count)';
+// Until the server has post kinds and the newer columns (its database
+// updated), ask without them.
 let withKinds = true;
 const noKindColumn = (e: { code?: string; message?: string } | null) =>
-    Boolean(e && withKinds && (e.code === '42703' || e.code === 'PGRST204' || /\b(kind|video_path)\b/.test(e.message ?? '')));
+    Boolean(e && withKinds && (e.code === '42703' || e.code === 'PGRST204' || e.code === 'PGRST200' || /\b(kind|video_path|lang|pinned|is_official)\b/.test(e.message ?? '')));
+
+type PostRow = {
+    id: string; kind?: string; video_path?: string | null; lang?: string | null; pinned?: boolean; body: string; image_path: string | null; created_at: string; user_id: string;
+    author: ProfileRow; community_likes: { count: number }[]; community_comments: { count: number }[];
+};
+
+const toPosts = async (rows: PostRow[]): Promise<Post[]> => {
+    const supabase = await reader();
+    const me = await myId();
+    let liked = new Set<string>();
+    if (me && rows.length) {
+        const { data: mine } = await supabase.from('community_likes').select('post_id').eq('user_id', me).in('post_id', rows.map(r => r.id));
+        liked = new Set((mine ?? []).map(l => (l as { post_id: string }).post_id));
+    }
+    const blocked = new Set(getState().blockedUsers ?? []);
+    return rows.filter(r => !blocked.has(r.user_id)).map(r => ({
+        id: r.id, userId: r.user_id, kind: isKind(r.kind) ? r.kind : 'general', body: r.body, imagePath: r.image_path, imageUrl: publicUrl(r.image_path), videoPath: r.video_path ?? null, videoUrl: videoUrl(r.video_path ?? null), createdAt: r.created_at,
+        author: authorOf(r.author), likes: r.community_likes[0]?.count ?? 0, comments: r.community_comments[0]?.count ?? 0, liked: liked.has(r.id),
+        lang: r.lang ?? null, pinned: Boolean(r.pinned),
+    }));
+};
+
+// The pinned posts (the official welcome), newest first; none on an older server.
+export const fetchPinned = async (): Promise<Post[]> => {
+    if (!withKinds) return [];
+    const supabase = await reader();
+    const { data, error } = await supabase.from('community_posts').select(NEW_COLUMNS).eq('pinned', true).order('created_at', { ascending: false }).limit(6);
+    if (error) return [];
+    return toPosts((data ?? []) as unknown as PostRow[]);
+};
+
+// Whether a post is for someone using the app in `lang`: official posts
+// carry their language (Spanish, English or Portuguese; other languages get
+// the English one); people's posts are guessed from their words.
+export const postForLang = (post: Post, lang: string, guessOther: (text: string, lang: string) => boolean) => {
+    if (post.lang) return post.lang === (['es', 'en', 'pt'].includes(lang) ? lang : 'en');
+    return !guessOther(post.body, lang);
+};
 
 // All posts, one person's (`user`), or (`following`) those of the people
 // followed, matched on the server: their ids in the address would make it
@@ -79,7 +124,7 @@ const noKindColumn = (e: { code?: string; message?: string } | null) =>
 export const fetchFeed = async (before?: string, opts: { following?: boolean; user?: string; kind?: PostKind } = {}): Promise<Post[]> => {
     const supabase = await reader();
     const ask = () => {
-        const columns = withKinds ? `kind, video_path, ${POST_COLUMNS}` : POST_COLUMNS;
+        const columns = withKinds ? NEW_COLUMNS : POST_COLUMNS;
         let query = (opts.following ? supabase.rpc('community_following_posts').select(columns) : supabase.from('community_posts').select(columns))
             .order('created_at', { ascending: false })
             .limit(PAGE_SIZE);
@@ -95,21 +140,7 @@ export const fetchFeed = async (before?: string, opts: { following?: boolean; us
         ({ data, error } = await ask());
     }
     if (error) throw error;
-    const rows = (data ?? []) as unknown as {
-        id: string; kind?: string; video_path?: string | null; body: string; image_path: string | null; created_at: string; user_id: string;
-        author: ProfileRow; community_likes: { count: number }[]; community_comments: { count: number }[];
-    }[];
-    const me = await myId();
-    let liked = new Set<string>();
-    if (me && rows.length) {
-        const { data: mine } = await supabase.from('community_likes').select('post_id').eq('user_id', me).in('post_id', rows.map(r => r.id));
-        liked = new Set((mine ?? []).map(l => (l as { post_id: string }).post_id));
-    }
-    const blocked = new Set(getState().blockedUsers ?? []);
-    return rows.filter(r => !blocked.has(r.user_id)).map(r => ({
-        id: r.id, userId: r.user_id, kind: isKind(r.kind) ? r.kind : 'general', body: r.body, imagePath: r.image_path, imageUrl: publicUrl(r.image_path), videoPath: r.video_path ?? null, videoUrl: videoUrl(r.video_path ?? null), createdAt: r.created_at,
-        author: authorOf(r.author), likes: r.community_likes[0]?.count ?? 0, comments: r.community_comments[0]?.count ?? 0, liked: liked.has(r.id),
-    }));
+    return toPosts((data ?? []) as unknown as PostRow[]);
 };
 
 const requireMember = async () => {

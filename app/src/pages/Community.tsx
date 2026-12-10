@@ -10,7 +10,7 @@ import { PageBackdrop, Photo, Section, Sheet } from '../components/ui';
 import { getLang, t, type Key } from '../i18n';
 import { otherLanguage } from '../lib/textLang';
 import { authAvailable } from '../lib/auth';
-import { createPost, fetchFeed, fetchFollowRequests, fetchStories, PAGE_SIZE, POST_KINDS, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, type Post, type PostKind, type StoryGroup } from '../lib/community';
+import { createPost, fetchFeed, fetchFollowRequests, fetchPinned, fetchStories, PAGE_SIZE, postForLang, POST_KINDS, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, type Post, type PostKind, type StoryGroup } from '../lib/community';
 import { pickImage, resizeImage } from '../lib/image';
 import { useStore } from '../store/store';
 import { errorText } from '../lib/errorText';
@@ -156,9 +156,10 @@ export default function Community() {
     const [composing, setComposing] = useState<PostKind | null>(null);
     const [filter, setFilter] = useState<PostKind | 'all'>('all');
     const topic = weeklyTopic();
-    // The main feed keeps to the app's language; people followed show as they are.
+    // The main feed keeps to the app's language; people followed show as they
+    // are. Official posts (one per language) always show in the app's language.
     const lang = getLang();
-    const shown = (posts ?? []).filter(p => tab === 'following' || !otherLanguage(p.body, lang));
+    const shown = (posts ?? []).filter(p => (tab === 'following' && !p.lang) || postForLang(p, lang, otherLanguage));
     const [stories, setStories] = useState<StoryGroup[] | null>(null);
     const [storyAt, setStoryAt] = useState<number | null>(null);
     const [addingStory, setAddingStory] = useState(false);
@@ -174,9 +175,14 @@ export default function Community() {
         setFailed(false);
         const n = ++request.current;
         try {
-            const page = await fetchFeed(undefined, { following: tab === 'following', kind: filter === 'all' ? undefined : filter });
+            const [page, pinned] = await Promise.all([
+                fetchFeed(undefined, { following: tab === 'following', kind: filter === 'all' ? undefined : filter }),
+                // The pinned welcome goes first in the main feed.
+                tab === 'all' && filter === 'all' ? fetchPinned() : Promise.resolve([]),
+            ]);
             if (n !== request.current) return;
-            setPosts(page);
+            const top = new Set(pinned.map(p => p.id));
+            setPosts([...pinned, ...page.filter(p => !top.has(p.id))]);
             setMore(page.length >= PAGE_SIZE);
         } catch (e) {
             if (n !== request.current) return;
@@ -201,7 +207,10 @@ export default function Community() {
             const n = request.current;
             const page = await fetchFeed(last.createdAt, { following: tab === 'following', kind: filter === 'all' ? undefined : filter });
             if (n !== request.current) return;
-            setPosts(p => [...(p ?? []), ...page]);
+            setPosts(p => {
+                const have = new Set((p ?? []).map(x => x.id));
+                return [...(p ?? []), ...page.filter(x => !have.has(x.id))];
+            });
             setMore(page.length >= PAGE_SIZE);
         } catch {
             toast(t('community.failed'));

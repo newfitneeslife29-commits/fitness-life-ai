@@ -5,9 +5,9 @@ import { Avatar } from '../components/Avatar';
 import { confirm, toast } from '../components/feedback';
 import { displayName, PostList } from '../components/community/Posts';
 import { Section } from '../components/ui';
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
 import {
-    answerFollowRequest, fetchFollowRequests, fetchMemberPosts, fetchMemberProfile, fetchMyPrivacy, follow, setPrivateProfile, unfollow,
+    answerFollowRequest, fetchFollowRequests, fetchMemberPosts, fetchMemberProfile, fetchMyPrivacy, follow, postForLang, setPrivateProfile, unfollow,
     type FollowRequest, type MemberProfile as Profile, type Post,
 } from '../lib/community';
 import { fmtNumber } from '../lib/format';
@@ -38,7 +38,8 @@ export default function MemberProfile() {
             const list = p.canSee ? await fetchMemberPosts(id) : [];
             if (!current()) return;
             setProfile(p);
-            setPosts(list);
+            // Official posts come once per language: only the app's one.
+            setPosts(list.filter(post => !post.lang || postForLang(post, getLang(), () => false)));
             if (mine) {
                 const [priv, reqs] = await Promise.all([fetchMyPrivacy(), fetchFollowRequests()]);
                 if (!current()) return;
