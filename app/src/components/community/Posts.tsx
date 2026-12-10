@@ -1,4 +1,4 @@
-import { Flag, Heart, MessageCircle, MoreHorizontal, Send, Trash2, UserX } from 'lucide-react';
+import { BadgeCheck, Flag, Heart, MessageCircle, MoreHorizontal, Pin, Send, Trash2, UserX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '../Avatar';
@@ -23,7 +23,8 @@ export const timeAgo = (iso: string) => {
     return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 };
 
-export const displayName = (name: string) => name || t('community.athlete');
+// The official account shows its name in the app's language.
+export const displayName = (name: string, official = false) => (official ? t('community.officialName') : name) || t('community.athlete');
 
 // Zero tolerance for abuse, accepted once before the first post or comment (app store rule).
 export const acceptRules = async () => {
@@ -134,7 +135,7 @@ export const PostCard = ({ post, me, member, onLike, onComments, onMenu }: {
         window.setTimeout(() => setBurst(false), 700);
         if (!post.liked) onLike();
     };
-    const name = displayName(post.author.name);
+    const name = displayName(post.author.name, post.author.isOfficial);
     return (
         <article className="card overflow-hidden" aria-label={name}>
             <header className="flex items-center gap-3 px-4 pt-4">
@@ -143,8 +144,10 @@ export const PostCard = ({ post, me, member, onLike, onComments, onMenu }: {
                         <span className="block rounded-full bg-ink-2 p-[2px]"><Avatar src={post.author.avatarUrl} name={name} size={40} /></span>
                     </span>
                     <span className="min-w-0">
-                        <span className="block truncate font-semibold">{name}{post.userId === me && <span className="ml-1.5 rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand-strong">{t('community.you')}</span>}</span>
-                        <span className="flex items-center gap-2 text-xs text-white/45">{timeAgo(post.createdAt)} <KindBadge kind={post.kind} /></span>
+                        <span className="flex items-center gap-1 font-semibold"><span className="truncate">{name}</span>
+                            {post.author.isOfficial && <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand-strong"><BadgeCheck size={12} aria-hidden /> {t('community.official')}</span>}
+                            {post.userId === me && <span className="ml-0.5 shrink-0 rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand-strong">{t('community.you')}</span>}</span>
+                        <span className="flex items-center gap-2 text-xs text-white/45">{post.pinned ? <span className="flex items-center gap-1 text-brand"><Pin size={12} aria-hidden /> {t('community.pinned')}</span> : timeAgo(post.createdAt)} <KindBadge kind={post.kind} /></span>
                     </span>
                 </Link>
                 <button onClick={onMenu} aria-label={t('community.options')} className="rounded-full p-2 text-white/50 hover:bg-ink-3 hover:text-white"><MoreHorizontal size={18} /></button>
@@ -227,7 +230,7 @@ export const PostList = ({ posts, setPosts }: { posts: Post[]; setPosts: (fn: (p
 
     const block = async (post: Post) => {
         setMenuFor(null);
-        const name = displayName(post.author.name);
+        const name = displayName(post.author.name, post.author.isOfficial);
         if (!(await confirm({ title: t('community.blockTitle', { name }), message: t('community.blockMessage'), confirmLabel: t('community.block'), danger: true }))) return;
         actions.blockUser(post.userId);
         setPosts(p => p?.filter(x => x.userId !== post.userId) ?? p);
@@ -250,7 +253,7 @@ export const PostList = ({ posts, setPosts }: { posts: Post[]; setPosts: (fn: (p
                 ) : (
                     <div className="space-y-2">
                         <button className="btn-ghost w-full" onClick={() => void reportPost(menuFor)}><Flag size={18} /> {t('community.reportPost')}</button>
-                        <button className="btn-ghost w-full text-red-500" onClick={() => void block(menuFor)}><UserX size={18} /> {t('community.block')} {displayName(menuFor.author.name)}</button>
+                        <button className="btn-ghost w-full text-red-500" onClick={() => void block(menuFor)}><UserX size={18} /> {t('community.block')} {displayName(menuFor.author.name, menuFor.author.isOfficial)}</button>
                     </div>
                 ))}
             </Sheet>

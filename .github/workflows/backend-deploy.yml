@@ -269,6 +269,60 @@ jobs:
             echo "::warning::No account with the ADMIN_EMAIL e-mail yet: create it in the app, then run this deploy again."
           fi
 
+      # The official community account ("Equipo Fitness Life"): made once with
+      # the auth admin API (it can't sign in: no password, and its address
+      # can't receive mail), with the app's logo; then its profile, the pinned
+      # welcome post and the automatic posts (see the community_official migration).
+      - name: Set up the official community account
+        run: |
+          q() {
+            curl -sS -o /tmp/q.json -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d "$(jq -n --arg q "$1" '{query: $q}')"
+          }
+          url="https://$SUPABASE_PROJECT_REF.supabase.co"
+          keys=$(curl -fsS "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys?reveal=true" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN") || keys='[]'
+          service=$(printf '%s' "$keys" | jq -r '([.[] | select(.name == "service_role")] + [.[] | select(.type == "secret")])[0].api_key // empty')
+          if [ -z "$service" ]; then
+            echo "::warning::Could not read the project's service key: the official community account was not set up."
+            exit 0
+          fi
+          name="Equipo Fitness Life"
+          emails="'equipo@fitness-life.invalid', 'fitness-life-official@example.com'"
+          q "select id from auth.users where email in ($emails) order by created_at limit 1" > /dev/null
+          id=$(jq -r '.[0].id // empty' /tmp/q.json)
+          if [ -z "$id" ]; then
+            for email in equipo@fitness-life.invalid fitness-life-official@example.com; do
+              status=$(curl -sS -o /tmp/user.json -w "%{http_code}" -X POST "$url/auth/v1/admin/users" \
+                -H "apikey: $service" -H "Authorization: Bearer $service" -H "Content-Type: application/json" \
+                -d "$(jq -n --arg e "$email" --arg n "$name" '{email: $e, email_confirm: true, user_metadata: {name: $n}}')")
+              id=$(jq -r '.id // empty' /tmp/user.json)
+              [ -n "$id" ] && break
+              echo "Making the account with $email: HTTP $status $(head -c 200 /tmp/user.json)"
+            done
+          fi
+          if [ -z "$id" ]; then
+            echo "::warning::Could not make the official community account (see above)."
+            exit 0
+          fi
+          avatar="$id/avatar.png"
+          status=$(curl -sS -o /tmp/avatar.json -w "%{http_code}" -X POST "$url/storage/v1/object/community/$avatar" \
+            -H "apikey: $service" -H "Authorization: Bearer $service" -H "Content-Type: image/png" -H "x-upsert: true" \
+            --data-binary @store/google-play/icon-512.png)
+          [ "$status" -lt 300 ] || { echo "::warning::The official account's picture was not uploaded (HTTP $status)."; avatar=""; }
+          status=$(q "select public.community_official_setup('$id', '$name', nullif('$avatar', '')) as result")
+          if [ "$status" -ge 300 ]; then
+            echo "::error::Could not set up the official community account (HTTP $status): $(cat /tmp/q.json)"
+            exit 1
+          fi
+          result=$(jq -r '.[0].result // empty' /tmp/q.json)
+          q "select (select count(*) from cron.job where jobname = 'community-bot')::int as jobs" > /dev/null
+          jobs=$(jq -r '.[0].jobs // 0' /tmp/q.json 2>/dev/null || echo 0)
+          if [ "$jobs" = 1 ]; then
+            echo "::notice::Official community account ready ($result): it posts at 7:00 and 18:00 New York time."
+          else
+            echo "::warning::Official community account ready, but pg_cron is not on: no automatic posts. Turn on pg_cron in Supabase (Database → Extensions) and run this deploy again."
+          fi
+
       - name: Store the function secrets
         run: |
           supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY"
