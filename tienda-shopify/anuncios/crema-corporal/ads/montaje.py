@@ -13,6 +13,7 @@ W, H, FPS = 1080, 1920, 30
 PINK, PLUM, DARK, YEL = (214, 38, 120), (142, 43, 94), (28, 16, 24), (255, 212, 59)
 MUSIC = os.path.join(D, "..", "..", "retinol-v2", "music.mp3")
 TEMPO = 1.12
+NEW = os.environ.get("NEWPRICE") == "1"  # oferta dic-11: 3 jars $59.99 (save $14.50)
 # altura del caption por escena: lejos de caras y de donde se aplica la crema
 CAP_Y = {"v0": 1430, "v1": 1150, "v2": 130, "v3": 130, "v3b": 130, "v5": 1480, "v6": 130}
 
@@ -98,13 +99,13 @@ def offer_png(path):
     im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(18))); d = ImageDraw.Draw(im)
     d.rounded_rectangle((cx0, y0, cx1, y0 + 626), 44, fill=(255, 255, 255, 248))
     fT, fP, fS, fB = font(BLACK, 54), font(BLACK, 60), font(SEMI, 34), font(XB, 30)
-    t = "BUY 2, GET 1 FREE"; d.text(((W - d.textlength(t, font=fT)) / 2, y0 + 40), t, font=fT, fill=PINK)
+    t = "SAVE $14.50 ON 3 JARS" if NEW else "BUY 2, GET 1 FREE"; d.text(((W - d.textlength(t, font=fT)) / 2, y0 + 40), t, font=fT, fill=PINK)
     # fila destacada
     ry = y0 + 130
     d.rounded_rectangle((cx0 + 36, ry, cx1 - 36, ry + 150), 30, fill=YEL + (255,))
     d.text((cx0 + 70, ry + 22), "3 Jars", font=fP, fill=DARK)
-    d.text((cx0 + 70, ry + 92), "Best value  ·  $16.55 per jar", font=fS, fill=DARK)
-    p = "$49.66"; d.text((cx1 - 70 - d.textlength(p, font=fP), ry + 40), p, font=fP, fill=DARK)
+    d.text((cx0 + 70, ry + 92), ("Best value  ·  $20 per jar" if NEW else "Best value  ·  $16.55 per jar"), font=fS, fill=DARK)
+    p = "$59.99" if NEW else "$49.66"; d.text((cx1 - 70 - d.textlength(p, font=fP), ry + 40), p, font=fP, fill=DARK)
     bd = "MOST POPULAR"; bw = d.textlength(bd, font=fB) + 40
     d.rounded_rectangle((cx1 - 70 - bw, ry - 26, cx1 - 70, ry + 22), 24, fill=PINK + (255,))
     d.text((cx1 - 50 - bw, ry - 22), bd, font=fB, fill="white")
@@ -171,6 +172,9 @@ def build(ad, hook_i):
     voice_src = os.path.join(D, A["voice"]); voice = os.path.join(TMP, f"voz_{ad}.wav")
     ph = A["phrases"]
     times, _ = tight_voice(voice_src, [p[0] for p in ph], voice)
+    if NEW:  # la voz del cierre decía la oferta vieja: se corta antes de esa frase
+        cut = times[-1][0]; tv = voice + ".cut.wav"
+        run(["ffmpeg","-y","-v","error","-i",voice,"-t",f"{cut:.3f}","-af",f"afade=t=out:st={max(0,cut-0.15):.3f}:d=0.15",tv]); os.replace(tv, voice)
     VO = 0.35  # retardo de la voz
     vlen = probe(voice)
     # escenas: cambian cuando cambia la escena de la frase
@@ -213,7 +217,7 @@ def build(ad, hook_i):
     fc.append(f"[{n}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,volume=0.13,afade=t=in:d=0.3,afade=t=out:st={total-1.2:.2f}:d=1.2[m]")
     fc.append(f"[{n+1}:a]adelay={int(VO*1000)}|{int(VO*1000)},volume=1.5,highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=120[vo]")
     fc.append("[m][vo]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
-    out = os.path.join(D, f"kaviro-crema-{name}.mp4")
+    out = os.path.join(D, f"kaviro-crema-{name}{'-5999' if NEW else ''}.mp4")
     run(["ffmpeg","-y","-v","error"] + ins + ["-filter_complex",";".join(fc),"-map",prev,"-map","[a]","-t",f"{total:.2f}",
          "-c:v","libx264","-preset","medium","-crf","19","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-movflags","+faststart",out])
     run(["exiftool","-overwrite_original","-q","-XMP-iptcExt:DigitalSourceType=http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",out])
