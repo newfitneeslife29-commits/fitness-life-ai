@@ -15,7 +15,7 @@ MUSIC = os.path.join(D, "..", "..", "retinol-v2", "music.mp3")
 TEMPO = 1.12
 NEW = os.environ.get("NEWPRICE") == "1"  # oferta dic-11: 3 jars $59.99 (save $14.50)
 # altura del caption por escena: lejos de caras y de donde se aplica la crema
-CAP_Y = {"v0": 1430, "v1": 1150, "v2": 130, "v3": 130, "v3b": 130, "v5": 1480, "v6": 130, "v6b": 130, "v4": 1500}
+CAP_Y = {"v0": 1430, "v1": 1150, "v2": 130, "v3": 130, "v3b": 130, "v5": 1480, "v6": 130, "v6b": 130, "v4": 1500, "v7c": 1500}
 
 def run(c): subprocess.run(c, check=True)
 def probe(f): return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f]).decode())
@@ -144,7 +144,7 @@ ADS = {
         ([4, 5, 6], "Ginger + Shea + Hyaluronic acid in one jar", "one jar", "v2"),
         ([7, 8], "Massage it in... it melts right in", "melts", "v6"),
         ([9], "Smooth, satin glow", "glow", "v6b"),  # sin toma de espejo (reflejo falso)
-        ([10], "Waist, legs, arms, anywhere", "Waist,", "v4"),
+        ([10], "Waist, legs, arms, anywhere", "Waist,", "v7c"),
         ([11, 12, 13], "Buy 2, get 1 FREE + free shipping", "FREE", "END"),
     ], hooks=[("Watch this texture", "melt into the skin"),
               ("Ginger + Shea + Hyaluronic", "in one jar"),
