@@ -45,5 +45,10 @@ Supuestos para las cuentas: comisión de pago 2.9% + $0.30; costos con envío es
 - Ingerible de proveedor desconocido; promesas médicas (riñón/metabolismo) que Meta rechaza;
   riesgo de retención en aduana (FDA); $14.85 por 113 g, sin margen frente a Amazon.
 
+### Mini cámara WiFi 1080p magnética ("Mini Cam Pro")
+- Meta prohíbe anunciar cámaras espía o de vigilancia oculta (riesgo de bloqueo de la cuenta
+  publicitaria). Proveedor sin historial (11 vendidos, sin calificación). Costo $21.85 → a $49.99
+  deja ≈ $26; en Amazon hay iguales a $25–35. Lo bueno (envío desde EE. UU. en 4 días) no compensa.
+
 ### Kit de barba East Moon (aceite + rodillo)
 - Reemplazado por West&Month: peor proveedor (4.3 ★, 229 vendidos, 13 reseñas) y más caro ($9.09).
