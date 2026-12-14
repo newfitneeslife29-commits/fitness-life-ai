@@ -37,7 +37,8 @@ Funcionalidad principal implementada y probada (60 tests backend, build y navega
 5. **Higgsfield sin créditos**: la cuenta probada no tiene créditos. Con BYOK cada organización conecta su propia clave de Higgsfield (y paga sus créditos) en Integraciones.
 6. Las invitaciones no envían email (copias el enlace); una persona con cuenta en otra organización no puede unirse a una segunda.
 7. Mercados CA/GB/DE/AU: configuración aceptada; las fuentes y supuestos financieros están calibrados para EE. UU.
-8. **Despliegue personal**: `Dockerfile.railway` (un solo servicio) preparado pero **sin construir ni desplegar**: Docker Hub limita esta IP (429) y la cuenta de Railway tiene la prueba caducada ("select a plan"). Al activar un plan: crear proyecto + Postgres + servicio con `Dockerfile.railway`, variables del README, crear la cuenta y cerrar el registro.
+8. **Versión personal (en uso)**: `personal-page/index.html`, publicada como página privada de Claude (https://claude.ai/artifact/RuHrxVjGBt4md9fU18zc14). Investiga con la búsqueda web de Claude (fuentes enlazadas), calcula margen y beneficio, guarda productos en tu espacio privado, registra pruebas, genera ideas de anuncio y vídeos con el conector Higgsfield (presupuesto + aprobación explícita + saldo), compara y descarga informes. Sin servidor ni claves. Probada con dobles de prueba en Playwright; la búsqueda real y Higgsfield real se prueban al abrirla.
+9. **Despliegue del SaaS completo**: `Dockerfile.railway` (un solo servicio) preparado pero **sin construir ni desplegar**: Docker Hub limita esta IP (429) y la cuenta de Railway tiene la prueba caducada ("select a plan"). Al activar un plan: crear proyecto + Postgres + servicio con `Dockerfile.railway`, variables del README, crear la cuenta y cerrar el registro.
 
 ## Antes de producción
 
