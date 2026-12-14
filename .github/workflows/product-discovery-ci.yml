@@ -1,0 +1,58 @@
+name: Product Discovery AI CI
+
+# Tests and build for product-discovery-ai/ (does not affect the other apps).
+on:
+  push:
+    paths: ['product-discovery-ai/**', '.github/workflows/product-discovery-ci.yml']
+  pull_request:
+    paths: ['product-discovery-ai/**', '.github/workflows/product-discovery-ci.yml']
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pdai_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: product-discovery-ai/backend
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/pdai_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: product-discovery-ai/backend/requirements*.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Migrations apply on an empty database
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/pdai_test
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/postgres -c "DROP DATABASE IF EXISTS pdai_mig" -c "CREATE DATABASE pdai_mig"
+          DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/pdai_mig alembic upgrade head
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: product-discovery-ai/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: product-discovery-ai/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

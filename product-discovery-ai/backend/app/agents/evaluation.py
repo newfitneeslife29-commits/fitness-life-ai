@@ -200,8 +200,14 @@ def risk(ctx: AgentContext, cand: ProductCandidate) -> dict[str, Any]:
         if docs:
             _ev(ctx, cand, "risk_signal", SignalStage.none, f"openFDA device enforcement reports mention '{noun}': {docs[0].metrics.get('total_matches')}",
                 docs[0].url, "fda_enforcement", float(docs[0].metrics.get("total_matches") or fda))
-    level = risk_rules.overall(flags, len(recalls), fda)
-    cand.risk_summary = {"level": level, "flags": flags, "recalls": recalls[:5], "recall_count": len(recalls), "fda_matches": fda,
+    name_words = [w for w in cand.name.lower().split() if len(w) > 2]
+    specific = sum(1 for r in recalls if name_words and all(w in (r["title"] or "").lower() for w in name_words))
+    # Recalls found only through a generic noun ("box") say little about this product: they raise risk to at most medium.
+    level = risk_rules.overall(flags, specific, fda)
+    if recalls and level == "low":
+        level = "medium"
+    cand.risk_summary = {"level": level, "flags": flags, "recalls": recalls[:5], "recall_count": len(recalls),
+                         "specific_recall_count": specific, "recall_search_term": noun, "fda_matches": fda,
                          "note": "Rule-based screening, not legal advice. Recalls refer to the product family."}
     return {"level": level, "flags": [f["id"] for f in flags], "recalls": len(recalls)}
 
@@ -290,8 +296,15 @@ def devils_advocate(ctx: AgentContext, cand: ProductCandidate) -> dict[str, Any]
         add("major", f"Max affordable CPA (${fin.get('max_cpa')}) is too thin for cold paid traffic.")
     rk = cand.risk_summary or {}
     if rk.get("level") == "high":
-        sev = "fatal" if rk.get("fda_matches") or rk.get("recall_count", 0) >= 3 else "major"
-        add(sev, "High regulatory/return risk: " + "; ".join(f["note"] for f in rk.get("flags", []) if f["severity"] == "high")[:400])
+        sev = "fatal" if rk.get("fda_matches") or rk.get("specific_recall_count", 0) >= 2 else "major"
+        why = [f.get("note") or f.get("id") for f in rk.get("flags", []) if f.get("severity") == "high"]
+        if rk.get("specific_recall_count"):
+            why.append(f"{rk['specific_recall_count']} CPSC recall(s) naming this product")
+        elif rk.get("recall_count"):
+            why.append(f"{rk['recall_count']} CPSC recall(s) for the term '{rk.get('recall_search_term')}' (product family)")
+        if rk.get("fda_matches"):
+            why.append(f"{len(rk['fda_matches']) if isinstance(rk['fda_matches'], list) else rk['fda_matches']} openFDA enforcement match(es)")
+        add(sev, "High regulatory/return risk: " + ("; ".join(map(str, why)) or "see risk tab")[:400])
     wiki = (cand.demand_summary or {}).get("signals", {}).get("wikipedia") or {}
     if wiki.get("yoy_change") is not None and wiki["yoy_change"] < -0.3:
         add("major", f"Attention to the topic fell {wiki['yoy_change']:.0%} year over year.")

@@ -51,7 +51,9 @@ PRODUCT_NOUNS = set(
     harness leash collar feeder bowl toy bed crate gate brush comb trimmer
     tool kit knife scissors tape glue magnet stopper wedge bumper spray bottle nozzle hose sprinkler
     tent chair hammock cooler stove gloves socks insole brace roller ball band bands rope mirror
-    hanger shoe shoes boot rack seat cushion steamer kettle press grinder""".split()
+    hanger shoe shoes boot rack seat cushion steamer kettle press grinder
+    remover opener sharpener fountain carrier mop broom squeegee vacuum fan humidifier diffuser purifier
+    blender whisk spatula ladle strainer funnel organiser stand umbrella pump mask""".split()
 )
 
 

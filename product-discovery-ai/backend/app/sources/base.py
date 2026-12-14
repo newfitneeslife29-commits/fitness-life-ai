@@ -72,6 +72,7 @@ class HttpSource:
 
     _host_last_call: dict[str, float] = {}
     _host_cooldown: dict[str, float] = {}  # circuit breaker: host -> monotonic time until which we don't call it
+    _cooldown_reason: dict[str, str] = {}
     _host_lock = threading.Lock()
     cooldown_s: float = 300.0
 
@@ -114,7 +115,8 @@ class HttpSource:
         host = httpx.URL(url).host
         until = self._host_cooldown.get(host, 0.0)
         if until > time.monotonic():
-            raise SourceError(f"{self.title}: rate limited by the provider; cooling down {int(until - time.monotonic())}s (no request sent)")
+            why = self._cooldown_reason.get(host, "rate limited by the provider")
+            raise SourceError(f"{self.title}: {why}; cooling down {int(until - time.monotonic())}s (no request sent)")
         delay = 1.0
         last_exc: Exception | None = None
         for attempt in range(self.max_retries + 1):
@@ -129,6 +131,7 @@ class HttpSource:
             except (httpx.ProxyError, httpx.ConnectError) as e:
                 # Host unreachable / refused by network policy: fail fast and stop calling it for a while.
                 self._host_cooldown[host] = time.monotonic() + self.cooldown_s
+                self._cooldown_reason[host] = f"{host} unreachable from this server (network/proxy)"
                 raise SourceUnavailable(f"{self.title}: cannot reach {host} ({type(e).__name__})") from e
             except httpx.HTTPError as e:
                 resp = None
@@ -153,6 +156,7 @@ class HttpSource:
                     if throttled:
                         # Provider says stop: open the circuit for this host instead of hammering it.
                         self._host_cooldown[host] = time.monotonic() + max(self.cooldown_s, wait)
+                        self._cooldown_reason[host] = "rate limited by the provider"
                     raise SourceError(f"{self.title}: HTTP {resp.status_code}{' (rate limited)' if throttled else ''} after {attempt + 1} attempts")
                 return resp
             self.stats.errors += 1

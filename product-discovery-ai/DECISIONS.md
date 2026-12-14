@@ -1,0 +1,17 @@
+# Decisiones técnicas
+
+Formato: decisión — motivo — consecuencias.
+
+1. **Cola de trabajos en PostgreSQL en vez de Celery.** `SELECT … FOR UPDATE SKIP LOCKED` + lease/heartbeat. Motivo: una sola dependencia obligatoria, transacciones compartidas con los datos, reanudación trivial tras caída (el lease expira y otro worker retoma). Consecuencia: suficiente para decenas de trabajos concurrentes; si hiciera falta más, el worker es reemplazable por Celery/Arq sin cambiar el modelo de tareas. Redis queda opcional (rate limiting).
+2. **Tareas idempotentes con clave (job, agente, clave).** Cada tarea corre en un savepoint; las terminadas no se repiten al reanudar. El uso (peticiones, coste) se acumula en memoria y se escribe fuera del savepoint para que el gasto no se pierda si la tarea falla.
+3. **Puntuación ajustada por evidencia.** `overall = Σ peso·score / Σ pesos` contando 0 las dimensiones sin datos; se informa además la cobertura y la puntuación sobre los datos disponibles. Motivo: una idea con poca evidencia no puede puntuar alto. PROMISING exige cobertura ≥ 60 %, score ≥ 5.5 y un problema más que "mencionado".
+4. **VALIDATED/SCALABLE no son decisiones manuales.** Solo un experimento de mercado aprobado (criterios congelados) con muestra mínima cumplida lleva a VALIDATED; SCALABLE exige VALIDATED + ≥ 2 tests ganados + ≥ 30 compras con beneficio.
+5. **Competencia "no evaluable" ≠ "baja".** Sin eBay/Meta Ad Library conectados la dimensión queda sin puntuar; "no detectada" también se explica como posible problema de nomenclatura.
+6. **Fuentes elegidas** por tener API oficial y términos que permiten el uso: Stack Exchange (CC BY-SA, atribución por enlace), HN Algolia, Wikimedia Pageviews, CPSC SaferProducts, openFDA. **Excluidas** por no tener acceso legítimo/automatizable: reseñas de Amazon (PA-API no da reseñas), Google Trends (sin API pública), Google Shopping, TikTok/TikTok Shop, Alibaba.com, tiendas Shopify de terceros (scraping).
+7. **Meta Ad Library**: la API solo devuelve anuncios comerciales de la UE (DSA) y anuncios políticos; para EE. UU. se consulta DE como aproximación y se indica.
+8. **Riesgo por retiradas (CPSC)**: la búsqueda usa el sustantivo genérico; solo las retiradas que nombran el producto completo pueden convertir el riesgo en motivo de rechazo *fatal*. Las genéricas suben el riesgo a "medio" como mucho.
+9. **Claude** (`claude-opus-5-5`, esfuerzo `low`, salida estructurada con Pydantic, fallback de servidor ante rechazos). Sin herramientas; documentos externos aislados en etiquetas; ids de evidencia inventados se descartan. Coste estimado antes (presupuesto) y real después (ledger).
+10. **Higgsfield**: endpoint oficial documentado `minimax/hailuo-2.3/standard/image-to-video`; `POST /estimate` (gratis) antes de pedir aprobación; `Idempotency-Key` en el envío; los estados failed/nsfw/canceled registran un reembolso en el ledger porque no se cobran. Solo imagen real del producto (https) como referencia.
+11. **Autenticación** por sesiones opacas (hash SHA-256 en BD) en cookie HttpOnly SameSite=Lax + cabecera `X-Requested-With: pdai` obligatoria en escrituras. El token solo se devuelve en JSON a clientes que lo piden (`X-Client: api`).
+12. **Frontend con proxy** (`next.config.ts` rewrites): el navegador solo habla con su propio origen, la cookie es first-party y no hay claves en el cliente.
+13. **Heurísticas sin LLM**: detección de señales por regex, agrupación por similitud de títulos, sustantivos de producto. Recall bajo pero transparente; todo lo generado así se marca `method: rules`.
