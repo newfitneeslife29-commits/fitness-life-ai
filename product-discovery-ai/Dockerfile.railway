@@ -1,0 +1,26 @@
+# Single-service image for a personal deployment (e.g. Railway): web + API + worker.
+# The browser only talks to the Next.js server; it proxies /api to the API on 127.0.0.1.
+FROM node:22-slim AS web
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ .
+ENV BACKEND_URL=http://127.0.0.1:8000
+RUN npm run build
+
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 NODE_ENV=production
+COPY --from=web /usr/local/bin/node /usr/local/bin/node
+WORKDIR /srv
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/alembic.ini .
+COPY backend/alembic ./alembic
+COPY backend/app ./app
+COPY --from=web /app/.next/standalone /web
+COPY --from=web /app/.next/static /web/.next/static
+COPY deploy/start.sh /start.sh
+RUN mkdir -p /srv/storage
+ENV STORAGE_LOCAL_DIR=/srv/storage
+EXPOSE 3000
+CMD ["/bin/bash", "/start.sh"]

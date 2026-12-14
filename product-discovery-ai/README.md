@@ -87,3 +87,9 @@ Los tests no llaman a ninguna API externa: usan fuentes de prueba claramente mar
 | `HF_API_KEY` (`KEY_ID:KEY_SECRET`; igual que la anterior) | Vídeos con Higgsfield (de pago) | Vídeo en estado *pendiente de credenciales* |
 
 También pueden añadirse por organización en **Integraciones** (se guardan cifradas).
+
+## Despliegue personal en un solo servicio (Railway u otro PaaS con Docker)
+
+`Dockerfile.railway` empaqueta web + API + worker en un contenedor (`deploy/start.sh`: migraciones, API y worker en `127.0.0.1`, web en `$PORT`). Necesita una base de datos PostgreSQL y estas variables:
+
+`DATABASE_URL` (se acepta `postgres://…`), `ENVIRONMENT=production`, `SECRETS_ENCRYPTION_KEY`, `COOKIE_SECURE=true`, `APP_BASE_URL` y `ALLOWED_ORIGINS` (la URL pública), `ALLOW_REGISTRATION=false` una vez creada tu cuenta. Monta un volumen en `/srv/storage` para conservar los vídeos.

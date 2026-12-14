@@ -36,6 +36,7 @@ Funcionalidad principal implementada y probada (60 tests backend, build y navega
 4. **APIs de anuncios (Meta/TikTok/Google Ads)**: planificadas; requieren apps aprobadas. Ahora los resultados se introducen a mano. Nunca se lanzarán campañas automáticamente.
 5. **Higgsfield sin créditos**: la cuenta probada no tiene créditos. Con BYOK cada organización conecta su propia clave de Higgsfield (y paga sus créditos) en Integraciones.
 6. Las invitaciones no envían email (copias el enlace); una persona con cuenta en otra organización no puede unirse a una segunda.
+8. **Despliegue personal**: `Dockerfile.railway` (un solo servicio) preparado pero **sin construir ni desplegar**: Docker Hub limita esta IP (429) y la cuenta de Railway tiene la prueba caducada ("select a plan"). Al activar un plan: crear proyecto + Postgres + servicio con `Dockerfile.railway`, variables del README, crear la cuenta y cerrar el registro.
 7. Mercados CA/GB/DE/AU: configuración aceptada; las fuentes y supuestos financieros están calibrados para EE. UU.
 
 ## Antes de producción
