@@ -91,7 +91,6 @@ def generate_concepts(project_id: str, body: GenerateConceptsIn, ctx: Ctx = Depe
     problem = db.get(Problem, cand.problem_id) if cand.problem_id else None
     ev = [e.excerpt for e in db.scalars(select(Evidence).where(Evidence.problem_id == cand.problem_id).limit(8))] if cand.problem_id else []
     llm = LLMClient(db, ctx.org_id, ctx.user_id)
-    llm.s = settings_for_org(db, ctx.org_id)
     try:
         items, engine = generate(llm, cand.name, problem.statement if problem else cand.solution_hypothesis, ev, p.product_facts or {},
                                  body.count, body.angles, body.audiences, body.use_llm)

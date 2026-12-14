@@ -62,7 +62,7 @@ def run_job(ctx: AgentContext) -> None:
             raise StopJob(JobStatus.WAITING_FOR_CREDENTIALS,
                           f"None of the selected sources ({', '.join(ctx.config.sources)}) has credentials configured.")
     if not ctx.llm and ctx.config.use_llm:
-        ctx.log("orchestrator", "LLM not configured: using deterministic rules (lower recall, fully transparent).", "warning")
+        ctx.log("orchestrator", "Claude is not connected for this organization (add your own Anthropic key in Integrations): using deterministic rules (lower recall, fully transparent).", "warning")
 
     ctx.set_phase("discovery", 0.02)
     queries = plan_queries(ctx)

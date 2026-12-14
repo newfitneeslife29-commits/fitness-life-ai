@@ -36,6 +36,10 @@ class Settings(BaseSettings):
 
     # --- LLM (Anthropic Claude) ---
     anthropic_api_key: str | None = None
+    # Bring-your-own-key: paid providers (Claude, Higgsfield) only use the credentials each
+    # organisation connects in Integrations. Set true only for a single-tenant/self-hosted
+    # install where the server owner pays for every organisation.
+    allow_server_paid_credentials: bool = False
     llm_model: str = "claude-opus-5-5"
     llm_effort: str = "low"  # low | medium | high ...
     llm_max_tokens: int = 8000

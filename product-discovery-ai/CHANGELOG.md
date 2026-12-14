@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+
+- **Claves propias por organización (BYOK)**: Claude y Higgsfield solo usan las claves que conecta cada organización en Integraciones; las claves del servidor se ignoran salvo `ALLOW_SERVER_PAID_CREDENTIALS=true`.
+- Avisos en el panel, en Nueva investigación y en Creative Studio cuando falta una clave de pago, con enlace a Integraciones.
+- Mensajes de error claros ("Claude/Higgsfield is not connected: add your own key in Integrations").
+- 3 tests nuevos (`test_byok.py`): claves del servidor ignoradas por defecto, claves de la organización usadas y aisladas, opción explícita del operador.
+
 ## 0.2.0 — 2026-12-14
 
 - Miembros e invitaciones: enlace de un solo uso (7 días, solo se guarda el hash), roles, expulsión con revocación de sesiones; registro por invitación aunque el registro público esté cerrado. Migración `0002`.

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, post } from "@/lib/api";
+import { ConnectYourKeys } from "@/components/byok";
 import { Button, Card, ErrorBox, Field, Note, PageTitle, inputCls } from "@/components/ui";
 
 const CATEGORIES = ["home organization", "kitchen", "cleaning", "pets", "car accessories", "fitness", "outdoor & camping",
@@ -96,6 +97,7 @@ export default function NewResearch() {
                 <input type="checkbox" checked={cfg.use_llm} onChange={(e) => setCfg({ ...cfg, use_llm: e.target.checked })} />
                 Use AI analysis (Claude) if connected
               </label>
+              {cfg.use_llm && <ConnectYourKeys only={["anthropic"]} compact />}
             </div>
           </Card>
           {sources && (

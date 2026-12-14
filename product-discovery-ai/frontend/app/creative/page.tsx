@@ -26,7 +26,7 @@ function Studio() {
     <>
       <PageTitle sub="Ad concepts, hooks and scripts grounded in the real problem evidence; video generation with explicit cost approval.">Creative Studio</PageTitle>
       <ErrorBox error={err || projects.error} />
-      {models.data && !models.data.configured && <div className="mb-4"><Note>Video generation is pending credentials: connect Higgsfield in <Link className="underline" href="/integrations">Integrations</Link>. Concepts and scripts work without it.</Note></div>}
+      {models.data && !models.data.configured && <div className="mb-4"><Note>Video generation needs your own Higgsfield API key (you pay Higgsfield directly): connect it in <Link className="underline" href="/integrations">Integrations</Link>. Concepts and scripts work without it.</Note></div>}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Creative projects" className="lg:col-span-2">
           {!projects.data?.length ? <Empty>No creative projects yet.</Empty> : (

@@ -45,7 +45,8 @@ class HiggsfieldProvider(VideoProvider):
     def __init__(self, credential: str | None = None, client: httpx.Client | None = None):
         s = get_settings()
         self.base = s.higgsfield_base_url.rstrip("/")
-        self._credential = credential if credential is not None else s.hf_api_key
+        # BYOK: the server key is a fallback only when the operator explicitly allows it.
+        self._credential = credential if credential is not None else (s.hf_api_key if s.allow_server_paid_credentials else None)
         self.client = client or httpx.Client(timeout=httpx.Timeout(30.0, connect=10.0))
 
     def configured(self) -> bool:
@@ -53,7 +54,7 @@ class HiggsfieldProvider(VideoProvider):
 
     def _headers(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         if not self.configured():
-            raise VideoProviderError("Higgsfield credentials not configured (HF_API_KEY='KEY_ID:KEY_SECRET')")
+            raise VideoProviderError("Higgsfield is not connected: add your own API key (KEY_ID and KEY_SECRET) in Integrations")
         return {"Authorization": f"Key {self._credential}", "Content-Type": "application/json", **(extra or {})}
 
     def models(self) -> list[dict[str, Any]]:

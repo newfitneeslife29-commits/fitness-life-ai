@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useApi } from "@/lib/hooks";
 import { dt, usd } from "@/lib/api";
+import { ConnectYourKeys } from "@/components/byok";
 import { Badge, Card, Empty, ErrorBox, Loading, PageTitle, Progress, Score, Stat, Table } from "@/components/ui";
 
 export default function Dashboard() {
@@ -15,6 +16,7 @@ export default function Dashboard() {
         actions={<Link href="/research/new" className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white">＋ New research</Link>}>
         Dashboard
       </PageTitle>
+      <div className="mb-4"><ConnectYourKeys /></div>
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
         <Stat label="Running jobs" value={(data.jobs.RUNNING || 0) + (data.jobs.QUEUED || 0)} href="/projects" />
         <Stat label="Promising" value={c.PROMISING || 0} href="/candidates?status=PROMISING" />

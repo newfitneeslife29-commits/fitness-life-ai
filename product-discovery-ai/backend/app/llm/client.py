@@ -68,7 +68,10 @@ class LLMClient:
     def __init__(self, db: Session, org_id: uuid.UUID, user_id: uuid.UUID | None = None, job: ResearchJob | None = None,
                  client: anthropic.Anthropic | None = None, recorder: Callable[..., None] | None = None,
                  pending_cost: Callable[[], float] | None = None):
-        self.s = get_settings()
+        # Organisation-scoped settings: under BYOK only the org's own Anthropic key is used.
+        from ..integrations import settings_for_org
+
+        self.s = settings_for_org(db, org_id) if client is None else get_settings()
         self.db, self.org_id, self.user_id, self.job = db, org_id, user_id, job
         self._client = client
         # When set (inside research tasks), usage is handed to the agent runtime, which writes it
@@ -83,7 +86,7 @@ class LLMClient:
     def client(self) -> anthropic.Anthropic:
         if self._client is None:
             if not self.s.anthropic_api_key:
-                raise LLMUnavailable("ANTHROPIC_API_KEY not configured")
+                raise LLMUnavailable("Claude is not connected: add your own Anthropic API key in Integrations")
             self._client = anthropic.Anthropic(api_key=self.s.anthropic_api_key, max_retries=2, timeout=120)
         return self._client
 

@@ -56,6 +56,9 @@ def settings_for_org(db: Session, org_id: uuid.UUID) -> Settings:
     """Server settings overlaid with the organisation's own credentials."""
     s = get_settings()
     update: dict[str, Any] = {}
+    if not s.allow_server_paid_credentials:
+        # BYOK: never spend the server's own paid keys on behalf of an organisation.
+        update.update({"anthropic_api_key": None, "hf_api_key": None})
     for provider, creds in org_credentials(db, org_id).items():
         spec = CATALOGUE.get(provider, {})
         for field, attr in spec.get("fields", {}).items():
@@ -69,6 +72,8 @@ def settings_for_org(db: Session, org_id: uuid.UUID) -> Settings:
 def env_configured(provider: str) -> bool:
     s = get_settings()
     spec = CATALOGUE[provider]
+    if spec.get("paid") and not s.allow_server_paid_credentials:
+        return False
     if spec.get("env"):
         return bool(getattr(s, spec["env"]))
     attrs = [a for a in spec["fields"].values() if a and a != "aliexpress_tracking_id"]

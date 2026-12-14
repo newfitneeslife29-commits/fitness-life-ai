@@ -75,13 +75,15 @@ Los tests no llaman a ninguna API externa: usan fuentes de prueba claramente mar
 
 ## Claves (todas opcionales)
 
+**Cada organización conecta sus propias claves (BYOK).** Los servicios de pago —Claude (Anthropic) y Higgsfield— solo funcionan con las claves que cada organización añade en **Integraciones** (se guardan cifradas y nunca vuelven al navegador). Así cada cliente paga directamente a su proveedor. Las variables `ANTHROPIC_API_KEY` y `HF_API_KEY` del servidor se **ignoran** salvo que pongas `ALLOW_SERVER_PAID_CREDENTIALS=true` (instalación de un solo cliente en la que el dueño del servidor paga por todos). Los límites de gasto y la aprobación previa siguen aplicándose también con claves propias.
+
 | Variable | Para qué | Sin ella |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Análisis con Claude (agrupar problemas, ideas, crítica, guiones) | Reglas deterministas, etiquetadas como tales |
+| `ANTHROPIC_API_KEY` (solo con `ALLOW_SERVER_PAID_CREDENTIALS=true`; si no, en Integraciones) | Análisis con Claude (agrupar problemas, ideas, crítica, guiones) | Reglas deterministas, etiquetadas como tales |
 | `STACKEXCHANGE_KEY` | Cuota de 300 → 10 000 peticiones/día | Cuota por IP (se agota en IPs compartidas) |
 | `REDDIT_CLIENT_ID/SECRET` | Conversaciones de consumidores | Se omite la fuente |
 | `EBAY_CLIENT_ID/SECRET`, `META_AD_LIBRARY_TOKEN` | Competencia | Competencia = *no evaluable* |
 | `ALIEXPRESS_*`, `CJ_API_KEY` | Ofertas de proveedores | Ofertas manuales; coste = tu máximo como cota superior |
-| `HF_API_KEY` (`KEY_ID:KEY_SECRET`) | Vídeos con Higgsfield (de pago) | Vídeo en estado *pendiente de credenciales* |
+| `HF_API_KEY` (`KEY_ID:KEY_SECRET`; igual que la anterior) | Vídeos con Higgsfield (de pago) | Vídeo en estado *pendiente de credenciales* |
 
 También pueden añadirse por organización en **Integraciones** (se guardan cifradas).

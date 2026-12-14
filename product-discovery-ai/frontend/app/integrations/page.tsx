@@ -15,6 +15,10 @@ export default function Integrations() {
     <>
       <PageTitle sub="Credentials are encrypted on the server and never sent back to the browser. A connection shows 'connected' only after a successful test.">Integrations</PageTitle>
       <ErrorBox error={err || error} />
+      <div className="mb-4 rounded-lg border border-line bg-panel p-3 text-sm text-muted">
+        <b className="text-fg">Bring your own keys.</b> Paid services (Claude, Higgsfield) run only with the API keys your organization connects here,
+        so usage is billed to your own provider account. Spending is still capped by your budgets in Settings, and nothing paid runs without your approval.
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         {data?.map((i) => (
           <Card key={i.provider} title={<span className="normal-case">{i.title}</span>} actions={<Badge>{i.status}</Badge>}>

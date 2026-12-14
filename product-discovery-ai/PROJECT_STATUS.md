@@ -5,7 +5,7 @@ Si retomas el trabajo, empieza por este archivo y por [TEST_REPORT.md](TEST_REPO
 
 ## Resumen
 
-Funcionalidad principal implementada y probada (57 tests backend, build y navegación del frontend, stack Docker completo). **No está lista para producción** hasta cerrar los puntos de la sección "Antes de producción".
+Funcionalidad principal implementada y probada (60 tests backend, build y navegación del frontend, stack Docker completo). **No está lista para producción** hasta cerrar los puntos de la sección "Antes de producción".
 
 ## Qué funciona (verificado)
 
@@ -23,17 +23,18 @@ Funcionalidad principal implementada y probada (57 tests backend, build y navega
 | Miembros: invitaciones (enlace de un solo uso, 7 días), roles, expulsar | ✅ tests + navegador |
 | Informe PDF por producto | ✅ tests + revisado |
 | Importación CSV de resultados (Meta/TikTok/Google, todo o nada) | ✅ tests |
+| Claves propias por organización (BYOK) para Claude y Higgsfield; avisos en la interfaz | ✅ tests + Playwright |
 | Frontend: 17 rutas, claro/oscuro, responsive | ✅ build + Playwright |
 | Docker Compose (db, redis, api, worker, web) | ✅ arrancado y health OK |
 | CI GitHub Actions | ✅ ejecutado en GitHub: success (run 49393853433) |
 
 ## Pendiente / limitaciones conocidas
 
-1. **Claude sin probar en vivo**: no hay `ANTHROPIC_API_KEY`. Este entorno no permite guardar claves de Anthropic como secreto de red; hay que añadirla como variable de entorno `ANTHROPIC_API_KEY` en la configuración del entorno cloud (o en Integraciones de la app desplegada). Luego: Integraciones → "Test connection" → lanzar un trabajo `standard`.
+1. **Claude sin probar en vivo**: ninguna organización ha conectado una clave de Anthropic. Con BYOK (por defecto) cada organización la añade en **Integraciones → Claude → Save → Test connection** y luego lanza un trabajo `standard`. Las claves del servidor solo se usan con `ALLOW_SERVER_PAID_CREDENTIALS=true`.
 2. **Fuentes con credenciales sin probar**: Reddit, eBay, AliExpress, CJ, Meta Ad Library (implementadas según documentación oficial; sin credenciales no se pueden verificar). Sin eBay/Meta la competencia queda *no evaluable*; sin AliExpress/CJ no hay ofertas automáticas (se pueden añadir manualmente).
 3. **Cuotas por IP**: Stack Exchange (sin clave) y Wikimedia limitan la IP compartida de este entorno. Con `STACKEXCHANGE_KEY` y una IP propia se resuelve.
 4. **APIs de anuncios (Meta/TikTok/Google Ads)**: planificadas; requieren apps aprobadas. Ahora los resultados se introducen a mano. Nunca se lanzarán campañas automáticamente.
-5. **Higgsfield sin créditos**: recarga la cuenta para generar vídeos reales.
+5. **Higgsfield sin créditos**: la cuenta probada no tiene créditos. Con BYOK cada organización conecta su propia clave de Higgsfield (y paga sus créditos) en Integraciones.
 6. Las invitaciones no envían email (copias el enlace); una persona con cuenta en otra organización no puede unirse a una segunda.
 7. Mercados CA/GB/DE/AU: configuración aceptada; las fuentes y supuestos financieros están calibrados para EE. UU.
 
@@ -48,7 +49,7 @@ Funcionalidad principal implementada y probada (57 tests backend, build y navega
 
 ```bash
 cd product-discovery-ai/backend && . .venv/bin/activate   # o recrear: pip install -r requirements-dev.txt
-python -m pytest -q                                        # debe dar 51 passed
+python -m pytest -q                                        # debe dar 60 passed
 uvicorn app.main:app --port 8000 & python -m app.worker &
 cd ../frontend && npm run dev
 ```

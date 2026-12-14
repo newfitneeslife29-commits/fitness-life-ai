@@ -22,7 +22,8 @@ MAX_POLLS = 400
 
 
 def provider_for(db: Session, org_id: uuid.UUID, name: str = "higgsfield"):
-    """Org-level credentials (encrypted in DB) take precedence over the server env var."""
+    """Org-level credentials (encrypted in DB). The server env key is used only when
+    ALLOW_SERVER_PAID_CREDENTIALS is enabled (bring-your-own-key by default)."""
     integ = db.scalar(select(Integration).where(Integration.organization_id == org_id, Integration.provider == name))
     cred = None
     if integ and integ.encrypted_credentials:
