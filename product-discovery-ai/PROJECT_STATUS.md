@@ -22,7 +22,7 @@ Funcionalidad principal implementada y probada (51 tests backend, build y navega
 | Higgsfield: credenciales reales verificadas con `/estimate` (gratis); ciclo completo probado con HTTP simulado | ✅ / ⚠️ no se ha generado un vídeo real (cuesta dinero, requiere tu aprobación en la UI) |
 | Frontend: 17 rutas, claro/oscuro, responsive | ✅ build + Playwright |
 | Docker Compose (db, redis, api, worker, web) | ✅ arrancado y health OK |
-| CI GitHub Actions | ✅ creado, ⚠️ aún no visto en ejecución en GitHub |
+| CI GitHub Actions | ✅ ejecutado en GitHub: success (run 49393853433) |
 
 ## Pendiente / limitaciones conocidas
 
@@ -39,7 +39,7 @@ Funcionalidad principal implementada y probada (51 tests backend, build y navega
 - `ENVIRONMENT=production`, `SECRETS_ENCRYPTION_KEY` (obligatoria, el arranque falla sin ella), `COOKIE_SECURE=true`, HTTPS delante, `HTTP_USER_AGENT` con tu URL/email de contacto, `ALLOW_REGISTRATION` según convenga.
 - Backups de PostgreSQL y almacenamiento S3 para vídeos (`STORAGE_BACKEND=s3`).
 - Revisar términos de cada API con tu cuenta y uso comercial.
-- Ver la CI pasar en GitHub.
+- Mantener la CI en verde.
 
 ## Cómo continuar
 
