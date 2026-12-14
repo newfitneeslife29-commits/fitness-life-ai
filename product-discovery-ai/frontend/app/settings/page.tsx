@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useApi } from "@/lib/hooks";
 import { del, dt, post, put } from "@/lib/api";
 import { Button, Card, ErrorBox, Field, Loading, Note, PageTitle, Table, inputCls } from "@/components/ui";
+import { Members } from "@/components/members";
 
 export default function Settings() {
   const s = useApi<any>("/settings");
@@ -41,6 +42,7 @@ export default function Settings() {
             <Button onClick={() => run(async () => { await post("/auth/change-password", pw); setPw({ current_password: "", new_password: "" }); }, "Password changed")}>Change password</Button>
           </div>
         </Card>
+        <Members role={s.data.role} />
         <Card title="Active sessions" className="lg:col-span-2">
           <Table head={["Created", "Expires", "IP", "Device", ""]}>
             {sessions.data?.map((x: any) => (

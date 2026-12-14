@@ -5,7 +5,7 @@ Si retomas el trabajo, empieza por este archivo y por [TEST_REPORT.md](TEST_REPO
 
 ## Resumen
 
-Funcionalidad principal implementada y probada (51 tests backend, build y navegación del frontend, stack Docker completo). **No está lista para producción** hasta cerrar los puntos de la sección "Antes de producción".
+Funcionalidad principal implementada y probada (57 tests backend, build y navegación del frontend, stack Docker completo). **No está lista para producción** hasta cerrar los puntos de la sección "Antes de producción".
 
 ## Qué funciona (verificado)
 
@@ -19,19 +19,22 @@ Funcionalidad principal implementada y probada (51 tests backend, build y navega
 | Experimentos → VALIDATED/SCALABLE solo con datos | ✅ tests |
 | Analítica de anuncios (entrada manual) con etiquetas por muestra | ✅ tests |
 | Creative Studio (plantillas) + cumplimiento | ✅ tests |
-| Higgsfield: credenciales reales verificadas con `/estimate` (gratis); ciclo completo probado con HTTP simulado | ✅ / ⚠️ no se ha generado un vídeo real (cuesta dinero, requiere tu aprobación en la UI) |
+| Higgsfield: credenciales verificadas; estimación real ($0.28) y envío real con tu autorización | ⚠️ **la cuenta de Higgsfield no tiene créditos** (`403 not_enough_credits`): no se generó ni cobró nada; el vídeo de prueba queda "failed" y se reintenta con "New variant" al recargar |
+| Miembros: invitaciones (enlace de un solo uso, 7 días), roles, expulsar | ✅ tests + navegador |
+| Informe PDF por producto | ✅ tests + revisado |
+| Importación CSV de resultados (Meta/TikTok/Google, todo o nada) | ✅ tests |
 | Frontend: 17 rutas, claro/oscuro, responsive | ✅ build + Playwright |
 | Docker Compose (db, redis, api, worker, web) | ✅ arrancado y health OK |
 | CI GitHub Actions | ✅ ejecutado en GitHub: success (run 49393853433) |
 
 ## Pendiente / limitaciones conocidas
 
-1. **Claude sin probar en vivo**: no hay `ANTHROPIC_API_KEY`. Con clave, la extracción de problemas e ideas mejora mucho (ahora: reglas, pocos candidatos). Primer paso al retomarlo: añadir la clave en Integraciones → "Test connection" → lanzar un trabajo `standard`.
+1. **Claude sin probar en vivo**: no hay `ANTHROPIC_API_KEY`. Este entorno no permite guardar claves de Anthropic como secreto de red; hay que añadirla como variable de entorno `ANTHROPIC_API_KEY` en la configuración del entorno cloud (o en Integraciones de la app desplegada). Luego: Integraciones → "Test connection" → lanzar un trabajo `standard`.
 2. **Fuentes con credenciales sin probar**: Reddit, eBay, AliExpress, CJ, Meta Ad Library (implementadas según documentación oficial; sin credenciales no se pueden verificar). Sin eBay/Meta la competencia queda *no evaluable*; sin AliExpress/CJ no hay ofertas automáticas (se pueden añadir manualmente).
 3. **Cuotas por IP**: Stack Exchange (sin clave) y Wikimedia limitan la IP compartida de este entorno. Con `STACKEXCHANGE_KEY` y una IP propia se resuelve.
 4. **APIs de anuncios (Meta/TikTok/Google Ads)**: planificadas; requieren apps aprobadas. Ahora los resultados se introducen a mano. Nunca se lanzarán campañas automáticamente.
-5. **Informe PDF**: el informe de 20 secciones existe como JSON (`/api/candidates/{id}/report`) y en la UI; falta exportación PDF.
-6. **Gestión de miembros** de la organización (invitar usuarios) no tiene UI/endpoint todavía; roles ya soportados en el modelo.
+5. **Higgsfield sin créditos**: recarga la cuenta para generar vídeos reales.
+6. Las invitaciones no envían email (copias el enlace); una persona con cuenta en otra organización no puede unirse a una segunda.
 7. Mercados CA/GB/DE/AU: configuración aceptada; las fuentes y supuestos financieros están calibrados para EE. UU.
 
 ## Antes de producción

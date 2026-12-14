@@ -73,6 +73,16 @@ class RegisterIn(BaseModel):
     password: str = Field(min_length=10, max_length=200)
     name: str = Field("", max_length=200)
     organization_name: str = Field("", max_length=200)
+    invite_token: str | None = Field(None, max_length=200, description="Join an existing organization instead of creating one")
+
+
+class InviteIn(BaseModel):
+    email: EmailStr
+    role: Literal["admin", "member", "viewer"] = "member"
+
+
+class MemberRoleIn(BaseModel):
+    role: Literal["admin", "member", "viewer"]
 
 
 class LoginIn(BaseModel):
@@ -276,6 +286,14 @@ class MetricIn(BaseModel):
         if imp is not None and v > imp:
             raise ValueError("clicks cannot exceed impressions")
         return v
+
+
+class MetricsImportIn(BaseModel):
+    candidate_id: uuid.UUID
+    experiment_id: uuid.UUID | None = None
+    concept_id: uuid.UUID | None = None
+    channel: Literal["meta", "tiktok", "google", "other"]
+    csv: str = Field(min_length=1, max_length=2_000_000, description="CSV exported from the ad platform (or our template)")
 
 
 class IntegrationCredentialsIn(BaseModel):

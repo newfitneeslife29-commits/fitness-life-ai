@@ -191,3 +191,14 @@ def candidate_report(candidate_id: str, ctx: Ctx = Depends(get_ctx), db: Session
         "disclaimer": "Desk research and estimates. Not a guarantee of sales." if d["status"] not in ("VALIDATED", "SCALABLE")
         else "Validated by real experiment data; keep monitoring.",
     }
+
+
+@router.get("/{candidate_id}/report.pdf")
+def candidate_report_pdf(candidate_id: str, ctx: Ctx = Depends(get_ctx), db: Session = Depends(get_db)):
+    from fastapi.responses import Response
+
+    from ..services.pdf import render_report
+
+    data = render_report(candidate_report(candidate_id, ctx, db))
+    return Response(data, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="opportunity-{candidate_id[:8]}.pdf"'})

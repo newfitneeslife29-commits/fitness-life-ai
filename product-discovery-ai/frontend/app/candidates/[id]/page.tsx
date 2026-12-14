@@ -36,7 +36,8 @@ export default function CandidatePage({ params }: { params: Promise<{ id: string
       <PageTitle sub={<>{c.category} · origin: {c.origin} · <Link className="text-accent" href={`/jobs/${c.job_id}`}>research job</Link></>}
         actions={<div className="flex gap-2">
           <Button variant="ghost" onClick={() => run(() => patch(`/candidates/${id}`, { favorite: !c.favorite }))}>{c.favorite ? "★ Favorite" : "☆ Favorite"}</Button>
-          <a className="rounded-lg border border-line px-3 py-1.5 text-sm" href={`/api/candidates/${id}/report`} target="_blank" rel="noreferrer">Report JSON</a>
+          <a className="rounded-lg border border-line px-3 py-1.5 text-sm" href={`/api/candidates/${id}/report.pdf`}>Report PDF</a>
+          <a className="rounded-lg border border-line px-3 py-1.5 text-sm" href={`/api/candidates/${id}/report`} target="_blank" rel="noreferrer">JSON</a>
           <Link className="rounded-lg border border-line px-3 py-1.5 text-sm" href={`/creative?candidate=${id}`}>Creative Studio</Link>
         </div>}>
         {c.name} <Badge>{c.status}</Badge>

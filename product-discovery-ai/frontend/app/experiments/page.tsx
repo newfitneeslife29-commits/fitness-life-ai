@@ -34,6 +34,8 @@ export default function Experiments() {
   const [fail, setFail] = useState<Crit[]>([{ metric: "ctr", op: "<", value: 0.008 }]);
   const [m, setM] = useState<any>({ experiment_id: "", channel: "meta", day: new Date().toISOString().slice(0, 10), impressions: 0, clicks: 0, add_to_carts: 0, purchases: 0, spend: 0, revenue: 0, cogs: 0, audience: "" });
   const [evals, setEvals] = useState<Record<string, any>>({});
+  const [imp, setImp] = useState({ experiment_id: "", channel: "meta", csv: "" });
+  const [impMsg, setImpMsg] = useState<string | null>(null);
   if (exps.loading) return <Loading />;
   const names = Object.fromEntries((cands.data || []).map((c) => [c.id, c.name]));
   const run = async (fn: () => Promise<unknown>) => { setErr(null); try { await fn(); await exps.reload(); } catch (e) { setErr((e as Error).message); } };
@@ -81,6 +83,21 @@ export default function Experiments() {
               const e = exps.data!.find((x) => x.id === m.experiment_id)!;
               await post("/metrics", { ...m, candidate_id: e.candidate_id });
             })}>Save results</Button></div>
+          </Card>
+          <Card title="Import a CSV export (Meta, TikTok, Google Ads)">
+            <p className="mb-2 text-xs text-muted">Daily breakdown export. Recognised columns include Reporting starts/Day/Date, Impressions, Link clicks/Clicks, Purchases/Conversions, Amount spent/Cost, conversion value, Ad set name. Nothing is saved if any row is invalid.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Experiment"><select className={inputCls} value={imp.experiment_id} onChange={(e) => setImp({ ...imp, experiment_id: e.target.value })}><option value="">Select…</option>{exps.data?.filter((e) => e.status === "running").map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field>
+              <Field label="Channel"><select className={inputCls} value={imp.channel} onChange={(e) => setImp({ ...imp, channel: e.target.value })}>{["meta", "tiktok", "google", "other"].map((c) => <option key={c}>{c}</option>)}</select></Field>
+            </div>
+            <input className="my-2 block text-sm" type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setImp({ ...imp, csv: await f.text() }); }} />
+            {impMsg && <p className="mb-2 text-sm text-emerald-600">{impMsg}</p>}
+            <Button disabled={!imp.experiment_id || !imp.csv} onClick={() => run(async () => {
+              setImpMsg(null);
+              const e = exps.data!.find((x) => x.id === imp.experiment_id)!;
+              const r = await post("/metrics/import", { ...imp, candidate_id: e.candidate_id });
+              setImpMsg(`Imported ${r.imported} rows.`);
+            })}>Import</Button>
           </Card>
         </div>
         <Card title="Design a new experiment">

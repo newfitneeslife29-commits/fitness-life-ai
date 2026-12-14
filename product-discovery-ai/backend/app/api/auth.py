@@ -11,7 +11,7 @@ from ..audit import audit
 from ..config import get_settings
 from ..db import get_db
 from ..deps import SESSION_COOKIE, Ctx, client_ip, get_ctx
-from ..models import AuthSession, Membership, Organization, Role, User
+from ..models import AuthSession, Invitation, Membership, Organization, Role, User
 from ..ratelimit import limiter
 from ..schemas import ChangePasswordIn, LoginIn, MeOut, RegisterIn
 from ..security import hash_password, hash_token, new_session_token, password_problems, verify_password
@@ -38,7 +38,14 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
     if not limiter.hit(f"register:{client_ip(request)}", 10, 3600):
         raise HTTPException(429, "Too many sign-ups from this address")
     first_user = (db.scalar(select(func.count()).select_from(User)) or 0) == 0
-    if not s.allow_registration and not first_user:
+    invite = None
+    if body.invite_token:
+        invite = db.scalar(select(Invitation).where(Invitation.token_hash == hash_token(body.invite_token)).with_for_update())
+        now = datetime.now(timezone.utc)
+        if (invite is None or invite.accepted_at or invite.revoked_at or invite.expires_at <= now
+                or invite.email.lower() != body.email.lower()):
+            raise HTTPException(400, "Invitation is invalid, expired or for another email")
+    if not s.allow_registration and not first_user and invite is None:
         raise HTTPException(403, "Registration is closed")
     problems = password_problems(body.password)
     if problems:
@@ -47,12 +54,20 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(409, "An account with this email already exists")
     user = User(email=email, name=body.name or email.split("@")[0], password_hash=hash_password(body.password))
-    org = Organization(name=body.organization_name or f"{user.name}'s workspace", daily_budget_usd=s.org_daily_budget_usd)
-    db.add_all([user, org])
+    db.add(user)
+    if invite is not None:
+        org_id, role = invite.organization_id, invite.role
+        invite.accepted_at = datetime.now(timezone.utc)
+    else:
+        org = Organization(name=body.organization_name or f"{user.name}'s workspace", daily_budget_usd=s.org_daily_budget_usd)
+        db.add(org)
+        db.flush()
+        org_id, role = org.id, Role.owner
     db.flush()
-    db.add(Membership(user_id=user.id, organization_id=org.id, role=Role.owner))
-    token = _start_session(db, response, user, org.id, request)
-    audit(db, "auth.register", org_id=org.id, user_id=user.id, ip=client_ip(request))
+    db.add(Membership(user_id=user.id, organization_id=org_id, role=role))
+    token = _start_session(db, response, user, org_id, request)
+    audit(db, "auth.register", org_id=org_id, user_id=user.id, ip=client_ip(request),
+          details={"via_invitation": True, "role": role.value} if invite else None)
     db.commit()
     return _token_body(request, token)
 

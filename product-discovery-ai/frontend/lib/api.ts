@@ -11,6 +11,10 @@ function detail(body: unknown): string {
   if (!body || typeof body !== "object") return "Request failed";
   const d = (body as { detail?: unknown }).detail;
   if (typeof d === "string") return d;
+  if (d && typeof d === "object" && "message" in d) {
+    const o = d as { message: string; errors?: { row: number; error: string }[] };
+    return o.message + (o.errors?.length ? " " + o.errors.map((e) => `Row ${e.row}: ${e.error}`).join("; ") : "");
+  }
   if (Array.isArray(d))
     return d.map((e: { loc?: unknown[]; msg?: string }) => `${(e.loc || []).slice(1).join(".")}: ${e.msg}`).join("; ");
   return "Request failed";

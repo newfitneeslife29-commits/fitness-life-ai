@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-14
+
+- Miembros e invitaciones: enlace de un solo uso (7 días, solo se guarda el hash), roles, expulsión con revocación de sesiones; registro por invitación aunque el registro público esté cerrado. Migración `0002`.
+- Informe de oportunidad en PDF (`/api/candidates/{id}/report.pdf`).
+- Importación CSV de resultados de campañas (alias de columnas de Meta, TikTok y Google Ads; todo o nada).
+- Prueba real de Higgsfield: la cuenta no tiene créditos; manejo correcto sin cargo.
+
 ## 0.1.0 — 2026-12-14
 
 Primera versión funcional.

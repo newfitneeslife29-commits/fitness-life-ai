@@ -13,7 +13,7 @@ from ..deps import Ctx, get_ctx, get_owned
 from ..models import (
     CampaignMetric, CandidateStatus, CreativeConcept, Experiment, ExperimentResult, ExperimentStatus, ProductCandidate, ProductDecision,
 )
-from ..schemas import ExperimentIn, MetricIn
+from ..schemas import ExperimentIn, MetricIn, MetricsImportIn
 from ..services.analytics import aggregate, evaluate_experiment, label_creatives
 
 router = APIRouter(prefix="/api", tags=["experiments"])
@@ -119,6 +119,84 @@ def add_metrics(body: MetricIn, ctx: Ctx = Depends(get_ctx), db: Session = Depen
     db.add(m)
     db.commit()
     return {"id": str(m.id)}
+
+
+# Header aliases seen in Meta Ads Manager, TikTok Ads Manager and Google Ads exports (lower-cased).
+_ALIASES = {
+    "day": ["day", "date", "reporting starts", "by day", "stat time day"],
+    "impressions": ["impressions", "impr.", "impr"],
+    "clicks": ["clicks", "link clicks", "clicks (all)", "clicks (destination)"],
+    "add_to_carts": ["add_to_carts", "adds to cart", "add to cart", "website adds to cart"],
+    "purchases": ["purchases", "website purchases", "complete payment", "conversions"],
+    "spend": ["spend", "amount spent (usd)", "amount spent", "cost", "total cost"],
+    "revenue": ["revenue", "purchases conversion value", "website purchases conversion value", "conv. value", "total complete payment value"],
+    "cogs": ["cogs"], "refunds": ["refunds"], "audience": ["audience", "ad set name", "ad group name", "ad group"],
+}
+
+
+def _num(v: str) -> float:
+    v = (v or "").strip().replace("$", "").replace(",", "").replace("%", "")
+    return float(v) if v not in ("", "-", "--") else 0.0
+
+
+@router.post("/metrics/import", status_code=201)
+def import_metrics(body: MetricsImportIn, ctx: Ctx = Depends(get_ctx), db: Session = Depends(get_db)):
+    """All-or-nothing CSV import. Every row is validated like a manual entry; nothing is saved if any row fails."""
+    import csv
+    import io
+    from datetime import date
+
+    from pydantic import ValidationError
+
+    ctx.can_write()
+    cand = get_owned(db, ProductCandidate, body.candidate_id, ctx)
+    if body.experiment_id and get_owned(db, Experiment, body.experiment_id, ctx).candidate_id != cand.id:
+        raise HTTPException(422, "experiment belongs to another candidate")
+    if body.concept_id:
+        get_owned(db, CreativeConcept, body.concept_id, ctx)
+    text = body.csv.lstrip("\ufeff")
+    try:
+        dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
+    except csv.Error:
+        dialect = csv.excel
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+    headers = {h.strip().lower(): h for h in (reader.fieldnames or [])}
+    colmap = {field: next((headers[a] for a in aliases if a in headers), None) for field, aliases in _ALIASES.items()}
+    missing = [f for f in ("day", "impressions", "clicks", "spend") if not colmap[f]]
+    if missing:
+        raise HTTPException(422, f"CSV is missing columns: {', '.join(missing)}. Found: {', '.join(reader.fieldnames or [])}")
+    rows, errors = [], []
+    for n, raw in enumerate(reader, start=2):
+        if not any((v or "").strip() for v in raw.values()):
+            continue
+        if (raw.get(colmap["day"]) or "").strip().lower().startswith("total"):
+            continue  # summary rows in platform exports
+        try:
+            day = date.fromisoformat((raw[colmap["day"]] or "").strip()[:10])
+            data = {f: _num(raw.get(c, "")) for f, c in colmap.items() if c and f not in ("day", "audience")}
+            for k in ("impressions", "clicks", "add_to_carts", "purchases"):
+                if k in data:
+                    if data[k] != int(data[k]):
+                        raise ValueError(f"{k} must be a whole number")
+                    data[k] = int(data[k])
+            m = MetricIn(candidate_id=cand.id, experiment_id=body.experiment_id, concept_id=body.concept_id, channel=body.channel,
+                         audience=(raw.get(colmap["audience"]) or "")[:200] if colmap["audience"] else "", day=day, **data)
+            rows.append(m)
+        except (ValueError, ValidationError) as e:
+            msg = e.errors(include_url=False)[0]["msg"] if isinstance(e, ValidationError) else str(e)
+            errors.append({"row": n, "error": msg[:200]})
+        if len(rows) + len(errors) > 5000:
+            raise HTTPException(422, "Too many rows (max 5000 per import)")
+    if errors:
+        raise HTTPException(422, {"message": "Nothing was imported. Fix these rows and retry.", "errors": errors[:50]})
+    if not rows:
+        raise HTTPException(422, "No data rows found")
+    for m in rows:
+        db.add(CampaignMetric(organization_id=ctx.org_id, source=f"csv:{body.channel}", **m.model_dump()))
+    audit(db, "metrics.imported", org_id=ctx.org_id, user_id=ctx.user_id, entity_type="candidate", entity_id=cand.id,
+          details={"rows": len(rows), "channel": body.channel}, ip=ctx.ip)
+    db.commit()
+    return {"imported": len(rows), "columns_used": {k: v for k, v in colmap.items() if v}}
 
 
 @router.get("/analytics")

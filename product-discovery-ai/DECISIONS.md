@@ -15,3 +15,6 @@ Formato: decisión — motivo — consecuencias.
 11. **Autenticación** por sesiones opacas (hash SHA-256 en BD) en cookie HttpOnly SameSite=Lax + cabecera `X-Requested-With: pdai` obligatoria en escrituras. El token solo se devuelve en JSON a clientes que lo piden (`X-Client: api`).
 12. **Frontend con proxy** (`next.config.ts` rewrites): el navegador solo habla con su propio origen, la cookie es first-party y no hay claves en el cliente.
 13. **Heurísticas sin LLM**: detección de señales por regex, agrupación por similitud de títulos, sustantivos de producto. Recall bajo pero transparente; todo lo generado así se marca `method: rules`.
+14. **Invitaciones por enlace, sin email.** Evita depender de un proveedor de correo; el token (aleatorio, 7 días, un uso, ligado al email) se muestra una sola vez y solo se guarda su hash. Cuentas en varias organizaciones: no soportado aún (409 explícito).
+15. **PDF con fuentes integradas de fpdf2.** Sin ficheros de fuentes ni red; el texto se pliega a Latin-1 (—→-, ≠→!=). Suficiente para informes en inglés/español.
+16. **Importación CSV todo-o-nada.** Una fila inválida cancela la importación y se listan los errores por fila, para no mezclar datos parciales en las decisiones.

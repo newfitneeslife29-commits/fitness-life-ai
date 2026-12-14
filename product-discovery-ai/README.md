@@ -12,7 +12,9 @@ Plataforma SaaS que investiga mercados (EE. UU. primero; CA, GB, DE, AU preparad
 4. **Estados**: DISCOVERED, RESEARCHING, PROMISING, INCONCLUSIVE, REJECTED. **VALIDATED/SCALABLE solo se alcanzan con experimentos reales** que cumplen criterios fijados de antemano y una muestra mínima.
 5. **Finanzas** completas: COGS, aranceles, comisiones, devoluciones, contracargos, CPA, costes fijos; margen de contribución, CPA máximo, ROAS de equilibrio, 3 escenarios. El margen bruto nunca se presenta como beneficio.
 6. **Creative Studio**: conceptos, hooks y guiones distintos (12 ángulos), comprobación de cumplimiento (sin claims médicos, testimonios inventados, antes/después, urgencia falsa…). **Vídeo con Higgsfield** (API oficial): estimación gratuita → aprobación explícita → generación → descarga.
-7. **Experimentos y analítica** de anuncios (entrada manual; las APIs de Meta/TikTok/Google Ads están planificadas) con etiquetas que exigen muestra: *inconclusive*, *hypothesis*, *promising*, *provisional winner*, *data-backed winner*.
+7. **Experimentos y analítica** de anuncios (entrada manual o importación CSV de Meta/TikTok/Google; las APIs de Meta/TikTok/Google Ads están planificadas) con etiquetas que exigen muestra: *inconclusive*, *hypothesis*, *promising*, *provisional winner*, *data-backed winner*.
+
+8. **Equipo**: invitaciones por enlace y roles. **Informe PDF** por producto.
 
 ## Seguridad y control de gasto
 

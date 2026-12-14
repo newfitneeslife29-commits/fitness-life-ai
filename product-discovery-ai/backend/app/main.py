@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import auth, candidates, creative, experiments, platform, research
+from .api import auth, candidates, creative, experiments, members, platform, research
 from .config import get_settings
 from .security import RedactingFilter
 
@@ -56,5 +56,5 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal error. It has been logged."})
 
 
-for r in (auth.router, research.router, candidates.router, creative.router, experiments.router, platform.router):
+for r in (auth.router, research.router, candidates.router, creative.router, experiments.router, members.router, platform.router):
     app.include_router(r)
