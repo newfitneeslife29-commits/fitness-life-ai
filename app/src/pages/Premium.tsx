@@ -5,12 +5,13 @@ import { Capacitor } from '@capacitor/core';
 import { toast } from '../components/feedback';
 import { deviceStores } from '../components/GetTheApp';
 import PremiumArt from '../components/PremiumArt';
+import { PromoCard } from '../components/PromoCard';
 import { CrownIcon } from '../components/PremiumIcons';
 import { Section } from '../components/ui';
 import { getLang, t } from '../i18n';
 import { refreshUsage } from '../lib/ai';
 import { fmtDate } from '../lib/format';
-import { ANNUAL_SAVING, fallbackPlan, firstPlan, getOffer, LEGAL_URL, PREMIUM_AI_USES, premiumAvailable, refreshPremium, restorePremium, usePremiumActive, type Offer, type PlanId } from '../lib/premium';
+import { ANNUAL_SAVING, fallbackPlan, firstPlan, getOffer, LEGAL_URL, PREMIUM_AI_USES, premiumAvailable, refreshPremium, restorePremium, usePremiumActive, usePremiumPaid, type Offer, type PlanId } from '../lib/premium';
 import { useStore } from '../store/store';
 
 // Section anchors of public/legal.html in each language.
@@ -87,6 +88,10 @@ export default function Premium() {
     const appOnly = !available && !Capacitor.isNativePlatform();
     // Premium per the store, or per the AI server (bought on another device).
     const active = usePremiumActive();
+    // Free promotion, not paid: no plans to buy (the paywall stays hidden),
+    // only the promotion's message; whoever pays keeps their usual card.
+    const paid = usePremiumPaid();
+    const promoOnly = active && !paid;
     // Store prices once loaded; until then (or if a plan is missing there) the USD defaults.
     const plans = offer?.length ? offer : PLAN_IDS.map(fallbackPlan);
     const plan = plans.find(p => p.id === planId) ?? plans[0];
@@ -151,7 +156,9 @@ export default function Premium() {
                 </div>
             </Section>
 
-            {active && (
+            {promoOnly && <Section><PromoCard /></Section>}
+
+            {active && !promoOnly && (
                 <Section>
                     <div className="card border-brand/40 bg-brand-soft p-4">
                         <p className="flex items-center gap-2 font-semibold text-brand-strong"><CrownIcon size={20} /> {t('premium.active')}</p>
@@ -259,7 +266,7 @@ export default function Premium() {
                         {busy === 'restore' ? t('premium.restoring') : t('premium.restore')}
                     </button>
                 )}
-                <p className="text-[11px] leading-relaxed text-white/40">{t(`premium.legal.${plan.id}`, { price: plan.price })}</p>
+                {!promoOnly && <p className="text-[11px] leading-relaxed text-white/40">{t(`premium.legal.${plan.id}`, { price: plan.price })}</p>}
                 <p className="mt-2 flex gap-4 text-xs">
                     <a href={`${LEGAL_URL}#${termsAnchor}`} target="_blank" rel="noopener noreferrer" className="text-white/60 underline">{t('premium.terms')}</a>
                     <a href={`${LEGAL_URL}#${privacyAnchor}`} target="_blank" rel="noopener noreferrer" className="text-white/60 underline">{t('premium.privacy')}</a>

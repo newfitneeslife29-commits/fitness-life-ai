@@ -77,6 +77,7 @@ import { showFemaleDemos } from './data/motion';
 import { ChallengeShareSheet, useChallengeShareOpen } from './components/ChallengeShare';
 import { FeaturedInvite, shouldInviteFeatured } from './components/FeaturedChallenge';
 import { takeTrialOffer } from './lib/premium';
+import { refreshPromo } from './lib/promo';
 
 const TABS = [
     { to: '/', label: () => t('nav.today'), icon: House },
@@ -216,6 +217,13 @@ export default function App() {
         mark();
         document.addEventListener('visibilitychange', mark);
         return () => document.removeEventListener('visibilitychange', mark);
+    }, []);
+    // Free Premium promotion: its end date comes from the server (promo.ts).
+    useEffect(() => {
+        const check = () => { if (document.visibilityState === 'visible') void refreshPromo(); };
+        check();
+        document.addEventListener('visibilitychange', check);
+        return () => document.removeEventListener('visibilitychange', check);
     }, []);
     // A workout left open for hours (phone in the pocket, app forgotten) is
     // closed on its own, so its clock doesn't keep running for days.

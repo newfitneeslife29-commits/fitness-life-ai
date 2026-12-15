@@ -875,6 +875,8 @@ export const ja: Dict = {
     'premium.soon': "iPhone または Android の Fitness Life アプリから登録してください。同じアカウントなら、Premium はこのウェブ版でも使えます。",
     'home.premium': "AIトレーナーと栄養 · 月額{monthly}または年額{annual}",
     'premium.active': "Premium有効",
+    'promo.title': "{date}までPremiumが無料、カード不要",
+    'promo.text': "Premiumのすべての機能が使えます。登録もカードも不要です。",
     'premium.renews': "{date}に更新",
     'premium.endsOn': "{date}まで有効",
     'premium.noExpiry': "終了日なし",

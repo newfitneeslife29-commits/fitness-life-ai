@@ -151,6 +151,7 @@ const newPhone = async (browser: Browser, lang: Lang, state: State | null, devic
         localStorage.setItem('fitness-life:ai-consent', '1');
         localStorage.setItem('fitness-life:workout-view', 'guided');
         localStorage.setItem('fitness-life:featured-invite:reto21', '1');
+        localStorage.setItem('fitness-life:premium-free-until', 'none');
         if (s && !localStorage.getItem('fitness-life:seeded')) {
             localStorage.setItem('fitness-life:v1', s);
             localStorage.setItem('fitness-life:seeded', '1');

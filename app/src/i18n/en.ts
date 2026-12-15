@@ -875,6 +875,8 @@ export const en: Dict = {
     'premium.soon': "Subscribe in the Fitness Life app for iPhone or Android. With the same account, your Premium works here on the web too.",
     'home.premium': "AI trainer and nutrition · {monthly}/month or {annual}/year",
     'premium.active': 'Premium active',
+    'promo.title': "Premium free until {date}, no card needed",
+    'promo.text': "Every Premium feature is unlocked. No subscription, no card.",
     'premium.renews': 'Renews on {date}',
     'premium.endsOn': 'Active until {date}',
     'premium.noExpiry': 'No end date',

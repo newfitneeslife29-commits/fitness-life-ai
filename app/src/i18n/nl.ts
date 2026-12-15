@@ -875,6 +875,8 @@ export const nl: Dict = {
     'premium.soon': "Abonneer je in de Fitness Life-app voor iPhone of Android. Met hetzelfde account werkt je Premium ook hier op het web.",
     'home.premium': "AI-trainer en voeding · {monthly}/maand of {annual}/jaar",
     'premium.active': "Premium actief",
+    'promo.title': "Premium gratis tot {date}, zonder kaart",
+    'promo.text': "Alle Premium-functies zijn ontgrendeld. Geen abonnement, geen kaart.",
     'premium.renews': "Wordt verlengd op {date}",
     'premium.endsOn': "Actief tot {date}",
     'premium.noExpiry': "Geen einddatum",

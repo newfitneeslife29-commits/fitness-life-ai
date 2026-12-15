@@ -32,7 +32,7 @@ El ícono (`google-play/icon-512.png`) y el gráfico de funciones (`google-play/
 
 **Texto promocional** (máx. 170):
 ```
-Nuevo: Reto de 21 días gratis, calorías con una foto de tu plato, más de 800 ejercicios con animaciones y videos de entrenadores. Prueba Premium 7 días gratis.
+Premium gratis hasta el 15 de enero, sin tarjeta. Además: Reto de 21 días gratis, calorías con una foto de tu plato y más de 800 ejercicios con animaciones.
 ```
 
 **Palabras clave** (máx. 100):
@@ -43,7 +43,7 @@ gym,rutinas,gimnasio,pesas,fuerza,calorias,proteina,entrenador,ia,casa,mujeres,d
 **Descripción:** la de abajo, más este final (Apple lo exige para las suscripciones):
 ```
 FITNESS LIFE PREMIUM
-• Mensual: 4,99 USD al mes, con 7 días de prueba gratis para nuevos suscriptores.
+• Mensual: 4,99 USD al mes, con el primer mes gratis para nuevos suscriptores.
 • Anual: 39,99 USD al año.
 El pago se carga a tu cuenta de Apple al confirmar la compra (o al terminar la prueba gratis). La suscripción se renueva sola salvo que la canceles al menos 24 horas antes del final del periodo. Puedes gestionarla y cancelarla en los Ajustes de tu cuenta de Apple.
 
@@ -131,6 +131,7 @@ Fitness Life no sustituye el consejo de un médico o nutricionista. Consulta a u
 
 ### Novedades de esta versión (las dos tiendas)
 ```
+• Premium gratis para todos hasta el 15 de enero: sin suscribirte y sin tarjeta.
 • Nuevo: el Equipo Fitness Life publica cada día en la comunidad, en tu idioma.
 • Nuevo: el Reto de 21 días de enero. Únete gratis y entrena o muévete 15 de los 21 días.
 • Recordatorios para no perder tu racha.
@@ -152,7 +153,7 @@ Fitness Life no sustituye el consejo de un médico o nutricionista. Consulta a u
 
 **Promotional text** (max 170):
 ```
-New: the free 21-Day Challenge, calories from a photo of your plate, 800+ exercises with animations and trainer videos. Try Premium free for 7 days.
+Premium free until January 15, no card needed. Plus: the free 21-Day Challenge, calories from a photo of your plate and 800+ exercises with animations.
 ```
 
 **Keywords** (max 100):
@@ -163,7 +164,7 @@ gym,workout,fitness,weightlifting,strength,calories,protein,trainer,ai,home,wome
 **Description:** the one below, plus this ending (Apple requires it for subscriptions):
 ```
 FITNESS LIFE PREMIUM
-• Monthly: $4.99 per month, with a 7-day free trial for new subscribers.
+• Monthly: $4.99 per month, with the first month free for new subscribers.
 • Yearly: $39.99 per year.
 Payment is charged to your Apple account when you confirm the purchase (or when the free trial ends). The subscription renews automatically unless you cancel it at least 24 hours before the end of the period. You can manage and cancel it in your Apple account settings.
 
@@ -251,6 +252,7 @@ Fitness Life does not replace the advice of a doctor or nutritionist. Talk to a 
 
 ### What's new (both stores)
 ```
+• Premium free for everyone until January 15: no subscription, no card.
 • New: the Fitness Life Team posts in the community every day, in your language.
 • New: the 21-Day January Challenge. Join free and train or move on 15 of 21 days.
 • Reminders so you don't lose your streak.
@@ -272,7 +274,7 @@ Fitness Life does not replace the advice of a doctor or nutritionist. Talk to a 
 
 **Texto promocional** (máx. 170):
 ```
-Novo: Desafio de 21 dias grátis, calorias com uma foto do prato, mais de 800 exercícios com animações e vídeos de treinadores. Teste o Premium grátis por 7 dias.
+Premium grátis até 15 de janeiro, sem cartão. E mais: Desafio de 21 dias grátis, calorias com uma foto do prato e mais de 800 exercícios com animações.
 ```
 
 **Palavras-chave** (máx. 100):
@@ -283,7 +285,7 @@ academia,treino,musculacao,forca,calorias,proteina,personal,ia,casa,mulheres,die
 **Descrição:** a de baixo, mais este final (a Apple exige para assinaturas):
 ```
 FITNESS LIFE PREMIUM
-• Mensal: US$ 4,99 por mês, com 7 dias de teste grátis para novos assinantes.
+• Mensal: US$ 4,99 por mês, com o primeiro mês grátis para novos assinantes.
 • Anual: US$ 39,99 por ano.
 O pagamento é cobrado na sua conta Apple ao confirmar a compra (ou ao terminar o teste grátis). A assinatura é renovada automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do período. Você pode gerenciá-la e cancelá-la nos Ajustes da sua conta Apple.
 
@@ -371,6 +373,7 @@ O Fitness Life não substitui o conselho de um médico ou nutricionista. Consult
 
 ### Novidades desta versão (as duas lojas)
 ```
+• Premium grátis para todos até 15 de janeiro: sem assinatura e sem cartão.
 • Novo: a Equipe Fitness Life publica todos os dias na comunidade, no seu idioma.
 • Novo: o Desafio de 21 dias de janeiro. Participe grátis e treine ou se mexa em 15 dos 21 dias.
 • Lembretes para não perder sua sequência.

@@ -297,6 +297,8 @@ export interface AiUsage {
     used: number; // AI uses this month
     limit: number;
     premium: boolean;
+    // Premium only because of the free promotion (not paid).
+    promo?: boolean;
     // Free users: personal trainer questions to try this month.
     trial?: { used: number; limit: number };
     // Free users: uses of each AI feature to try this month, by action.

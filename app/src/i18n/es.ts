@@ -876,6 +876,8 @@ export const es = {
     'premium.soon': "Suscríbete desde la app de Fitness Life para iPhone o Android. Con la misma cuenta, tu Premium también funciona aquí en la web.",
     'home.premium': "Entrenador y nutrición con IA · {monthly}/mes o {annual}/año",
     'premium.active': 'Premium activo',
+    'promo.title': "Premium gratis hasta el {date}, sin tarjeta",
+    'promo.text': "Todas las funciones Premium, desbloqueadas. No tienes que suscribirte ni poner tarjeta.",
     'premium.renews': 'Se renueva el {date}',
     'premium.endsOn': 'Activo hasta el {date}',
     'premium.noExpiry': 'Sin fecha de fin',

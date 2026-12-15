@@ -875,6 +875,8 @@ export const hi: Dict = {
     'premium.soon': "iPhone या Android के लिए Fitness Life ऐप से सदस्यता लें। उसी खाते से आपका Premium यहाँ वेब पर भी चलेगा।",
     'home.premium': "AI ट्रेनर और न्यूट्रिशन · {monthly}/माह या {annual}/वर्ष",
     'premium.active': "Premium एक्टिव",
+    'promo.title': "{date} तक Premium मुफ़्त, कार्ड की ज़रूरत नहीं",
+    'promo.text': "Premium की सभी सुविधाएँ अनलॉक हैं। न सब्सक्रिप्शन, न कार्ड।",
     'premium.renews': "{date} को रिन्यू होगा",
     'premium.endsOn': "{date} तक एक्टिव",
     'premium.noExpiry': "कोई अंतिम तारीख नहीं",

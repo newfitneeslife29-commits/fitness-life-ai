@@ -12,6 +12,8 @@ test.beforeEach(async ({ page }, info) => {
     if (!info.title.startsWith('ai permission:')) await page.addInitScript(() => localStorage.setItem('fitness-life:ai-consent', '1'));
     // The campaign challenge's invitation (in its season) only in its own tests.
     if (!info.title.startsWith('featured:')) await page.addInitScript(() => localStorage.setItem('fitness-life:featured-invite:reto21', '1'));
+    // The free Premium promotion (promo.ts) only in its own tests.
+    if (!info.title.startsWith('promo:')) await page.addInitScript(() => localStorage.setItem('fitness-life:premium-free-until', 'none'));
     // Open Food Facts' search answers nothing unless a test says otherwise (never the real one).
     await page.route('https://world.openfoodfacts.org/cgi/**', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { products: [] } }));
     if (info.title.startsWith('tour:')) return;
@@ -1069,6 +1071,39 @@ test('ai permission: asked before the first question, nothing sent on "no", aske
     await expect(page.getByText('Hoy toca Cuerpo completo A: sentadilla 3×6–10 con 80 kg.')).toBeVisible();
     expect(calls.filter(c => c.action === 'trainer')).toHaveLength(1);
     expect(await page.evaluate(() => localStorage.getItem('fitness-life:ai-consent'))).toBe('1');
+});
+
+test('promo: Premium free for everyone until January 15, no paywall, and the server can end it', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'));
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    let until: string | null = '2027-01-16T04:59:59Z';
+    await mockAi(page, []);
+    await page.route(/http:\/\/ai\.test\/rest\/v1\/app_config/, route => route.request().method() === 'OPTIONS'
+        ? route.fulfill({ status: 204, headers: cors })
+        : route.fulfill({ headers: cors, json: [{ value: until }] }));
+    await onboard(page);
+    await startPlan(page);
+    // Home: the message, for a guest without an account.
+    const card = page.getByTestId('promo-card');
+    await expect(card).toContainText('Premium gratis hasta el 15 de enero, sin tarjeta');
+    // The Premium page: the promotion instead of plans to buy.
+    await card.click();
+    await expect(page.getByTestId('promo-card')).toContainText('No tienes que suscribirte ni poner tarjeta');
+    await expect(page.getByRole('radiogroup')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Suscribirme|Empezar/ })).toHaveCount(0);
+    // Premium features are open: the AI trainer has no paywall.
+    await page.goto('/#/');
+    await openAiTrainer(page);
+    await expect(page.getByLabel('Pregúntale a tu entrenador…')).toBeVisible();
+    await expect(page.getByText(/Tu entrenador personal con IA es parte de Premium/)).toHaveCount(0);
+    // The server ends the promotion: back to the normal subscription.
+    until = null;
+    await page.goto('/#/');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByTestId('promo-card')).toHaveCount(0);
+    await page.goto('/#/premium');
+    await expect(page.getByRole('radiogroup')).toBeVisible();
 });
 
 test('the AI trainer is Premium-only', async ({ page }) => {
