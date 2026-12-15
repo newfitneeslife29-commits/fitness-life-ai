@@ -447,6 +447,17 @@ jobs:
           fi
           echo "Usage: $(jq -c .usage /tmp/answer.json)"
           question='{"action":"chat","lang":"es","context":{"goal":"musculo","weightKg":80,"targets":null,"today":{"kcal":0,"protein":0,"carbs":0,"fat":0},"trainedToday":false},"messages":[{"role":"user","text":"Responde solo con un saludo de una frase."}]}'
+          # During the free Premium promotion (app_config premium_free_until)
+          # everyone is Premium: a user who doesn't pay is answered, no tries.
+          if [ "$(jq -r '.usage.promo // false' /tmp/answer.json)" = true ]; then
+            status=$(call "$question")
+            if [ "$status" != 200 ] || [ -z "$(jq -r '.text // empty' /tmp/answer.json)" ] || [ "$(jq -r '.usage.premium' /tmp/answer.json)" != true ]; then
+              echo "::error::During the free Premium promotion a user who doesn't pay should be answered as Premium (HTTP $status)."
+              cat /tmp/answer.json
+              exit 1
+            fi
+            echo "::notice::Free Premium promotion is on: everyone gets Premium and the AI. The coach answered: $(jq -r .text /tmp/answer.json)"
+          else
           # A free user gets a few free tries (usage.trials.chat), then Premium is offered (HTTP 402).
           tries=$(jq -r '.usage.trials.chat.limit // 0' /tmp/answer.json)
           status=$(call "$question")
@@ -469,6 +480,7 @@ jobs:
             exit 1
           fi
           echo "Free users get $tries tries, then are offered Premium."
+          fi
           # Premium (the smoke-test pass) is answered after the tries too.
           status=$(call "$question" -H "x-smoke-test: $SMOKE_TEST_TOKEN")
           if [ "$status" != 200 ] || [ -z "$(jq -r '.text // empty' /tmp/answer.json)" ]; then
