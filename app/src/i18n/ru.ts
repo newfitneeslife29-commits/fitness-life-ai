@@ -875,6 +875,8 @@ export const ru: Dict = {
     'premium.soon': "Оформите подписку в приложении Fitness Life для iPhone или Android. С тем же аккаунтом Premium работает и здесь, в браузере.",
     'home.premium': "ИИ-тренер и питание · {monthly}/мес. или {annual}/год",
     'premium.active': "Premium активен",
+    'promo.title': "Premium бесплатно до {date}, без карты",
+    'promo.text': "Все функции Premium открыты. Без подписки и без карты.",
     'premium.renews': "Продление {date}",
     'premium.endsOn': "Активен до {date}",
     'premium.noExpiry': "Бессрочно",

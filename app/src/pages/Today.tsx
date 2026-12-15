@@ -10,7 +10,9 @@ import { locale, t, tp } from '../i18n';
 import { planName, routineName } from '../lib/names';
 import { fmtNumber, greeting } from '../lib/format';
 import { autoTargets, mealsOn, sumMacros, waterTargetMl } from '../lib/nutrition';
-import { fallbackPlan, usePremiumActive } from '../lib/premium';
+import { fallbackPlan, usePremiumActive, usePremiumPaid } from '../lib/premium';
+import { usePromoActive } from '../lib/promo';
+import { PromoCard } from '../components/PromoCard';
 import { useStreak } from '../lib/streak';
 import { currentPause } from '../lib/pause';
 import { PauseBanner } from '../components/PauseCard';
@@ -298,6 +300,8 @@ export default function Today() {
     const { profile, plan, routines, sessions, active } = useStore();
     const navigate = useNavigate();
     const premium = usePremiumActive();
+    const paid = usePremiumPaid();
+    const promo = usePromoActive();
     const week = useMemo(() => sessionsThisWeek(sessions), [sessions]);
     const activity = useStreak();
     if (!profile) return null;
@@ -338,6 +342,9 @@ export default function Today() {
             </header>
 
             {currentPause(profile) && <Section><PauseBanner /></Section>}
+
+            {/* Free Premium promotion (promo.ts): shown to everyone who hasn't paid. */}
+            {promo && !paid && <Section><PromoCard link /></Section>}
 
             {/* The campaign challenge (January): one tap to join, then the main card. */}
             <FeaturedCard />

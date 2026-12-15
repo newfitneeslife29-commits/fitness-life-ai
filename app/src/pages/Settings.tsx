@@ -24,7 +24,8 @@ import { planName } from '../lib/names';
 import { DEFAULT_THEME, type Theme } from '../lib/theme';
 import { appIconTiming, getAppIcon, setAppIcon } from '../lib/appIcon';
 import { APP_ICONS, appIconUrl, type AppIconId } from '../lib/appIcons';
-import { fallbackPlan, premiumAvailable, refreshPremium, usePremiumActive } from '../lib/premium';
+import { fallbackPlan, premiumAvailable, refreshPremium, usePremiumActive, usePremiumPaid } from '../lib/premium';
+import { promoEndLabel } from '../lib/promo';
 import { primeSound, restOver, saveFile } from '../lib/native';
 import { appVersion, checkForUpdate, useUpdate } from '../lib/updates';
 import { openShop } from '../lib/shop';
@@ -418,6 +419,9 @@ const AccountCard = () => {
 const PremiumCard = () => {
     const premium = useStore(s => s.premium);
     const active = usePremiumActive();
+    // Free promotion, not paid: its own line instead of the plan's dates.
+    const paid = usePremiumPaid();
+    const promoOnly = active && !paid;
     const account = useStore(s => s.account?.id ?? null);
     const [admin, setAdmin] = useState(false);
     useEffect(() => {
@@ -433,7 +437,8 @@ const PremiumCard = () => {
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold">{active ? t('premium.active') : 'Fitness Life Premium'}</p>
                     <p className="text-sm text-white/55">
-                        {active
+                        {promoOnly ? t('promo.title', { date: promoEndLabel() })
+                        : active
                             ? premium?.expiresAt ? t(premium.willRenew ? 'premium.renews' : 'premium.endsOn', { date: fmtDate(premium.expiresAt) }) : t('premium.noExpiry')
                             : t('settings.premiumPitch', { monthly: fallbackPlan('monthly').price, annual: fallbackPlan('annual').price })}
                     </p>

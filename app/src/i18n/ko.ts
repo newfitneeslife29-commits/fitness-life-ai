@@ -875,6 +875,8 @@ export const ko: Dict = {
     'premium.soon': "iPhone 또는 Android용 Fitness Life 앱에서 구독하세요. 같은 계정이면 Premium을 이 웹에서도 사용할 수 있어요.",
     'home.premium': "AI 트레이너와 영양 · 월 {monthly} 또는 연 {annual}",
     'premium.active': "Premium 이용 중",
+    'promo.title': "{date}까지 Premium 무료, 카드 필요 없음",
+    'promo.text': "Premium의 모든 기능이 열려 있어요. 구독도 카드도 필요 없어요.",
     'premium.renews': "{date}에 갱신",
     'premium.endsOn': "{date}까지 이용 가능",
     'premium.noExpiry': "종료일 없음",

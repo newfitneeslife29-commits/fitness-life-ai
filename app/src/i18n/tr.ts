@@ -875,6 +875,8 @@ export const tr: Dict = {
     'premium.soon': "iPhone veya Android için Fitness Life uygulamasından abone ol. Aynı hesapla Premium burada, web'de de çalışır.",
     'home.premium': "Yapay zekâ antrenör ve beslenme · aylık {monthly} veya yıllık {annual}",
     'premium.active': "Premium aktif",
+    'promo.title': "{date} tarihine kadar Premium ücretsiz, kart gerekmez",
+    'promo.text': "Tüm Premium özellikleri açık. Abonelik yok, kart yok.",
     'premium.renews': "Yenilenme tarihi: {date}",
     'premium.endsOn': "Aktif olduğu son tarih: {date}",
     'premium.noExpiry': "Bitiş tarihi yok",

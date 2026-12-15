@@ -19,6 +19,8 @@
 //   { action: 'mealplan', lang, context, text?, mealsPerDay: 3..6 }
 //       → { name, note, days: [{ meals: [{ slot, time, name, foods, kcal, protein, carbs, fat }] }] × 7, usage }
 //       (always HTTP 200 once it starts: an error then comes as { error, status } in the body)
+// During the free promotion (app_config premium_free_until) everyone is Premium,
+// with usage.promo set for those who don't pay.
 // Errors: 401 no session · 402 AI is Premium-only (offer Premium; free users get
 // a few uses of each feature a month first, in usage.trials) · 429 Premium limit
 //         · 422 declined · 400 bad input · 502/503 model errors.
@@ -339,10 +341,28 @@ async function isPremium(userId: string) {
   }
 }
 
+// Free Premium promotion: Premium for everyone until public.app_config's
+// premium_free_until (the app reads the same row). Read at most once a minute.
+let promoCache: { until: number | null; at: number } | null = null;
+async function promoActive() {
+  if (!promoCache || Date.now() - promoCache.at > 60_000) {
+    const { data, error } = await admin.from('app_config').select('value').eq('key', 'premium_free_until').maybeSingle();
+    if (error) {
+      console.error('nutrition-coach: promotion check failed', error);
+      return false;
+    }
+    const until = typeof data?.value === 'string' ? Date.parse(data.value) : NaN;
+    promoCache = { until: Number.isNaN(until) ? null : until, at: Date.now() };
+  }
+  return promoCache.until !== null && Date.now() <= promoCache.until;
+}
+
 interface Usage {
   used: number;
   limit: number;
   premium: boolean;
+  // Premium only because of the free promotion (not paid).
+  promo?: boolean;
   // Free users: the personal trainer questions they can still try this month
   // (kept for app versions before `trials`).
   trial?: { used: number; limit: number };
@@ -365,8 +385,10 @@ const usedThisMonth = async (userId: string, action = 'nutrition_%') => {
 };
 
 async function usageOf(userId: string, smokeTest: boolean): Promise<Usage> {
-  const [premium, used] = await Promise.all([smokeTest || isPremium(userId), usedThisMonth(userId)]);
+  const [paid, promo, used] = await Promise.all([smokeTest || isPremium(userId), promoActive(), usedThisMonth(userId)]);
+  const premium = paid || promo;
   const usage: Usage = { used, limit: premium ? PREMIUM_MONTHLY_LIMIT : FREE_MONTHLY_LIMIT, premium };
+  if (premium && !paid) usage.promo = true;
   if (!premium) {
     const actions = Object.entries(FREE_TRIALS).filter(([, limit]) => limit > 0);
     const counts = await Promise.all(actions.map(([action]) => usedThisMonth(userId, `nutrition_${action}`)));

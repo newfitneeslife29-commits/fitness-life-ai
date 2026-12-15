@@ -876,6 +876,8 @@ export const pt: Dict = {
     'premium.soon': "Assine pelo app Fitness Life para iPhone ou Android. Com a mesma conta, seu Premium também funciona aqui na web.",
     'home.premium': "Treinador e nutrição com IA · {monthly}/mês ou {annual}/ano",
     'premium.active': 'Premium ativo',
+    'promo.title': "Premium grátis até {date}, sem cartão",
+    'promo.text': "Todos os recursos Premium liberados. Sem assinatura e sem cartão.",
     'premium.renews': 'Renova em {date}',
     'premium.endsOn': 'Ativo até {date}',
     'premium.noExpiry': 'Sem data de término',

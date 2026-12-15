@@ -3,6 +3,7 @@ import { locale } from '../i18n';
 import { actions, useStore } from '../store/store';
 import type { PremiumStatus } from '../store/types';
 import { aiAvailable, getUserId } from './ai';
+import { promoActive, usePromoActive } from './promo';
 
 // Fitness Life Premium unlocks the AI nutrition coach. Two plans, priced in
 // App Store Connect, Google Play Console and RevenueCat Web Billing: monthly
@@ -44,12 +45,20 @@ export const LEGAL_URL = import.meta.env.VITE_LEGAL_URL
 
 export const premiumAvailable = () => aiAvailable() && Boolean(KEYS[platform]);
 
-// Premium according to the store (RevenueCat) or to the AI server.
+// Premium paid for, according to the store (RevenueCat) or to the AI server.
 // A known expiry date that has passed means it lapsed (until the next check).
-export const usePremiumActive = () => useStore(s => {
+// The server's Premium during the free promotion doesn't count here.
+export const usePremiumPaid = () => useStore(s => {
     const store = !!s.premium?.active && (!s.premium.expiresAt || Date.parse(s.premium.expiresAt) > Date.now());
-    return store || Boolean(s.aiUsage?.premium);
+    return store || Boolean(s.aiUsage?.premium && !s.aiUsage.promo);
 });
+
+// Every Premium feature unlocked: paid, or during the free promotion (promo.ts).
+export const usePremiumActive = () => {
+    const paid = usePremiumPaid();
+    const promo = usePromoActive();
+    return paid || promo;
+};
 
 export interface Plan {
     id: PlanId;
@@ -274,5 +283,5 @@ export const offerTrialSoon = () => { trialOffer = Capacitor.isNativePlatform() 
 export const takeTrialOffer = () => {
     const offer = trialOffer;
     trialOffer = false;
-    return offer;
+    return offer && !promoActive(); // everything is free during the promotion
 };

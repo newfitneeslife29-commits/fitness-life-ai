@@ -875,6 +875,8 @@ export const zh: Dict = {
     'premium.soon': "请在 iPhone 或 Android 版 Fitness Life 应用中订阅。使用同一账号，你的 Premium 在网页版也能使用。",
     'home.premium': "AI 教练和营养 · 每月 {monthly} 或每年 {annual}",
     'premium.active': "Premium 已激活",
+    'promo.title': "{date}前 Premium 免费，无需绑卡",
+    'promo.text': "所有 Premium 功能均已解锁，无需订阅，无需银行卡。",
     'premium.renews': "将于 {date} 续订",
     'premium.endsOn': "有效期至 {date}",
     'premium.noExpiry': "无到期日",
