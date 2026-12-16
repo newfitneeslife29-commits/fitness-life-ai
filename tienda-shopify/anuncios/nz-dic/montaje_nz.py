@@ -7,7 +7,11 @@ import os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.dirname(D)
 sys.path.insert(0, os.path.join(A, "reprecio")); sys.path.insert(0, os.path.join(A, "retinol-dic"))
 from reprecio import card_png
-from montaje import text_filter, B, XB, MED
+from montaje import text_filter as _tf, esc, B, XB, MED
+def text_filter(t, font, size, y, a, b, style):
+    if style == "capbox":
+        return f"drawtext=fontfile='{font}':text='{esc(t)}':fontsize={size}:fontcolor=white:x=(w-text_w)/2:y={y}:enable='between(t,{a},{b})'"
+    return _tf(t, font, size, y, a, b, style)
 V2, H2 = f"{A}/retinol-v2", f"{A}/retinol-hallie2"
 R1, R2 = f"{A}/ring/kaviro_ring_ad1.mp4", f"{A}/ring/kaviro_ring_ad2.mp4"
 MUSIC = f"{V2}/music.mp3"; TMP = os.path.join(D, "tmp"); os.makedirs(TMP, exist_ok=True)
@@ -21,64 +25,61 @@ def T(t, y, a, b, style="big", size=None, font=None):
     return (t, f, s, y, a, b, style)
 
 # escena: (lista de (archivo, inicio, filtro) — 1 = pantalla completa, 2 = dividida arriba/abajo), duración, textos
+COVER = "drawbox=x=90:y=1568:w=900:h=114:color=0x0E1424@1:t=fill"  # tapa el subtítulo viejo del anillo (ad1)
+def C(t, a, b): return (t, XB, 54, 1596, a, b, "capbox")  # subtítulo en la misma barra oscura
+
+# escena: (archivo, inicio, tapar_subtítulo), duración, textos — encuadre original, sin pantalla dividida ni zoom extra
 VIDS = {
  "retinol-antes-ahora": ("r", [
-   ([(f"{V2}/c0.mp4", 0.3, FULL)], 3.4, [T("BEFORE", 230, 0.1, 3.4, "pill"),
+   ((f"{V2}/c0.mp4", 0.4, False), 3.4, [T("BEFORE", 230, 0.1, 3.4, "pill"),
        T("Dry, dull-feeling skin", 1380, 0.2, 3.4), T("every single morning", 1470, 0.4, 3.4)]),
-   ([(f"{V2}/c1.mp4", 0.2, FULL)], 3.2, [T("Then I switched to", 240, 0.1, 3.2), T("ONE 3-in-1 cream", 335, 0.3, 3.2),
+   ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Then I switched to", 240, 0.1, 3.2), T("ONE 3-in-1 cream", 335, 0.3, 3.2),
        T("Retinol · Collagen · Hyaluronic Acid", 440, 0.6, 3.2, "small")]),
-   ([(f"{H2}/c1.mp4", 0.3, FULL), (f"{H2}/c2.mp4", 0.3, FULL)], 3.6,
-       [T("MORNING", 60, 0.1, 3.6, "pill"), T("NIGHT", 1020, 0.1, 3.6, "pill"), T("Same jar", 1780, 0.5, 3.6, "small")]),
-   ([(f"{V2}/c3.mp4", 0.3, FULL)], 3.6, [T("NOW", 230, 0.1, 3.6, "pill_accent"),
+   ((f"{H2}/c1.mp4", 0.4, False), 2.8, [T("Morning", 1400, 0.1, 2.8)]),
+   ((f"{V2}/c2.mp4", 0.4, False), 2.8, [T("Night", 1490, 0.1, 2.8), T("Same jar", 1590, 0.3, 2.8, "small")]),
+   ((f"{V2}/c3.mp4", 0.4, False), 3.6, [T("NOW", 230, 0.1, 3.6, "pill_accent"),
        T("Soft, hydrated-feeling skin", 1380, 0.2, 3.6, size=72), T("Simple routine, 2 minutes", 1470, 0.4, 3.6, "small")]),
    ("CARD", 4.2, None),
  ]),
  "retinol-manana-noche": ("r", [
-   ([(f"{H2}/c1.mp4", 0.2, FULL), (f"{V2}/c2.mp4", 0.2, FULL)], 3.8,
-       [T("7 AM", 60, 0.1, 3.8, "pill"), T("10 PM", 1020, 0.1, 3.8, "pill"), T("My whole skincare routine", 860, 0.3, 3.8, "small")]),
-   ([(f"{V2}/c1.mp4", 0.3, FULL)], 3.2, [T("Rich, silky, never greasy", 1420, 0.2, 3.2, size=72)]),
-   ([(f"{H2}/c3.mp4", 0.3, FULL), (f"{H2}/c0.mp4", 0.3, FULL)], 3.6,
-       [T("Retinol + Collagen", 860, 0.2, 3.6, "small"), T("+ Hyaluronic Acid", 930, 0.3, 3.6, "small")]),
-   ([(f"{V2}/c5.mp4", 0.0, FULL)], 3.0, [T("Arrives at your door", 1380, 0.2, 3.0), T("Free shipping", 1470, 0.4, 3.0, "small")]),
+   ((f"{H2}/c1.mp4", 0.4, False), 3.0, [T("7 AM", 230, 0.1, 3.0, "pill"), T("My morning step", 1400, 0.2, 3.0)]),
+   ((f"{V2}/c2.mp4", 0.4, False), 3.0, [T("10 PM", 230, 0.1, 3.0, "pill"), T("My night step", 1490, 0.2, 3.0)]),
+   ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Same jar, both times", 240, 0.1, 3.2), T("Rich, silky, never greasy", 345, 0.4, 3.2, "small")]),
+   ((f"{H2}/c2.mp4", 0.4, False), 3.2, [T("Retinol + Collagen", 250, 0.2, 3.2), T("+ Hyaluronic Acid", 345, 0.4, 3.2)]),
+   ((f"{V2}/c5.mp4", 0.1, False), 3.0, [T("Arrives at your door", 1380, 0.2, 3.0), T("Free shipping", 1470, 0.4, 3.0, "small")]),
    ("CARD", 4.2, None),
  ]),
  "anillo-antes-ahora": ("g", [
-   ([(R1, 5.2, NOCAP)], 3.4, [T("BEFORE", 230, 0.1, 3.4, "pill"), T("Guessing how I slept", 1400, 0.2, 3.4)]),
-   ([(R2, 10.0, NOCAP2)], 3.4, [T("NOW", 230, 0.1, 3.4, "pill_accent"), T("My ring tracks my sleep", 1400, 0.2, 3.4, size=72)]),
-   ([(R1, 0.4, NOCAP), (R1, 15.0, NOCAP)], 3.8,
-       [T("Day", 60, 0.1, 3.8, "pill"), T("Workout", 1020, 0.1, 3.8, "pill"), T("Steps · activity · heart rate", 1780, 0.4, 3.8, "small")]),
-   ([(R1, 10.0, NOCAP)], 3.2, [T("No screen. No buzzing.", 1380, 0.2, 3.2, size=72), T("So light you forget it's there", 1470, 0.4, 3.2, "small")]),
-   ([(R2, 15.0, NOCAP2)], 3.0, [T("Black · Silver · Gold", 1400, 0.2, 3.0, size=72)]),
+   ((R1, 5.4, True), 3.2, [T("BEFORE", 230, 0.1, 3.2, "pill"), C("Guessing how I slept", 0.0, 3.2)]),
+   ((R1, 1.0, True), 3.4, [T("NOW", 230, 0.1, 3.4, "pill_accent"), C("My ring tracks my day & sleep", 0.0, 3.4)]),
+   ((R1, 10.2, True), 3.4, [C("No screen. No buzzing. So light.", 0.0, 3.4)]),
+   ((R1, 15.0, True), 3.6, [C("Steps · activity · heart rate", 0.0, 3.6)]),
    ("CARD", 4.2, None),
  ]),
 }
-CARDS = {"r": (("1 jar", "Retinol + Collagen + Hyaluronic", "$24.99"), f"{V2}/c4.mp4", 1.0, FULL),
-         "g": (("Smart Ring", "Sleep · steps · heart rate", "$59.83"), R1, 20.2, NOCAP)}
+CARDS = {"r": (("1 jar", "Retinol + Collagen + Hyaluronic", "$24.99"), f"{V2}/c4.mp4", 0.6, False),
+         "g": (("Smart Ring", "Sleep · steps · heart rate", "$59.83"), R1, 19.9, False)}
 TITLE = {"r": "FREE SHIPPING ON EVERY ORDER", "g": "FREE SHIPPING · 30-DAY GUARANTEE"}
 
 def run(c): subprocess.run(c, check=True)
 
-def clip_part(src, ss, flt, dur, h, out):
-    run(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss}", "-i", src, "-t", f"{dur + 0.1:.2f}", "-an", "-vf",
-         f"{flt},scale=1080:{h}:force_original_aspect_ratio=increase,crop=1080:{h},fps=30,setpts=PTS-STARTPTS,format=yuv420p",
+LOOK = "eq=saturation=0.93:contrast=0.97,noise=alls=5:allf=t"
+def clip_part(src, ss, cover, dur, out):
+    vf = [FULL, "fps=30", LOOK] + ([COVER] if cover else []) + ["format=yuv420p"]
+    run(["ffmpeg", "-y", "-v", "error", "-i", src, "-ss", f"{ss}", "-t", f"{dur + 0.1:.2f}", "-an", "-vf", ",".join(vf),
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", out])
 
-def seg(k, i, parts, dur, texts):
-    out = os.path.join(TMP, f"{k}_{i}.mp4")
-    srcs = []
-    for j, (src, ss, flt) in enumerate(parts):
-        p = os.path.join(TMP, f"{k}_{i}_{j}.mp4"); clip_part(src, ss, flt, dur, 1920 if len(parts) == 1 else 960, p); srcs.append(p)
-    ins = sum([["-i", s] for s in srcs], [])
-    base = "[0:v]null[b]" if len(srcs) == 1 else "[0:v][1:v]vstack[s];[s]drawbox=x=0:y=956:w=1080:h=8:color=white:t=fill[b]"
-    fc = f"{base};[b]{','.join(text_filter(*t) for t in texts)}[v]"
-    run(["ffmpeg", "-y", "-v", "error"] + ins + ["-t", f"{dur}", "-filter_complex", fc, "-map", "[v]",
+def seg(k, i, part, dur, texts):
+    out = os.path.join(TMP, f"{k}_{i}.mp4"); p = os.path.join(TMP, f"{k}_{i}_raw.mp4")
+    clip_part(*part, dur, p)
+    run(["ffmpeg", "-y", "-v", "error", "-i", p, "-t", f"{dur}", "-vf", ",".join(text_filter(*t) for t in texts),
          "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", "30", out])
     return out
 
 def card_seg(k, kind, dur):
     hl, src, ss, flt = CARDS[kind]
     png = os.path.join(TMP, f"card_{k}.png"); card_png(TITLE[kind], hl, [], png)
-    p = os.path.join(TMP, f"{k}_cardbg.mp4"); clip_part(src, ss, flt, dur, 1920, p)
+    p = os.path.join(TMP, f"{k}_cardbg.mp4"); clip_part(src, ss, flt, dur, p)
     out = os.path.join(TMP, f"{k}_card.mp4")
     run(["ffmpeg", "-y", "-v", "error", "-i", p, "-loop", "1", "-i", png, "-t", f"{dur}", "-filter_complex",
          "[1:v]format=rgba,fade=t=in:st=0.15:d=0.3:alpha=1[c];[0:v][c]overlay=0:0[v]", "-map", "[v]",
