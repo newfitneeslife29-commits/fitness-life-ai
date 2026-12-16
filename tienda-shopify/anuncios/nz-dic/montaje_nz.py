@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Anuncios Nueva Zelanda (dic 16): videos nuevos armados SOLO con clips que ya teníamos.
 Formatos "antes vs ahora" de RUTINA (no fotos falsas de resultados) y mañana/noche en pantalla dividida.
-Precios = tienda hoy: Retinol 1 jar $24.99 · Smart Ring $59.83.
+Precios = lo que ve un cliente en NZ: Retinol NZ$48 · Smart Ring NZ$115 (la tienda convierte a NZD).
 Uso: python3 montaje_nz.py [clave ...]"""
 import os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.dirname(D)
@@ -64,8 +64,8 @@ VIDS = {
    ("CARD", 4.2, None),
  ]),
 }
-CARDS = {"r": (("1 jar", "Retinol + Collagen + Hyaluronic", "$24.99"), f"{V2}/c4.mp4", 0.6, False),
-         "g": (("Smart Ring", "Sleep · steps · heart rate", "$59.83"), R1, 19.9, False)}
+CARDS = {"r": (("1 jar", "Retinol + Collagen + Hyaluronic", "NZ$48"), f"{V2}/c4.mp4", 0.6, False),
+         "g": (("Smart Ring", "Sleep · steps · heart rate", "NZ$115"), R1, 19.9, False)}
 TITLE = {"r": "FREE SHIPPING ON EVERY ORDER", "g": "FREE SHIPPING · 30-DAY GUARANTEE"}
 
 def run(c): subprocess.run(c, check=True)
@@ -104,7 +104,7 @@ def build(k):
     n = len(parts); total = sum(d for _, d in parts) - XF * (n - 1)
     if vo:
         fc.append(f"[{n}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,volume=0.14,afade=t=in:d=0.5,afade=t=out:st={total - 1.2:.2f}:d=1.2[m]")
-        fc.append(f"[{n+1}:a]adelay=400|400,volume=1.6,highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=120[vo]")
+        fc.append(f"[{n+1}:a]atrim=0:24.7,afade=t=out:st=24.4:d=0.3,adelay=400|400,volume=1.6,highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=120[vo]")
         fc.append("[m][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=7[a]")
     else:
         fc.append(f"[{n}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.2f}:d=1.2,volume=0.85[a]")
