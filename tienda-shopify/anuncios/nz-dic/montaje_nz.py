@@ -31,27 +31,35 @@ def C(t, a, b): return (t, XB, 54, 1596, a, b, "capbox")  # subtítulo en la mis
 # escena: (archivo, inicio, tapar_subtítulo), duración, textos — encuadre original, sin pantalla dividida ni zoom extra
 VIDS = {
  "retinol-antes-ahora": ("r", [
-   ((f"{V2}/c0.mp4", 0.4, False), 3.4, [T("BEFORE", 230, 0.1, 3.4, "pill"),
-       T("Dry, dull-feeling skin", 1380, 0.2, 3.4), T("every single morning", 1470, 0.4, 3.4)]),
-   ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Then I switched to", 240, 0.1, 3.2), T("ONE 3-in-1 cream", 335, 0.3, 3.2),
-       T("Retinol · Collagen · Hyaluronic Acid", 440, 0.6, 3.2, "small")]),
-   ((f"{H2}/c1.mp4", 0.4, False), 2.8, [T("Morning", 1400, 0.1, 2.8)]),
-   ((f"{V2}/c2.mp4", 0.4, False), 2.8, [T("Night", 1490, 0.1, 2.8), T("Same jar", 1590, 0.3, 2.8, "small")]),
+   ((f"{V2}/c0.mp4", 0.4, False), 3.4, [T("SOUND FAMILIAR?", 230, 0.1, 3.4, "pill"),
+       T("Dry, dull-feeling skin", 1380, 0.2, 3.4), T("every single morning?", 1470, 0.4, 3.4)]),
+   ((f"{V2}/c1.mp4", 0.3, False), 3.6, [T("BEFORE", 230, 0.1, 1.8, "pill"), T("4 different creams", 320, 0.1, 1.8),
+       T("NOW", 230, 1.8, 3.6, "pill_accent"), T("ONE 3-in-1 jar", 320, 1.8, 3.6),
+       T("Retinol · Collagen · Hyaluronic Acid", 425, 1.9, 3.6, "small")]),
+   ((f"{H2}/c1.mp4", 0.4, False), 2.8, [T("Morning", 230, 0.1, 2.8)]),
+   ((f"{V2}/c2.mp4", 0.4, False), 2.8, [T("Night", 230, 0.1, 2.8), T("Same jar", 330, 0.3, 2.8, "small")]),
    ((f"{V2}/c3.mp4", 0.4, False), 3.6, [T("NOW", 230, 0.1, 3.6, "pill_accent"),
        T("Soft, hydrated-feeling skin", 1380, 0.2, 3.6, size=72), T("Simple routine, 2 minutes", 1470, 0.4, 3.6, "small")]),
    ("CARD", 4.2, None),
  ]),
  "retinol-manana-noche": ("r", [
-   ((f"{H2}/c1.mp4", 0.4, False), 3.0, [T("7 AM", 230, 0.1, 3.0, "pill"), T("My morning step", 1400, 0.2, 3.0)]),
-   ((f"{V2}/c2.mp4", 0.4, False), 3.0, [T("10 PM", 230, 0.1, 3.0, "pill"), T("My night step", 1490, 0.2, 3.0)]),
+   ((f"{H2}/c1.mp4", 0.4, False), 3.0, [T("7 AM", 230, 0.1, 3.0, "pill"), T("My morning step", 320, 0.2, 3.0)]),
+   ((f"{V2}/c2.mp4", 0.4, False), 3.0, [T("10 PM", 230, 0.1, 3.0, "pill"), T("My night step", 320, 0.2, 3.0)]),
    ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Same jar, both times", 240, 0.1, 3.2), T("Rich, silky, never greasy", 345, 0.4, 3.2, "small")]),
    ((f"{H2}/c2.mp4", 0.4, False), 3.2, [T("Retinol + Collagen", 250, 0.2, 3.2), T("+ Hyaluronic Acid", 345, 0.4, 3.2)]),
    ((f"{V2}/c5.mp4", 0.1, False), 3.0, [T("Arrives at your door", 1380, 0.2, 3.0), T("Free shipping", 1470, 0.4, 3.0, "small")]),
    ("CARD", 4.2, None),
  ]),
+ "retinol-voz": ("r", [
+   ((f"{A}/retinol-dic/kaviro-retinol-A-90day.mp4", 0.0, False), 20.6, []),
+   ((f"{V2}/c5.mp4", 0.1, False), 3.0, [T("Arrives at your door", 1380, 0.2, 3.0), T("Free shipping", 1470, 0.4, 3.0, "small")]),
+   ((f"{H2}/c2.mp4", 0.4, False), 3.0, [T("Part of my routine now", 250, 0.2, 3.0)]),
+   ("CARD", 4.4, None),
+ ], f"{A}/reprecio/voz-retinol.mp3"),
  "anillo-antes-ahora": ("g", [
-   ((R1, 5.4, True), 3.2, [T("BEFORE", 230, 0.1, 3.2, "pill"), C("Guessing how I slept", 0.0, 3.2)]),
-   ((R1, 1.0, True), 3.4, [T("NOW", 230, 0.1, 3.4, "pill_accent"), C("My ring tracks my day & sleep", 0.0, 3.4)]),
+   ((R1, 5.4, True), 3.6, [T("BEFORE", 230, 0.1, 1.8, "pill"), C("I just guessed how I slept", 0.0, 1.8),
+       T("NOW", 230, 1.8, 3.6, "pill_accent"), C("My ring tracks it for me", 1.8, 3.6)]),
+   ((R1, 1.0, True), 3.4, [C("Your whole day, from your finger", 0.0, 3.4)]),
    ((R1, 10.2, True), 3.4, [C("No screen. No buzzing. So light.", 0.0, 3.4)]),
    ((R1, 15.0, True), 3.6, [C("Steps · activity · heart rate", 0.0, 3.6)]),
    ("CARD", 4.2, None),
@@ -72,7 +80,7 @@ def clip_part(src, ss, cover, dur, out):
 def seg(k, i, part, dur, texts):
     out = os.path.join(TMP, f"{k}_{i}.mp4"); p = os.path.join(TMP, f"{k}_{i}_raw.mp4")
     clip_part(*part, dur, p)
-    run(["ffmpeg", "-y", "-v", "error", "-i", p, "-t", f"{dur}", "-vf", ",".join(text_filter(*t) for t in texts),
+    run(["ffmpeg", "-y", "-v", "error", "-i", p, "-t", f"{dur}", "-vf", ",".join(text_filter(*t) for t in texts) or "null",
          "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", "30", out])
     return out
 
@@ -87,7 +95,7 @@ def card_seg(k, kind, dur):
     return out
 
 def build(k):
-    kind, scenes = VIDS[k]; parts = []
+    kind, scenes, *vo = VIDS[k]; parts = []
     for i, (p, dur, texts) in enumerate(scenes):
         parts.append((card_seg(k, kind, dur) if p == "CARD" else seg(k, i, p, dur, texts), dur))
     ins = sum([["-i", s] for s, _ in parts], []); fc = []; prev = "[0:v]"; off = 0.0
@@ -95,11 +103,16 @@ def build(k):
         off += parts[i - 1][1] - XF
         fc.append(f"{prev}[{i}:v]xfade=transition=fade:duration={XF}:offset={off:.2f}[v{i}]"); prev = f"[v{i}]"
     n = len(parts); total = sum(d for _, d in parts) - XF * (n - 1)
-    fc.append(f"[{n}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.2f}:d=1.2,volume=0.85[a]")
+    if vo:
+        fc.append(f"[{n}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,volume=0.14,afade=t=in:d=0.5,afade=t=out:st={total - 1.2:.2f}:d=1.2[m]")
+        fc.append(f"[{n+1}:a]adelay=400|400,volume=1.6,highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=120[vo]")
+        fc.append("[m][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=7[a]")
+    else:
+        fc.append(f"[{n}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.2f}:d=1.2,volume=0.85[a]")
     out = os.path.join(D, f"kaviro-{k}.mp4")
-    run(["ffmpeg", "-y", "-v", "error"] + ins + ["-stream_loop", "-1", "-i", MUSIC, "-filter_complex", ";".join(fc),
+    run(["ffmpeg", "-y", "-v", "error"] + ins + ["-stream_loop", "-1", "-i", MUSIC] + (["-i", vo[0]] if vo else []) + ["-filter_complex", ";".join(fc),
          "-map", prev, "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
+         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out])
     run(["exiftool", "-overwrite_original", "-q",
          "-XMP-iptcExt:DigitalSourceType=http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia", out])
     print("ok", out, f"{total:.1f}s")
