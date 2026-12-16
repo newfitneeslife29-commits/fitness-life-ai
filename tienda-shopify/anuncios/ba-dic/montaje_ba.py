@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Anuncios Nueva Zelanda (dic 16): videos nuevos armados SOLO con clips que ya teníamos.
+"""Anuncios Bosnia y Herzegovina (dic 16), textos en bosnio: videos nuevos armados SOLO con clips que ya teníamos.
 Formatos "antes vs ahora" de RUTINA (no fotos falsas de resultados) y mañana/noche en pantalla dividida.
 Precios = lo que ve un cliente en Bosnia y Herzegovina: Retinol 47 KM · Smart Ring 112 KM (la tienda convierte a BAM).
-Uso: python3 montaje_nz.py [clave ...]"""
+Uso: python3 montaje_ba.py [clave ...]"""
 import os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.dirname(D)
 sys.path.insert(0, os.path.join(A, "reprecio")); sys.path.insert(0, os.path.join(A, "retinol-dic"))
-from reprecio import card_png
+import inspect, reprecio
+_src = inspect.getsource(reprecio.card_png).replace('SHOP NOW  ·  kavirostore.store', 'KUPI SADA  ·  kavirostore.store')
+exec(_src, reprecio.__dict__); card_png = reprecio.__dict__['card_png']
 from montaje import text_filter as _tf, esc, B, XB, MED
 def text_filter(t, font, size, y, a, b, style):
     if style == "capbox":
@@ -30,43 +32,53 @@ def C(t, a, b): return (t, XB, 54, 1596, a, b, "capbox")  # subtítulo en la mis
 
 # escena: (archivo, inicio, tapar_subtítulo), duración, textos — encuadre original, sin pantalla dividida ni zoom extra
 VIDS = {
- "retinol-antes-ahora": ("r", [
-   ((f"{V2}/c0.mp4", 0.4, False), 3.4, [T("SOUND FAMILIAR?", 230, 0.1, 3.4, "pill"),
-       T("Dry, dull-feeling skin", 1380, 0.2, 3.4), T("every single morning?", 1470, 0.4, 3.4)]),
-   ((f"{V2}/c1.mp4", 0.3, False), 3.6, [T("BEFORE", 230, 0.1, 1.8, "pill"), T("4 different creams", 320, 0.1, 1.8),
-       T("NOW", 230, 1.8, 3.6, "pill_accent"), T("ONE 3-in-1 jar", 320, 1.8, 3.6),
-       T("Retinol · Collagen · Hyaluronic Acid", 425, 1.9, 3.6, "small")]),
-   ((f"{H2}/c1.mp4", 0.4, False), 2.8, [T("Morning", 230, 0.1, 2.8)]),
-   ((f"{V2}/c2.mp4", 0.4, False), 2.8, [T("Night", 230, 0.1, 2.8), T("Same jar", 330, 0.3, 2.8, "small")]),
-   ((f"{V2}/c3.mp4", 0.4, False), 3.6, [T("NOW", 230, 0.1, 3.6, "pill_accent"),
-       T("Soft, hydrated-feeling skin", 1380, 0.2, 3.6, size=72), T("Simple routine, 2 minutes", 1470, 0.4, 3.6, "small")]),
+ "retinol-prije-sada": ("r", [
+   ((f"{V2}/c0.mp4", 0.4, False), 3.4, [T("POZNATO?", 230, 0.1, 3.4, "pill"),
+       T("Suha koža bez sjaja", 1380, 0.2, 3.4), T("svako jutro?", 1470, 0.4, 3.4)]),
+   ((f"{V2}/c1.mp4", 0.3, False), 3.6, [T("PRIJE", 230, 0.1, 1.8, "pill"), T("4 različite kreme", 320, 0.1, 1.8),
+       T("SADA", 230, 1.8, 3.6, "pill_accent"), T("JEDNA krema 3 u 1", 320, 1.8, 3.6),
+       T("Retinol · Kolagen · Hijaluronska kiselina", 425, 1.9, 3.6, "small")]),
+   ((f"{H2}/c1.mp4", 0.4, False), 2.8, [T("Ujutro", 230, 0.1, 2.8)]),
+   ((f"{V2}/c2.mp4", 0.4, False), 2.8, [T("Navečer", 230, 0.1, 2.8), T("Ista krema", 330, 0.3, 2.8, "small")]),
+   ((f"{V2}/c3.mp4", 0.4, False), 3.6, [T("SADA", 230, 0.1, 3.6, "pill_accent"),
+       T("Koža mekana na dodir", 1380, 0.2, 3.6, size=74), T("Jednostavna rutina, 2 minute", 1470, 0.4, 3.6, "small")]),
    ("CARD", 4.2, None),
  ]),
- "retinol-manana-noche": ("r", [
-   ((f"{H2}/c1.mp4", 0.4, False), 3.0, [T("7 AM", 230, 0.1, 3.0, "pill"), T("My morning step", 320, 0.2, 3.0)]),
-   ((f"{V2}/c2.mp4", 0.4, False), 3.0, [T("10 PM", 230, 0.1, 3.0, "pill"), T("My night step", 320, 0.2, 3.0)]),
-   ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Same jar, both times", 240, 0.1, 3.2), T("Rich, silky, never greasy", 345, 0.4, 3.2, "small")]),
-   ((f"{H2}/c2.mp4", 0.4, False), 3.2, [T("Retinol + Collagen", 250, 0.2, 3.2), T("+ Hyaluronic Acid", 345, 0.4, 3.2)]),
+ "retinol-jutro-vecer": ("r", [
+   ((f"{H2}/c1.mp4", 0.4, False), 3.0, [T("7:00", 230, 0.1, 3.0, "pill"), T("Moj jutarnji korak", 320, 0.2, 3.0)]),
+   ((f"{V2}/c2.mp4", 0.4, False), 3.0, [T("22:00", 230, 0.1, 3.0, "pill"), T("Moj večernji korak", 320, 0.2, 3.0)]),
+   ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Ista krema, oba puta", 240, 0.1, 3.2), T("Bogata, svilenkasta, nije masna", 345, 0.4, 3.2, "small")]),
+   ((f"{H2}/c2.mp4", 0.4, False), 3.2, [T("Retinol + Kolagen", 250, 0.2, 3.2), T("+ Hijaluronska kiselina", 345, 0.4, 3.2, size=70)]),
    ("CARD", 4.2, None),
  ]),
- "retinol-voz": ("r", [
-   ((f"{A}/retinol-dic/kaviro-retinol-A-90day.mp4", 0.0, False), 20.6, []),
-   ((f"{H2}/c0.mp4", 0.4, False), 3.0, [T("Free shipping", 250, 0.2, 3.0), T("on every order", 345, 0.4, 3.0)]),
-   ((f"{H2}/c2.mp4", 0.4, False), 3.0, [T("Part of my routine now", 250, 0.2, 3.0)]),
-   ("CARD", 4.4, None),
- ], f"{A}/reprecio/voz-retinol.mp3"),
- "anillo-antes-ahora": ("g", [
-   ((R1, 5.4, True), 3.6, [T("BEFORE", 230, 0.1, 1.8, "pill"), C("I just guessed how I slept", 0.0, 1.8),
-       T("NOW", 230, 1.8, 3.6, "pill_accent"), C("My ring tracks it for me", 1.8, 3.6)]),
-   ((R1, 1.0, True), 3.4, [C("Your whole day, from your finger", 0.0, 3.4)]),
-   ((R1, 10.2, True), 3.4, [C("No screen. No buzzing. So light.", 0.0, 3.4)]),
-   ((R1, 15.0, True), 3.6, [C("Steps · activity · heart rate", 0.0, 3.6)]),
+ "retinol-rutina": ("r", [
+   ((f"{V2}/c0.mp4", 0.4, False), 3.4, [T("Moja koža je izgledala", 1380, 0.2, 3.4, size=72), T("tako umorno...", 1470, 0.4, 3.4, size=72)]),
+   ((f"{V2}/c1.mp4", 0.3, False), 3.4, [T("...dok nisam našla ovo", 240, 0.1, 3.4, size=72),
+       T("Retinol · Kolagen · Hijaluronska kiselina", 345, 0.4, 3.4, "small")]),
+   ((f"{V2}/c2.mp4", 0.4, False), 3.2, [T("Malo je dovoljno", 230, 0.1, 3.2), T("Ujutro i navečer", 330, 0.3, 3.2, "small")]),
+   ((f"{H2}/c0.mp4", 0.4, False), 3.0, [T("Besplatna dostava", 250, 0.2, 3.0)]),
+   ((f"{H2}/c2.mp4", 0.4, False), 3.0, [T("Dio moje rutine", 250, 0.2, 3.0)]),
+   ("CARD", 4.2, None),
+ ]),
+ "prsten-prije-sada": ("g", [
+   ((R1, 5.4, True), 3.6, [T("PRIJE", 230, 0.1, 1.8, "pill"), C("San? Samo nagađanje.", 0.0, 1.8),
+       T("SADA", 230, 1.8, 3.6, "pill_accent"), C("Prsten prati moj san", 1.8, 3.6)]),
+   ((R1, 1.0, True), 3.4, [C("Cijeli tvoj dan, na tvom prstu", 0.0, 3.4)]),
+   ((R1, 10.2, True), 3.4, [C("Bez ekrana. Bez vibracija. Lagan.", 0.0, 3.4)]),
+   ((R1, 15.0, True), 3.6, [C("Koraci · aktivnost · puls", 0.0, 3.6)]),
+   ("CARD", 4.2, None),
+ ]),
+ "prsten-cijeli-dan": ("g", [
+   ((R1, 0.4, True), 4.0, [C("Cijeli tvoj dan, na tvom prstu", 0.0, 4.0)]),
+   ((R1, 5.2, True), 3.6, [C("Prati i tvoj san", 0.0, 3.6)]),
+   ((R1, 10.0, True), 3.6, [C("Tako lagan da ga zaboraviš", 0.0, 3.6)]),
+   ((R1, 14.8, True), 3.8, [C("Koraci, aktivnost i puls", 0.0, 3.8)]),
    ("CARD", 4.2, None),
  ]),
 }
-CARDS = {"r": (("1 jar", "Retinol + Collagen + Hyaluronic", "47 KM"), f"{V2}/c4.mp4", 0.6, False),
-         "g": (("Smart Ring", "Sleep · steps · heart rate", "112 KM"), R1, 19.9, False)}
-TITLE = {"r": "FREE SHIPPING ON EVERY ORDER", "g": "FREE SHIPPING · 30-DAY GUARANTEE"}
+CARDS = {"r": (("1 krema", "Retinol + Kolagen + Hijaluronska", "47 KM"), f"{V2}/c4.mp4", 0.6, False),
+         "g": (("Pametni prsten", "San · koraci · puls", "112 KM"), R1, 19.9, False)}
+TITLE = {"r": "BESPLATNA DOSTAVA", "g": "BESPLATNA DOSTAVA"}
 
 def run(c): subprocess.run(c, check=True)
 
@@ -89,7 +101,10 @@ def card_seg(k, kind, dur):
     p = os.path.join(TMP, f"{k}_cardbg.mp4"); clip_part(src, ss, flt, dur, p)
     out = os.path.join(TMP, f"{k}_card.mp4")
     run(["ffmpeg", "-y", "-v", "error", "-i", p, "-loop", "1", "-i", png, "-t", f"{dur}", "-filter_complex",
-         "[1:v]format=rgba,fade=t=in:st=0.15:d=0.3:alpha=1[c];[0:v][c]overlay=0:0[v]", "-map", "[v]",
+         ("[0:v]drawbox=x=176:y=1616:w=728:h=108:color=0xFF4F2E@1:t=fill,"
+          f"drawtext=fontfile='{XB}':text='Garancija 30 dana':fontsize=46:fontcolor=white:x=(w-text_w)/2:y=1648[bg];"
+          if kind == "g" else "[0:v]null[bg];") +
+         "[1:v]format=rgba,fade=t=in:st=0.15:d=0.3:alpha=1[c];[bg][c]overlay=0:0[v]", "-map", "[v]",
          "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", "30", out])
     return out
 
