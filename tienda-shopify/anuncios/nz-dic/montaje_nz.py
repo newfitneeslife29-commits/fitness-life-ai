@@ -47,12 +47,11 @@ VIDS = {
    ((f"{V2}/c2.mp4", 0.4, False), 3.0, [T("10 PM", 230, 0.1, 3.0, "pill"), T("My night step", 320, 0.2, 3.0)]),
    ((f"{V2}/c1.mp4", 0.3, False), 3.2, [T("Same jar, both times", 240, 0.1, 3.2), T("Rich, silky, never greasy", 345, 0.4, 3.2, "small")]),
    ((f"{H2}/c2.mp4", 0.4, False), 3.2, [T("Retinol + Collagen", 250, 0.2, 3.2), T("+ Hyaluronic Acid", 345, 0.4, 3.2)]),
-   ((f"{V2}/c5.mp4", 0.1, False), 3.0, [T("Arrives at your door", 1380, 0.2, 3.0), T("Free shipping", 1470, 0.4, 3.0, "small")]),
    ("CARD", 4.2, None),
  ]),
  "retinol-voz": ("r", [
    ((f"{A}/retinol-dic/kaviro-retinol-A-90day.mp4", 0.0, False), 20.6, []),
-   ((f"{V2}/c5.mp4", 0.1, False), 3.0, [T("Arrives at your door", 1380, 0.2, 3.0), T("Free shipping", 1470, 0.4, 3.0, "small")]),
+   ((f"{H2}/c0.mp4", 0.4, False), 3.0, [T("Free shipping", 250, 0.2, 3.0), T("on every order", 345, 0.4, 3.0)]),
    ((f"{H2}/c2.mp4", 0.4, False), 3.0, [T("Part of my routine now", 250, 0.2, 3.0)]),
    ("CARD", 4.4, None),
  ], f"{A}/reprecio/voz-retinol.mp3"),
