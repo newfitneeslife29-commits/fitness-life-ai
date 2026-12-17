@@ -72,6 +72,15 @@ const message = (campaign: string, lang: string | null, platform: string): Text 
   return platform === 'ios' ? { title: r.title, body: `${r.body} ${THEN_FREE_MONTH[l]}` } : r;
 };
 
+// Only a key that can use the auth admin API (the service role key, in its
+// old or new format) may send to everyone.
+const isServiceKey = async (key: string) => {
+  if (!key) return false;
+  if (key === SERVICE_KEY) return true;
+  const { error } = await createClient(Deno.env.get('SUPABASE_URL')!, key, { auth: { persistSession: false } }).auth.admin.listUsers({ page: 1, perPage: 1 });
+  return !error;
+};
+
 // Runs `fn` over `items`, `n` at a time.
 const pool = async <T>(items: T[], n: number, fn: (item: T) => Promise<void>) => {
   let i = 0;
@@ -82,7 +91,7 @@ const pool = async <T>(items: T[], n: number, fn: (item: T) => Promise<void>) =>
 
 Deno.serve(async req => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
-  if (req.headers.get('Authorization') !== `Bearer ${SERVICE_KEY}`) return json({ error: 'Unauthorized' }, 401);
+  if (!(await isServiceKey(req.headers.get('Authorization')?.replace('Bearer ', '') ?? ''))) return json({ error: 'Unauthorized' }, 401);
   const body = await req.json().catch(() => ({})) as { campaign?: string; dryRun?: boolean };
   const campaign = body.campaign;
   if (campaign !== 'start' && campaign !== 'reminder') return json({ error: 'bad_request' }, 400);
