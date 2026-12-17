@@ -82,7 +82,7 @@ def build(k):
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out])
     run(["exiftool", "-overwrite_original", "-q", AI, out]); print("ok", out, f"{total:.1f}s")
 
-FOTOS = {"stanje": ("g3", "Jedan pritisak u ugao"), "pojas": ("g5", "Pojas se zaglavio?"),
+FOTOS = {"puca": ("g8", "Jedan pritisak i staklo puca"), "stanje": ("g3", "Jedan pritisak u ugao"), "pojas": ("g5", "Pojas se zaglavio?"),
          "kljucevi": ("g2", "Uvijek uz tvoje ključeve"), "porodica": ("g7", "Poklon za mladog vozača")}
 
 def fotos():
@@ -97,8 +97,8 @@ def fotos():
         d.text(((1080 - tw) / 2, 61), head, font=fH, fill="white")
         y = 1150; d.rounded_rectangle((50, y, 1030, y + 150), 36, fill=(255, 255, 255, 242))
         fA, fB, fP = ImageFont.truetype(XB, 48), ImageFont.truetype(MED, 32), ImageFont.truetype(XB, 60)
-        d.text((88, y + 18), "2 komada · 49 KM", font=fA, fill=(11, 18, 32))
-        d.text((88, y + 82), "1 komad 32 KM · Besplatna dostava", font=fB, fill=(60, 66, 80))
+        d.text((88, y + 18), "1 + 1 GRATIS · 55 KM", font=fA, fill=(11, 18, 32))
+        d.text((88, y + 82), "Platiš 1, dobiješ 2 · Besplatna dostava", font=fB, fill=(60, 66, 80))
         t = "AKCIJA"; pw = d.textlength(t, font=ImageFont.truetype(XB, 40))
         d.rounded_rectangle((1030 - 36 - pw - 44, y + 44, 1030 - 26, y + 108), 30, fill=(255, 79, 46))
         d.text((1030 - 36 - pw - 22, y + 52), t, font=ImageFont.truetype(XB, 40), fill="white")

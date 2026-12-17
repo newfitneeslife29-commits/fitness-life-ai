@@ -5,12 +5,14 @@ Uso: python3 montaje_rv2.py [rv-staklo-puca | rv-hook-vrh]"""
 import os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import montaje_rv as base
-from montaje_rv import T, run, card_png, AI, CARD
+from montaje_rv import T, run, card_png, AI
+# promo (dic 17): Platiš 1, dobiješ 2 — 55 KM, descuento automático BxGy en la tienda
+CARD = (("1 + 1 GRATIS", "Platiš 1, dobiješ 2", "55 KM"), [("Kupi 2, dobiješ 4", "110 KM")], "g1")
 from montaje import text_filter
 C = os.path.join(D, "clips"); TMP = os.path.join(D, "tmp2"); os.makedirs(TMP, exist_ok=True)
-VO = os.path.join(C, "vo.mp3"); MUSIC = os.path.join(C, "music.mp3")
+VO = os.path.join(C, "vo.mp3"); VO2 = os.path.join(C, "vo_oferta.mp3"); MUSIC = os.path.join(C, "music.mp3")
 # frases de vo.mp3 (inicio, fin) según silencedetect
-PH = [(0.0, 1.39), (1.82, 4.40), (4.86, 6.01), (6.50, 8.70), (9.19, 11.84), (12.30, 14.89), (15.25, 16.59)]
+PH = [(0.0, 1.39), (1.82, 4.40), (4.86, 6.01), (6.50, 8.70), (9.19, 11.84), (0.0, 4.13)]  # última: vo_oferta.mp3 "Platiš jedan, drugi dobiješ gratis. Besplatna dostava."
 
 # (clip, desde, duración, volumen audio nativo, textos)
 VIDS = {
@@ -22,7 +24,7 @@ VIDS = {
    ("v16_belt", 0.5, 3.0, 0.0, [T("Skriveni nož za pojas", 200, 0.1, 3.0, size=68)]),
    ("v15_console", 0.3, 3.3, 0.0, [T("Uvijek na dohvat ruke", 200, 0.1, 3.3, size=68)]),
    ("CARD", 0, 4.6, 0.0, None)],
-   vo=[0.2, 1.4, 4.1, 10.2, 13.1, 16.5, 19.3]),
+   vo=[0.2, 1.4, 4.1, 10.2, 13.1, 16.5]),
  # versión con gancho: primero el primer plano de la punta rompiendo el vidrio
  "rv-hook-vrh": dict(segs=[
    ("v13_tip", 0.6, 2.6, 0.8, [T("Jedan pritisak...", 200, 0.0, 2.6, size=72)]),
@@ -32,7 +34,7 @@ VIDS = {
    ("v15_console", 0.3, 3.3, 0.0, [T("Uvijek na dohvat ruke", 200, 0.1, 3.3, size=68)]),
    ("CARD", 0, 4.6, 0.0, None)],
    # frases: 0 y 1 se omiten en el gancho, se usa solo "i staklo puca" y desde "Vrata…"
-   vo=[5.1, None, 2.75, 7.5, 10.4, 13.7, 16.5]),
+   vo=[5.1, None, 2.75, 7.5, 10.4, 13.7]),
 }
 
 def seg(k, i, clip, ss, dur, texts):
@@ -59,7 +61,7 @@ def build(k):
     for i, (clip, ss, dur, nv, texts) in enumerate(cfg["segs"]):
         parts.append((card(k, dur) if clip == "CARD" else seg(k, i, clip, ss, dur, texts), dur, nv))
     total = sum(d for _, d, _ in parts); n = len(parts)
-    ins = sum([["-i", p] for p, _, _ in parts], []) + ["-i", MUSIC] + ["-i", VO]
+    ins = sum([["-i", p] for p, _, _ in parts], []) + ["-i", MUSIC] + ["-i", VO] + ["-i", VO2]
     fc = []
     # video: cortes secos (más ritmo de anuncio real)
     fc.append("".join(f"[{i}:v]" for i in range(n)) + f"concat=n={n}:v=1:a=0[v]")
@@ -69,7 +71,9 @@ def build(k):
     fc.append("".join(f"[na{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[nat]")
     # voz: cada frase colocada en su momento
     vo = [(j, t) for j, t in enumerate(cfg["vo"]) if t is not None]
-    fc.append(f"[{n + 1}:a]asplit={len(vo)}" + "".join(f"[s{j}]" for j, _ in vo))
+    last = len(PH) - 1; vo1 = [(j, t) for j, t in vo if j != last]
+    fc.append(f"[{n + 1}:a]asplit={len(vo1)}" + "".join(f"[s{j}]" for j, _ in vo1))
+    fc.append(f"[{n + 2}:a]anull[s{last}]")
     for j, t in vo:
         a, b = PH[j]
         fc.append(f"[s{j}]atrim={max(a - 0.05, 0):.2f}:{b + 0.08:.2f},asetpts=PTS-STARTPTS,afade=t=out:st={b - a + 0.03:.2f}:d=0.08,"
