@@ -19,27 +19,27 @@ const TEXT = {
   copyright: '2026 Parqués Colombia',
   description: `¡El parqués de toda la vida, ahora en tu celular! Juega con personas de verdad en línea, con tus amigos o contra la máquina, con las reglas colombianas de siempre.
 
-🎲 REGLAS DE AQUÍ
+REGLAS DE AQUÍ
 • Sales de la cárcel con par: tienes 3 intentos.
 • Par = otra tirada. Tres pares seguidos… ¡pa' la cárcel!
 • Capturar y coronar te dan otra tirada.
 • Si no capturas cuando podías, ¡te soplan!
 • Seguros, salidas y llegada con el número exacto.
 
-🌐 JUEGA COMO QUIERAS
+JUEGA COMO QUIERAS
 • Partida rápida online contra personas de verdad.
 • Mesas privadas con código para jugar con tus amigos.
 • Parejas 2 vs 2, Modo Rápido y partidas de 6 jugadores contra la máquina.
 • Varias personas en el mismo celular.
 • Torneo relámpago, copas semanales y ranking por país y amigos.
 
-🏆 MESAS Y PREMIOS
+MESAS Y PREMIOS
 Entra a mesas de Barrio, Ciudad, Capital y Leyenda con monedas virtuales, gana y sube de nivel. Reto del día, modo Historia por las regiones de Colombia, misiones, logros, liga semanal y pase de batalla.
 
-🎨 HECHO EN COLOMBIA
+HECHO EN COLOMBIA
 Tableros pintados con escenarios del Caribe, el Eje Cafetero, los Llanos y mucho más; fichas, dados y avatares bien nuestros; música de cumbia, vallenato y salsa; frases de la Costa, paisas, rolas y de todas las regiones.
 
-👥 CON TUS PARCEROS
+CON TUS PARCEROS
 Clubes, chat con frases y emotes, mensajes a amigos e invitaciones por WhatsApp.
 
 ¿Nuevo en el parqués? Dadito, nuestra mascota, te enseña a jugar paso a paso.
