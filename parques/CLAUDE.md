@@ -319,6 +319,14 @@ Reglas de la casa (`HouseRules`): `soplar`, `triplePairPenalty`, `jailAttempts` 
   brillo de los botones usa `transform` (no `left`), manchas y halo son degradados (sin `filter: blur`), TIRAR y el
   botón de emotes laten con CSS (no framer). Medido: inicio 22 → 0 animaciones infinitas.
 
+## v1.4.3 (App Store por API)
+- `.github/workflows/parques-appstore.yml` (manual, `mode`: inspect | listing | submit) corre `scripts/appstore/inspect.mjs`
+  y `listing.mjs` con la clave de la API de App Store Connect: nombre, subtítulo, privacidad, categorías, edad, versión
+  (= versión de la última compilación válida), textos, capturas (`store-assets/app-store/`), precio gratis,
+  disponibilidad, contacto para la revisión (variables `PARQUES_REVIEW_FIRST_NAME/LAST_NAME/PHONE/EMAIL`) y, con submit,
+  envío a revisión con las compras. La "Privacidad de la app" de Apple no tiene API: se hace en la web
+  (ver `store-assets/INSTRUCCIONES-MUSE.md`).
+
 ## Pendiente / ideas
 - Iniciar sesión con Google / Apple (hoy: cuenta de invitado + código de recuperación).
 - Para muchos jugadores a la vez: varias instancias del servidor (Socket.IO adapter; hoy las salas viven en memoria → 1 réplica).
