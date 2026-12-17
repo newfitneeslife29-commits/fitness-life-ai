@@ -1,0 +1,80 @@
+name: Free Premium promotion
+
+# The free Premium promotion (until January 15, 2027, 11:59 p.m. New York time):
+# - start:    a notification to every phone with notifications on, in its
+#             language ("Premium free until January 15, no card"). Run by hand.
+# - reminder: "3 days left" (on iPhone also: then the first month is free).
+#             Runs by itself on January 12 at 10:00 New York time.
+# - end:      on January 16 at 10:00 New York time, the App Store promotional
+#             text stops announcing it (.github/scripts/ios-promo-text.mjs).
+# Each phone gets each notification once, and only while the promotion is on
+# with that end date (app_config). The pinned community post is put up and
+# taken down by the database (supabase/migrations/20261217000000_promo_post.sql).
+on:
+  schedule:
+    - cron: '0 15 12 1 *'
+    - cron: '0 15 16 1 *'
+  workflow_dispatch:
+    inputs:
+      step:
+        description: What to do
+        type: choice
+        options: [start, reminder, end]
+        default: start
+      dry_run:
+        description: Only show what would happen (how many phones, which texts)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  STEP: ${{ inputs.step || (github.event.schedule == '0 15 12 1 *' && 'reminder' || 'end') }}
+  DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+
+jobs:
+  notify:
+    if: (inputs.step || (github.event.schedule == '0 15 12 1 *' && 'reminder' || 'end')) != 'end'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Send the notifications
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_REF" ] || { echo "::error::SUPABASE_ACCESS_TOKEN (secret) and SUPABASE_PROJECT_REF (variable) are needed, as for Deploy backend."; exit 1; }
+          keys=$(curl -fsS "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys?reveal=true" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          service=$(printf '%s' "$keys" | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')
+          echo "::add-mask::$service"
+          [ -n "$service" ] || { echo "::error::Could not read the project's service_role key."; exit 1; }
+          status=$(curl -sS -o /tmp/push.json -w "%{http_code}" -X POST "https://$SUPABASE_PROJECT_REF.supabase.co/functions/v1/promo-push" \
+            -H "Authorization: Bearer $service" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg c "$STEP" --argjson d "$DRY_RUN" '{campaign: $c, dryRun: $d}')")
+          echo "HTTP $status: $(cat /tmp/push.json)"
+          if [ "$status" = 404 ]; then echo "::error::The promo-push function isn't deployed yet: run Deploy backend first."; exit 1; fi
+          [ "$status" = 200 ] || { echo "::error::promo-push answered $status: $(cat /tmp/push.json)"; exit 1; }
+          echo "::notice::$STEP: $(jq -c . /tmp/push.json)"
+
+  store:
+    if: (inputs.step || (github.event.schedule == '0 15 12 1 *' && 'reminder' || 'end')) == 'end'
+    runs-on: ubuntu-latest
+    env:
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Write the key
+        env:
+          PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+      - name: App Store promotional text
+        run: KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node .github/scripts/ios-promo-text.mjs
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
