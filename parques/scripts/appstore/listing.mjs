@@ -79,6 +79,9 @@ await patch(`/v1/appInfos/${info.id}`, {
 });
 ok('categoría Juegos → Juegos de mesa / Familiares');
 
+await patch(`/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
+ok('declaración de contenido de terceros: no usa');
+
 // 2. Clasificación por edad (respuestas reales del juego).
 step('Clasificación por edad');
 const age = (await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
@@ -204,7 +207,12 @@ if (!rev.contactEmail || !rev.contactPhone || !rev.contactFirstName) warn('Falta
 // 6. Precio gratis y disponibilidad en todos los países.
 step('Precio y disponibilidad');
 try {
-  const manual = await all(`/v1/appPriceSchedules/${app.id}/manualPrices`);
+  let manual = [];
+  try {
+    manual = await all(`/v1/appPriceSchedules/${app.id}/manualPrices`);
+  } catch (e) {
+    if (e.status !== 404) throw e;
+  }
   if (!manual.length) {
     const points = await all(`/v1/apps/${app.id}/appPricePoints?filter[territory]=USA&limit=200`);
     const free = points.find((p) => Number(p.attributes.customerPrice) === 0);
