@@ -193,7 +193,9 @@ const rev = {
   notes: TEXT.reviewNotes,
 };
 const existing = (await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data;
-if (existing) {
+if (!rev.contactEmail || !rev.contactPhone || !rev.contactFirstName) {
+  // Apple exige el contacto en cada cambio: sin él no se toca y se avisa abajo.
+} else if (existing) {
   const attrs = Object.fromEntries(Object.entries(rev).filter(([, v]) => v !== null));
   await patch(`/v1/appStoreReviewDetails/${existing.id}`, { data: { type: 'appStoreReviewDetails', id: existing.id, attributes: attrs } });
 } else {
@@ -201,7 +203,7 @@ if (existing) {
     data: { type: 'appStoreReviewDetails', attributes: Object.fromEntries(Object.entries(rev).filter(([, v]) => v !== null)), relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } },
   });
 }
-ok('notas para el revisor');
+if (rev.contactEmail && rev.contactPhone && rev.contactFirstName) ok('contacto y notas para el revisor');
 if (!rev.contactEmail || !rev.contactPhone || !rev.contactFirstName) warn('Faltan los datos de contacto para Apple (variables PARQUES_REVIEW_*). Sin ellos no se puede enviar a revisión.');
 
 // 6. Precio gratis y disponibilidad en todos los países.
