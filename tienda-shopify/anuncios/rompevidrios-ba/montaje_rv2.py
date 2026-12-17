@@ -35,6 +35,14 @@ VIDS = {
    ("CARD", 0, 4.6, 0.0, None)],
    # frases: 0 y 1 se omiten en el gancho, se usa solo "i staklo puca" y desde "Vrata…"
    vo=[5.1, None, 2.75, 7.5, 10.4, 13.7]),
+  # 3.er video: oferta 1+1 como regalo
+ "rv-1plus1-poklon": dict(segs=[
+   ("v13_tip", 0.0, 3.0, 0.7, [T("1 + 1 GRATIS", 200, 0.0, 3.0, size=86), T("Platiš 1, dobiješ 2", 1620, 0.2, 3.0, "small", size=48)]),
+   ("v12_grok", 1.8, 2.4, 0.7, [T("Jedan za tvoj auto", 200, 0.0, 2.4, size=70)]),
+   ("v15_console", 0.3, 3.0, 0.0, [T("Jedan za nekog", 200, 0.0, 3.0, size=70), T("koga voliš", 290, 0.0, 3.0, size=70)]),
+   ("v16_belt", 0.5, 2.6, 0.0, [T("+ skriveni nož za pojas", 200, 0.1, 2.6, size=64)]),
+   ("CARD", 0, 4.6, 0.0, None)],
+   vo=[None, 0.2, 3.05, 8.5, 5.6, 11.2]),
 }
 
 def seg(k, i, clip, ss, dur, texts):
