@@ -11,6 +11,7 @@
 import { createHash, createPrivateKey, sign } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { promotionalText as promoText } from './promo-texts.mjs';
 
 // Show any failure as an annotation on the run, where it can be read without the log.
 process.on('uncaughtException', e => {
@@ -44,7 +45,8 @@ function storeTexts(file = 'store/textos-tiendas.md') {
         const blocks = [...section.matchAll(/```\n([\s\S]*?)\n```/g)].map(m => m[1].trim());
         if (blocks.length !== 7) throw new Error(`${file}: "${heading}" has ${blocks.length} code blocks, expected 7.`);
         const [promotionalText, keywords, appleEnding, , , description, whatsNew] = blocks;
-        out[lang] = { promotionalText, keywords, description: `${description}\n\n${appleEnding}`, whatsNew };
+        // After January 15, not the free Premium promotion any more.
+        out[lang] = { promotionalText: promoText(lang, promotionalText), keywords, description: `${description}\n\n${appleEnding}`, whatsNew };
         for (const [field, max] of [['promotionalText', 170], ['keywords', 100], ['description', 4000], ['whatsNew', 4000]])
             if (out[lang][field].length > max) throw new Error(`${lang} ${field}: ${out[lang][field].length} characters, Apple allows ${max}.`);
     }

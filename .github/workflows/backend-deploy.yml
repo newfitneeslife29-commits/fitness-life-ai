@@ -361,6 +361,7 @@ jobs:
           supabase functions deploy community-push --yes --project-ref "$SUPABASE_PROJECT_REF"
           supabase functions deploy referral --yes --project-ref "$SUPABASE_PROJECT_REF"
           supabase functions deploy foods --yes --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy promo-push --no-verify-jwt --yes --project-ref "$SUPABASE_PROJECT_REF"
 
       # Stripe tells the app about hires (paid, renewed, canceled) through a
       # webhook. Created once; its signing secret is only shown at creation,

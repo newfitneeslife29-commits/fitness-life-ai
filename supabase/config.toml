@@ -28,3 +28,8 @@ verify_jwt = true
 [functions.referral]
 # Signed-in accounts only (checked again inside).
 verify_jwt = true
+
+[functions.promo-push]
+# Called by the "Free Premium promotion" workflow with the service role key
+# (checked inside).
+verify_jwt = false
