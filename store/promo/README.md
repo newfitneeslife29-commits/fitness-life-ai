@@ -1,6 +1,7 @@
 # Promo video and photos (Premium free until Jan 15)
 
-Made only from the real app (no AI images), all in English.
+Made only from the real app (no AI images), in English or Spanish: set
+`PROMO_LANG=es` for every step below (recording and layers).
 
 1. Record the app (from `app/`, after `npm run build`). `promo-media.ts` isn't a
    `.spec`, so point Playwright at it with a config whose `testMatch` takes it:
@@ -17,9 +18,11 @@ Made only from the real app (no AI images), all in English.
    (set `CHROMIUM=/path/to/chromium` if Playwright's own browser isn't installed).
    Photos go to `photos/` (feed 1080×1350 and stories 1080×1920).
 
-3. Video: `PROMO_OUT=/tmp/promo PROMO_MUSIC=music-app-ad.m4a python3 store/promo/video.py`
-   makes `out/fitness-life-premium-ad-30s.mp4` and `-15s.mp4` (1080×1920, 30 fps),
-   with the end card on the music hit (25 s, and 10 s in the short cut).
+3. Video: `PROMO_OUT=/tmp/promo PROMO_MUSIC30=music30.wav PROMO_MUSIC15=music15.wav python3 store/promo/video.py`
+   makes `out/fitness-life-premium-ad-30s.mp4` and `-15s.mp4` (1080×1920, 30 fps).
+   The music is an original 128 BPM instrumental, already cut to 30 s and 15 s
+   with its hit where the end card is fully in (24.375 s and 11.25 s); every
+   cut starts on a beat.
 
 Headlines and the scene order are in `SCENES` in `compose.mjs` and `ORDER` in `video.py`.
 After January 15 the end card and photos must not say "Premium free" any more.

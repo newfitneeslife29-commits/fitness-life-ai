@@ -5,7 +5,7 @@ import path from 'node:path';
 import { COACH_CHAT } from './store-shots.copy';
 
 // Raw material for the Premium promo video and photos, from the real app in
-// English with sample data and the free Premium promotion on: for each scene
+// English (or Spanish, PROMO_LANG=es) with sample data and the free Premium promotion on: for each scene
 // a screen recording (frames with their times) and a still of its last frame.
 // Not part of the test suite (it isn't a .spec): see store/promo/README.md.
 
@@ -24,24 +24,76 @@ const local = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSta
 let n = 0;
 const id = (p: string) => `${p}-${++n}`;
 
-const MEAL_DAYS = [
-    ['Greek yogurt with berries and granola', 'Grilled chicken, rice and broccoli', 'Salmon with sweet potato and greens'],
-    ['Oats with banana and whey', 'Turkey wrap with avocado', 'Lean beef stir-fry with rice'],
-    ['Egg scramble with toast', 'Tuna poke bowl', 'Chicken fajitas with peppers'],
-    ['Protein pancakes with berries', 'Chicken Caesar salad', 'Shrimp pasta with tomato'],
-    ['Overnight oats with peanut butter', 'Beef burrito bowl', 'Baked cod with potatoes'],
-    ['Avocado toast with eggs', 'Grilled chicken quinoa bowl', 'Homemade turkey burger'],
-    ['Smoothie bowl with whey', 'Steak with roasted vegetables', 'Chicken curry with rice'],
-];
-const FOODS = [
-    ['200 g Greek yogurt', '80 g berries', '40 g granola'],
-    ['150 g chicken breast', '1 cup rice', '1 cup broccoli'],
-    ['150 g salmon', '200 g sweet potato', 'Mixed greens'],
-];
+// PROMO_LANG: 'en' (default) or 'es'.
+const LANG = process.env.PROMO_LANG === 'es' ? 'es' : 'en';
+const COPY = {
+    en: {
+        locale: 'en-US',
+        mealDays: [
+            ['Greek yogurt with berries and granola', 'Grilled chicken, rice and broccoli', 'Salmon with sweet potato and greens'],
+            ['Oats with banana and whey', 'Turkey wrap with avocado', 'Lean beef stir-fry with rice'],
+            ['Egg scramble with toast', 'Tuna poke bowl', 'Chicken fajitas with peppers'],
+            ['Protein pancakes with berries', 'Chicken Caesar salad', 'Shrimp pasta with tomato'],
+            ['Overnight oats with peanut butter', 'Beef burrito bowl', 'Baked cod with potatoes'],
+            ['Avocado toast with eggs', 'Grilled chicken quinoa bowl', 'Homemade turkey burger'],
+            ['Smoothie bowl with whey', 'Steak with roasted vegetables', 'Chicken curry with rice'],
+        ],
+        foods: [
+            ['200 g Greek yogurt', '80 g berries', '40 g granola'],
+            ['150 g chicken breast', '1 cup rice', '1 cup broccoli'],
+            ['150 g salmon', '200 g sweet potato', 'Mixed greens'],
+        ],
+        snack: ['Protein shake and an apple', ['1 scoop whey', '1 apple']] as [string, string[]],
+        plan: ['Lean muscle plan', 'Cook the rice for three days on Sunday.'],
+        photo: {
+            name: 'Grilled chicken with rice', note: 'I assumed about 150 g of chicken.', items: [
+                { name: 'Grilled chicken breast', grams: 150, kcal: 248, protein: 46, carbs: 0, fat: 5 },
+                { name: 'Turmeric rice', grams: 160, kcal: 210, protein: 4, carbs: 45, fat: 2 },
+                { name: 'Sautéed kale', grams: 60, kcal: 45, protein: 2, carbs: 5, fat: 2 }],
+        },
+        coachQuestion: 'What should I eat after training?',
+        coachAnswer: 'Great choice for after training: 150 g grilled chicken, 1 cup of rice and veggies gives you about 45 g of protein and 600 kcal. You still have 1,350 kcal and 98 g of protein left today. 💪',
+        coachSeen: /45 g of protein/,
+        trainerSeen: /72\.5 kg/,
+        askTrainer: 'Ask your trainer…', askCoach: 'Type your question', days: 'Days of the week', fasting: 'Intermittent fasting', lastWeek: 'Last week',
+    },
+    es: {
+        locale: 'es-ES',
+        mealDays: [
+            ['Yogur griego con frutos rojos y granola', 'Pollo a la plancha con arroz y brócoli', 'Salmón con camote y ensalada'],
+            ['Avena con plátano y proteína', 'Wrap de pavo con aguacate', 'Salteado de res con arroz'],
+            ['Huevos revueltos con pan integral', 'Bowl de atún', 'Fajitas de pollo con pimientos'],
+            ['Panqueques de proteína con fresas', 'Ensalada César con pollo', 'Pasta con camarones y tomate'],
+            ['Avena nocturna con crema de maní', 'Bowl de burrito de res', 'Pescado al horno con papas'],
+            ['Tostada de aguacate con huevo', 'Bowl de quinoa con pollo', 'Hamburguesa casera de pavo'],
+            ['Bowl de batido con proteína', 'Bistec con verduras asadas', 'Pollo al curry con arroz'],
+        ],
+        foods: [
+            ['200 g de yogur griego', '80 g de frutos rojos', '40 g de granola'],
+            ['150 g de pechuga de pollo', '1 taza de arroz', '1 taza de brócoli'],
+            ['150 g de salmón', '200 g de camote', 'Ensalada verde'],
+        ],
+        snack: ['Batido de proteína y una manzana', ['1 scoop de proteína', '1 manzana']] as [string, string[]],
+        plan: ['Plan para ganar músculo', 'Cocina el arroz de tres días el domingo.'],
+        photo: {
+            name: 'Pollo a la plancha con arroz', note: 'Calculé unos 150 g de pollo.', items: [
+                { name: 'Pechuga de pollo a la plancha', grams: 150, kcal: 248, protein: 46, carbs: 0, fat: 5 },
+                { name: 'Arroz con cúrcuma', grams: 160, kcal: 210, protein: 4, carbs: 45, fat: 2 },
+                { name: 'Col rizada salteada', grams: 60, kcal: 45, protein: 2, carbs: 5, fat: 2 }],
+        },
+        coachQuestion: '¿Qué como después de entrenar?',
+        coachAnswer: 'Buena elección para después de entrenar: 150 g de pollo a la plancha, 1 taza de arroz y verduras te dan unos 45 g de proteína y 600 kcal. Hoy todavía te quedan 1.350 kcal y 98 g de proteína. 💪',
+        coachSeen: /45 g de proteína/,
+        trainerSeen: /72,5 kg/,
+        askTrainer: 'Pregúntale a tu entrenador…', askCoach: 'Escribe tu pregunta', days: 'Días de la semana', fasting: 'Ayuno intermitente', lastWeek: 'Semana pasada',
+    },
+}[LANG];
+const MEAL_DAYS = COPY.mealDays;
+const FOODS = COPY.foods;
 
 const seed = (base: State): State => {
     const s = structuredClone(base);
-    s.lang = 'en';
+    s.lang = LANG;
     s.theme = 'dark';
     s.profile.name = 'Alex';
     const routines: State[] = s.plan.routineIds.map((rid: string) => s.routines.find((r: State) => r.id === rid));
@@ -75,7 +127,7 @@ const seed = (base: State): State => {
     s.water = { ...Object.fromEntries(Array.from({ length: 14 }, (_, i) => [local(day(i - 14)), i % 4 === 1 ? 1800 : 3600])), [local(NOW)]: 1250 };
     s.bodyWeights = Array.from({ length: 8 }, (_, i) => ({ id: id('w'), date: day(-i * 5, 7).toISOString(), weightKg: Math.round((78.2 + i * 0.35) * 10) / 10 }));
     s.meals = [
-        { id: id('m'), date: day(0, 8, 10).toISOString(), name: 'Greek yogurt with berries and granola', source: 'manual', kcal: 430, protein: 32, carbs: 52, fat: 10 },
+        { id: id('m'), date: day(0, 8, 10).toISOString(), name: MEAL_DAYS[0][0], source: 'manual', kcal: 430, protein: 32, carbs: 52, fat: 10 },
     ];
     s.challenges = [{ id: 'reto21', joinedAt: day(-10, 20).toISOString() }];
     s.seenAchievements = [];
@@ -86,12 +138,12 @@ const seed = (base: State): State => {
     // Premium through the free promotion, not a purchase.
     s.premium = null;
     s.mealPlan = {
-        id: 'plan-1', name: 'Lean muscle plan', note: 'Cook the rice for three days on Sunday.', request: '', createdAt: day(-1, 20).toISOString(),
+        id: 'plan-1', name: COPY.plan[0], note: COPY.plan[1], request: '', createdAt: day(-1, 20).toISOString(),
         days: MEAL_DAYS.map(names => ({
             meals: [
                 { slot: 'desayuno', time: '07:30', name: names[0], foods: FOODS[0], kcal: 520, protein: 34, carbs: 58, fat: 14 },
                 { slot: 'almuerzo', time: '13:00', name: names[1], foods: FOODS[1], kcal: 720, protein: 52, carbs: 80, fat: 16 },
-                { slot: 'merienda', time: '17:00', name: 'Protein shake and an apple', foods: ['1 scoop whey', '1 apple'], kcal: 230, protein: 25, carbs: 28, fat: 2 },
+                { slot: 'merienda', time: '17:00', name: COPY.snack[0], foods: COPY.snack[1], kcal: 230, protein: 25, carbs: 28, fat: 2 },
                 { slot: 'cena', time: '20:00', name: names[2], foods: FOODS[2], kcal: 640, protein: 45, carbs: 55, fat: 22 },
             ],
         })),
@@ -104,13 +156,8 @@ const seed = (base: State): State => {
 };
 
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-const PHOTO_ANSWER = {
-    name: 'Grilled chicken with rice', note: 'I assumed about 150 g of chicken.', items: [
-        { name: 'Grilled chicken breast', grams: 150, kcal: 248, protein: 46, carbs: 0, fat: 5 },
-        { name: 'Turmeric rice', grams: 160, kcal: 210, protein: 4, carbs: 45, fat: 2 },
-        { name: 'Sautéed kale', grams: 60, kcal: 45, protein: 2, carbs: 5, fat: 2 }],
-};
-const COACH_ANSWER = 'Great choice for after training: 150 g grilled chicken, 1 cup of rice and veggies gives you about 45 g of protein and 600 kcal. You still have 1,350 kcal and 98 g of protein left today. 💪';
+const PHOTO_ANSWER = COPY.photo;
+const COACH_ANSWER = COPY.coachAnswer;
 
 const mockBackend = async (page: Page) => {
     await page.route('https://api.revenuecat.com/**', route => route.abort());
@@ -134,14 +181,14 @@ const mockBackend = async (page: Page) => {
             // Like the real thing: a moment to think.
             await new Promise(r => setTimeout(r, 1400));
             if (body.action === 'photo' || body.action === 'estimate') return route.fulfill({ headers: cors, json: { ...PHOTO_ANSWER, usage } });
-            if (body.action === 'trainer') return route.fulfill({ headers: cors, json: { text: COACH_CHAT.en[1], usage } });
+            if (body.action === 'trainer') return route.fulfill({ headers: cors, json: { text: COACH_CHAT[LANG][1], usage } });
             return route.fulfill({ headers: cors, json: { text: COACH_ANSWER, usage } });
         }
         return route.fulfill({ status: 404, headers: cors, json: {} });
     });
 };
 
-const newPhone = async (browser: Browser, state: State | null, lang = 'en-US') => {
+const newPhone = async (browser: Browser, state: State | null, lang = COPY.locale) => {
     const context = await browser.newContext({
         viewport: SCREEN, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: lang, colorScheme: 'dark', baseURL: 'http://localhost:4321',
     });
@@ -281,31 +328,31 @@ const SCENES: Record<string, Scene> = {
     trainer: {
         prepare: async page => { await go(page, '/entrenador'); },
         act: async page => {
-            await typeSlowly(page, 'Ask your trainer…', COACH_CHAT.en[0]);
+            await typeSlowly(page, COPY.askTrainer, COACH_CHAT[LANG][0]);
             await page.keyboard.press('Enter');
-            await page.getByText(/72\.5 kg/).first().waitFor({ timeout: 15_000 });
+            await page.getByText(COPY.trainerSeen).first().waitFor({ timeout: 15_000 });
             await page.waitForTimeout(1500);
         },
     },
     coach: {
-        prepare: async page => { await go(page, '/nutricion'); await page.getByLabel('Type your question').scrollIntoViewIfNeeded(); await scroll(page, 140, 10); },
+        prepare: async page => { await go(page, '/nutricion'); await page.getByLabel(COPY.askCoach).scrollIntoViewIfNeeded(); await scroll(page, 140, 10); },
         act: async page => {
-            await typeSlowly(page, 'Type your question', 'What should I eat after training?');
+            await typeSlowly(page, COPY.askCoach, COPY.coachQuestion);
             await page.keyboard.press('Enter');
-            await page.getByText(/45 g of protein/).first().waitFor({ timeout: 15_000 });
-            await page.getByText(/45 g of protein/).first().scrollIntoViewIfNeeded();
+            await page.getByText(COPY.coachSeen).first().waitFor({ timeout: 15_000 });
+            await page.getByText(COPY.coachSeen).first().scrollIntoViewIfNeeded();
             await page.waitForTimeout(1500);
         },
     },
     mealplan: {
         prepare: async page => {
             await go(page, '/nutricion');
-            await page.getByRole('tablist', { name: 'Days of the week' }).evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 230));
+            await page.getByRole('tablist', { name: COPY.days }).evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 230));
             await page.waitForTimeout(300);
         },
         act: async page => {
             await page.waitForTimeout(600);
-            const tabs = page.getByRole('tablist', { name: 'Days of the week' }).getByRole('tab');
+            const tabs = page.getByRole('tablist', { name: COPY.days }).getByRole('tab');
             for (const i of [2, 3, 4]) { await tabs.nth(i).click(); await page.waitForTimeout(550); }
             await scroll(page, 260, 900);
             await page.waitForTimeout(500);
@@ -322,7 +369,7 @@ const SCENES: Record<string, Scene> = {
         },
     },
     fasting: {
-        prepare: async page => { await go(page, '/nutricion'); await page.getByText('Intermittent fasting').first().scrollIntoViewIfNeeded(); await scroll(page, 160, 10); },
+        prepare: async page => { await go(page, '/nutricion'); await page.getByText(COPY.fasting).first().scrollIntoViewIfNeeded(); await scroll(page, 160, 10); },
         act: async page => { await page.waitForTimeout(700); await scroll(page, 200, 1200); await page.waitForTimeout(900); },
     },
     guided: {
@@ -348,7 +395,7 @@ const SCENES: Record<string, Scene> = {
         prepare: async page => { await go(page, '/resumen'); },
         act: async page => {
             await page.waitForTimeout(500);
-            await page.getByRole('radio', { name: 'Last week' }).click();
+            await page.getByRole('radio', { name: COPY.lastWeek }).click();
             await page.waitForTimeout(900);
             await scroll(page, 360, 1300);
             await page.waitForTimeout(700);

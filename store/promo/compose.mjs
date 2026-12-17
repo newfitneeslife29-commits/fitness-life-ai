@@ -22,19 +22,50 @@ const font = w => data(path.join(FONTS, `barlow-condensed-latin-${w}-normal.woff
 const LOGO = data(path.join(APP, 'public/icon-512.png'), 'image/png');
 const still = name => data(path.join(DIR, 'stills', `${name}.png`), 'image/png');
 
-// What each scene says. <b> = orange.
-export const SCENES = [
-    ['home', 'Every Premium feature. <b>Free.</b>', 'Until January 15 · No card needed'],
-    ['photo', 'Snap your plate. <b>AI</b> counts it.', 'Calories, protein, carbs and fat in seconds'],
-    ['trainer', 'Your <b>AI coach</b>, 24/7', 'Knows your plan and what to lift today'],
-    ['mealplan', '<b>7-day</b> meal plan, built for you', 'Your calories, your goal, your times'],
-    ['coach', 'AI nutrition <b>coach</b>', 'Ask what to eat. Get a real answer.'],
-    ['shopping', 'Your shopping list, <b>done</b>', 'Every ingredient of your week, sorted'],
-    ['fasting', 'Intermittent <b>fasting</b>', 'Your fast, your goal time, your streak'],
-    ['guided', '<b>Hands-free</b> guided workouts', 'Weight, reps and rest, set by set'],
-    ['programs', 'Premium <b>programs</b>', 'Strength, glutes and legs, upper body and more'],
-    ['weekly', 'Your week, <b>summed up</b>', 'Workouts, volume, steps and water'],
-];
+// PROMO_LANG: 'en' (default) or 'es'. What each scene says (<b> = orange).
+const LANG = process.env.PROMO_LANG === 'es' ? 'es' : 'en';
+const T = {
+    en: {
+        scenes: [
+            ['home', 'Every Premium feature. <b>Free.</b>', 'Until January 15 · No card needed'],
+            ['photo', 'Snap your plate. <b>AI</b> counts it.', 'Calories, protein, carbs and fat in seconds'],
+            ['trainer', 'Your <b>AI coach</b>, 24/7', 'Knows your plan and what to lift today'],
+            ['mealplan', '<b>7-day</b> meal plan, built for you', 'Your calories, your goal, your times'],
+            ['coach', 'AI nutrition <b>coach</b>', 'Ask what to eat. Get a real answer.'],
+            ['shopping', 'Your shopping list, <b>done</b>', 'Every ingredient of your week, sorted'],
+            ['fasting', 'Intermittent <b>fasting</b>', 'Your fast, your goal time, your streak'],
+            ['guided', '<b>Hands-free</b> guided workouts', 'Weight, reps and rest, set by set'],
+            ['programs', 'Premium <b>programs</b>', 'Strength, glutes and legs, upper body and more'],
+            ['weekly', 'Your week, <b>summed up</b>', 'Workouts, volume, steps and water'],
+        ],
+        endFree: 'Premium free<br>until Jan 15', endNoCard: 'No card · No subscription', endDownload: 'Download it free',
+        coverSub: 'Until January 15 · No card, no subscription', pill: 'Premium · Free until Jan 15',
+        features: {
+            photo: 'Calories, protein, carbs and fat in seconds', trainer: 'It knows your plan and what to lift today',
+            mealplan: 'Your calories, your goal, your meal times', coach: 'Ask what to eat and get a real answer',
+            shopping: 'Every ingredient of your week, sorted by aisle',
+        },
+    },
+    es: {
+        scenes: [
+            ['home', 'Todo Premium. <b>Gratis.</b>', 'Hasta el 15 de enero · Sin tarjeta'],
+            ['photo', 'Foto a tu plato.<br>La <b>IA</b> calcula.', 'Calorías, proteína, carbos y grasa en segundos'],
+            ['trainer', 'Tu <b>entrenador IA</b>, 24/7', 'Conoce tu plan y cuánto levantar hoy'],
+            ['mealplan', '<b>7 días</b> de comidas,<br>a tu medida', 'Tus calorías, tu meta, tus horarios'],
+            ['coach', 'Tu <b>coach</b> de<br>nutrición IA', 'Pregunta qué comer. Recibe una respuesta real.'],
+            ['shopping', 'Tu lista de compras, <b>lista</b>', 'Todos los ingredientes de tu semana'],
+            ['fasting', 'Ayuno <b>intermitente</b>', 'Tu ayuno, tu meta, tu racha'],
+            ['guided', 'Entrenos guiados <b>manos libres</b>', 'Peso, repeticiones y descanso, serie a serie'],
+            ['programs', 'Programas <b>Premium</b>', 'Fuerza, glúteos y piernas, tren superior y más'],
+            ['weekly', 'Tu semana, <b>resumida</b>', 'Entrenos, volumen, pasos y agua'],
+        ],
+        endFree: 'Premium gratis<br>hasta el 15 de enero', endNoCard: 'Sin tarjeta · Sin suscripción', endDownload: 'Descárgala gratis',
+        coverSub: 'Hasta el 15 de enero · Sin tarjeta ni suscripción', pill: 'Premium · Gratis hasta el 15 de enero',
+        features: {},
+    },
+}[LANG];
+export const SCENES = T.scenes;
+const sceneText = name => SCENES.find(s => s[0] === name);
 
 const css = `
 @font-face { font-family: Display; font-weight: 800; src: url(${font(800)}) format('woff2'); }
@@ -132,9 +163,9 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding-bottom:80px">
           <img src="${LOGO}" style="width:250px;height:250px;border-radius:56px;box-shadow:0 30px 80px rgba(0,0,0,.6)">
           <h1 style="--title:150px;margin-top:56px">Fitness Life</h1>
-          <p style="font:900 74px/1 Display;text-transform:uppercase;color:#F26B1D;margin-top:26px;text-align:center">Premium free<br>until Jan 15</p>
-          <p class="sub" style="--sub:40px;margin-top:26px">No card · No subscription</p>
-          <p style="margin-top:70px;font-size:38px;color:rgba(255,255,255,.75)">Download it free</p>
+          <p style="font:900 74px/1 Display;text-transform:uppercase;color:#F26B1D;margin-top:26px;text-align:center">${T.endFree}</p>
+          <p class="sub" style="--sub:40px;margin-top:26px">${T.endNoCard}</p>
+          <p style="margin-top:70px;font-size:38px;color:rgba(255,255,255,.75)">${T.endDownload}</p>
           <p style="margin-top:10px;font-size:50px;font-weight:700">App Store · Google Play</p>
         </div>`, path.join(OUT, 'endcard.png'), { w: W, h: H });
     await page.close();
@@ -152,24 +183,17 @@ const BG = (gy = 70) => `<div class="bg" style="background: radial-gradient(120%
 // 1. Cover: three phones.
 await feed('01-premium-free', `${BG(78)}<div class="glow" style="width:900px;height:600px;left:90px;top:760px;background:rgba(242,107,29,.35)"></div>
   <div style="position:absolute;left:60px;right:60px;top:70px;--brand:34px"><div class="brand"><img src="${LOGO}">Fitness Life</div></div>
-  <div style="position:absolute;left:50px;right:50px;top:160px;--title:112px;--sub:36px"><h1>Every Premium feature. <b>Free.</b></h1><p class="sub">Until January 15 · No card, no subscription</p></div>
+  <div style="position:absolute;left:50px;right:50px;top:160px;--title:112px;--sub:36px"><h1>${sceneText('home')[1]}</h1><p class="sub">${T.coverSub}</p></div>
   ${phone(still('photo'), 330, 75, 600, 'transform: rotate(-8deg); z-index:1')}
   ${phone(still('trainer'), 330, 675, 600, 'transform: rotate(8deg); z-index:1')}
   ${phone(still('home-start'), 380, 350, 520, 'z-index:2')}`);
 
 // 2–10. One feature each.
 const FEATURES = [
-    ['02-ai-photo', 'photo', 'Snap your plate. <b>AI</b> counts it.', 'Calories, protein, carbs and fat in seconds'],
-    ['03-ai-coach', 'trainer', 'Your <b>AI coach</b>, 24/7', 'It knows your plan and what to lift today'],
-    ['04-meal-plan', 'mealplan', '<b>7-day</b> meal plan, built for you', 'Your calories, your goal, your meal times'],
-    ['05-nutrition-coach', 'coach', 'AI nutrition <b>coach</b>', 'Ask what to eat and get a real answer'],
-    ['06-shopping-list', 'shopping', 'Your shopping list, <b>done</b>', 'Every ingredient of your week, sorted by aisle'],
-    ['07-fasting', 'fasting', 'Intermittent <b>fasting</b>', 'Your fast, your goal time, your streak'],
-    ['08-hands-free', 'guided', '<b>Hands-free</b> guided workouts', 'Weight, reps and rest, set by set'],
-    ['09-programs', 'programs', 'Premium <b>programs</b>', 'Strength, glutes and legs, upper body and more'],
-    ['10-weekly-summary', 'weekly', 'Your week, <b>summed up</b>', 'Workouts, volume, steps and water'],
-];
-const PILL = `<span style="display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:rgba(242,107,29,.14);border:1.5px solid rgba(242,107,29,.55);color:#ffb27f;font:800 26px Display;letter-spacing:.12em;text-transform:uppercase">Premium · Free until Jan 15</span>`;
+    ['02-ai-photo', 'photo'], ['03-ai-coach', 'trainer'], ['04-meal-plan', 'mealplan'], ['05-nutrition-coach', 'coach'], ['06-shopping-list', 'shopping'],
+    ['07-fasting', 'fasting'], ['08-hands-free', 'guided'], ['09-programs', 'programs'], ['10-weekly-summary', 'weekly'],
+].map(([file, shot]) => [file, shot, sceneText(shot)[1], T.features[shot] ?? sceneText(shot)[2]]);
+const PILL = `<span style="display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:rgba(242,107,29,.14);border:1.5px solid rgba(242,107,29,.55);color:#ffb27f;font:800 26px Display;letter-spacing:.12em;text-transform:uppercase">${T.pill}</span>`;
 for (const [file, shot, title, sub] of FEATURES) {
     await feed(file, `${BG(85)}<div class="glow" style="width:760px;height:520px;left:160px;top:820px;background:rgba(242,107,29,.30)"></div>
       <div style="position:absolute;left:56px;top:52px;--brand:26px"><div class="brand"><img src="${LOGO}">Fitness Life</div></div>
@@ -182,7 +206,7 @@ for (const [file, shot, title, sub] of FEATURES) {
 const story = async (name, shot, title, sub) => feed(`story-${name}`, `${BG(62)}<div class="glow" style="width:900px;height:900px;left:90px;top:900px;background:rgba(242,107,29,.30)"></div>
   <div style="position:absolute;left:60px;right:60px;top:300px;--title:104px;--sub:34px"><h1>${title}</h1><p class="sub">${sub}</p></div>
   ${phone(still(shot), 540, 270, 640, 'box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.07) inset')}`, 1080, 1920);
-await story('00-premium-free', 'home-start', 'Every Premium feature. <b>Free.</b>', 'Until January 15 · No card needed');
+await story('00-premium-free', 'home-start', sceneText('home')[1], sceneText('home')[2]);
 for (const [file, shot, title, sub] of FEATURES) await story(file, shot, title, sub);
 
 await browser.close();
