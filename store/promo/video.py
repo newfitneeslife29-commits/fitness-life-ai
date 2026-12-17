@@ -1,8 +1,9 @@
 import subprocess, sys, os, json
 import tempfile
 D = os.environ.get('PROMO_OUT') or os.path.join(tempfile.gettempdir(), 'fitness-life-promo'); os.chdir(D)
-# The ad music (30 s, hit at 25 s): music-app-ad.m4a from the ads kit.
-MUSIC = os.environ['PROMO_MUSIC']
+# The music, already cut to length with its hit on the end card (see README):
+# 30 s with the hit at 24.375 s, and 15 s with the hit at 11.25 s.
+MUSIC30, MUSIC15 = os.environ['PROMO_MUSIC30'], os.environ['PROMO_MUSIC15']
 def length(name):  # from the frame list: sum of the durations
     return sum(float(l.split()[1]) for l in open(f'frames/{name}/list.txt') if l.startswith('duration'))
 CLIP = {n: length(n) for n in os.listdir('frames') if os.path.exists(f'frames/{n}/list.txt')}
@@ -34,11 +35,10 @@ def endcard(L):
          '-map', '[v]', '-t', str(L), '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', out])
     return out
 
-def build(names, lens, hit, music_ss, out):
+def build(names, lens, hit, music, total, out):
     segs = [scene(n, l, i == 0) for i, (n, l) in enumerate(zip(names, lens))]
-    total = 30 - music_ss if music_ss < 15 else 15
-    segs.append(endcard(total - hit + X))
-    lens = list(lens) + [total - hit + X]
+    segs.append(endcard(total - hit + 0.25))
+    lens = list(lens) + [total - hit + 0.25]
     args = []
     for s in segs: args += ['-i', s]
     fc, prev, acc = '', '[0:v]', lens[0]
@@ -49,17 +49,18 @@ def build(names, lens, hit, music_ss, out):
         fc += f"{prev}[{i}:v]xfade=transition={tr}:duration={d}:offset={off:.3f}[x{i}];"
         prev = f'[x{i}]'; acc = off + lens[i]
     a = len(segs)
-    fc += f"[{a}:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d={0.01 if music_ss == 0 else 0.3},afade=t=out:st={total-1.2}:d=1.2[au]"
-    run(args + ['-ss', str(music_ss), '-i', MUSIC, '-filter_complex', fc, '-map', prev, '-map', '[au]', '-t', str(total),
+    fc += f"[{a}:a]apad,atrim=0:{total}[au]"
+    run(args + ['-i', music, '-filter_complex', fc, '-map', prev, '-map', '[au]', '-t', str(total),
                 '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', '30',
                 '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out])
-    print(out, 'endcard in at', acc - lens[-1] + (0.25 if True else 0))
+    print(out, 'endcard fully in at', round(acc - lens[-1] + 0.25, 3), 'ends', round(acc, 3))
 
 ORDER = ['home', 'photo', 'trainer', 'mealplan', 'coach', 'shopping', 'fasting', 'guided', 'programs', 'weekly']
-# 30 s: endcard fully in at 25.0 → scenes sum = 25 + 9*X + 0.25 - X
 os.makedirs('out', exist_ok=True)
-first = 3.0; rest = (25 + 8 * X + 0.25 - first) / 9
-build(ORDER, [first] + [rest] * 9, 25, 0, 'out/fitness-life-premium-ad-30s.mp4')
-# 15 s: hit at 10 s (music from 15 s)
-first = 2.8; rest = (10 + 2 * X + 0.25 - first) / 3
-build(ORDER[:4], [first] + [rest] * 3, 10, 15, 'out/fitness-life-premium-ad-15s.mp4')
+# 30 s: the end card is fully in on the music's bar at 24.375 s
+# 128 BPM (a beat is 0.46875 s): every cut starts on a beat
+B = 0.46875
+HIT = 52 * B
+build(ORDER, [6 * B + X] + [5 * B + X] * 8 + [6 * B], HIT, MUSIC30, 30, 'out/fitness-life-premium-ad-30s.mp4')
+HIT = 24 * B
+build(ORDER[:4], [6 * B + X] * 3 + [6 * B], HIT, MUSIC15, 15, 'out/fitness-life-premium-ad-15s.mp4')
