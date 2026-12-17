@@ -2,7 +2,7 @@
 """Anuncios Bosnia y Herzegovina (dic 17): calentadores de manos magnéticos (set de 2), textos en bosnio.
 Solo con las fotos que ya tiene el producto en Shopify (src/). Sin zoom fuerte: foto completa sobre fondo
 desenfocado y un acercamiento muy leve (3 %).
-Precio = lo que ve un cliente en Bosnia: 66 KM ($34.99 en la tienda). Colores reales: negro y rosa.
+Precio = lo que ve un cliente en Bosnia: 59 KM ($31.49 en la tienda). Colores reales: negro y rosa.
 Uso: python3 montaje_warmer.py [clave ...]"""
 import os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.dirname(D)
@@ -47,7 +47,7 @@ VIDS = {
    ("CARD", 4.2, None),
  ],
 }
-CARD = (("2 grijača", "Punjivi · 3 nivoa topline", "66 KM"), MAG)
+CARD = (("2 grijača", "Punjivi · 3 nivoa topline", "59 KM"), MAG)
 
 def run(c): subprocess.run(c, check=True)
 
