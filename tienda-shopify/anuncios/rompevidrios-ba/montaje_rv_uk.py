@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rompe vidrios UK (dic 18): mismos clips que BA, textos y voz en inglés (voz Alistair, Higgsfield).
-Oferta real de la tienda: Buy 1 Get 1 Free — £24 (descuento automático BxGy, mercado Global), envío gratis.
+Oferta real de la tienda: Buy 1 Get 1 Free — £28 (antes £24) (descuento automático BxGy, mercado Global), envío gratis.
 Uso: python3 montaje_rv_uk.py [rv-uk-staklo | rv-uk-hook | rv-uk-1plus1]"""
 import os, sys, copy, inspect
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
@@ -11,7 +11,7 @@ _sp = importlib.util.spec_from_file_location("reprecio_en", reprecio.__file__); 
 m.card_png = _r.card_png
 m.VO = os.path.join(m.C, "vo_en.mp3"); m.VO2 = os.path.join(m.C, "vo_en_offer.mp3")
 m.PH = [(0.0, 1.09), (1.64, 3.85), (4.34, 5.87), (6.39, 8.39), (8.86, 11.61), (0.0, 3.40)]
-m.CARD = (("BUY 1 GET 1 FREE", "2 for the price of 1", "£24"), [("Buy 2, get 4", "£48")], "g1")
+m.CARD = (("BUY 1 GET 1 FREE", "2 for the price of 1", "£28"), [("Buy 2, get 4 · family pack", "£56")], "g1")
 _card = m.card
 def card(k, dur):  # título de la tarjeta en inglés
     src = inspect.getsource(_card).replace('"BESPLATNA DOSTAVA"', '"FREE UK DELIVERY"')
@@ -42,7 +42,7 @@ m.VIDS = {"rv-uk-staklo": tr(m.VIDS["rv-staklo-puca"]), "rv-uk-hook": tr(m.VIDS[
 def fotos():
     import montaje_rv as b
     src = (inspect.getsource(b.fotos).replace("FOTOS.items()", "FOTOS_UK.items()")
-           .replace('"1 + 1 GRATIS · 55 KM"', '"Buy 1 Get 1 Free · £24"')
+           .replace('"1 + 1 GRATIS · 55 KM"', '"Buy 1 Get 1 Free · £28"')
            .replace('"Platiš 1, dobiješ 2 · Besplatna dostava"', '"2 for the price of 1 · Free UK delivery"')
            .replace('"AKCIJA"', '"OFFER"').replace("kaviro-rv-foto-", "kaviro-rv-uk-foto-"))
     ns = dict(b.__dict__); ns["FOTOS_UK"] = {"shatter": ("g8", "One press. Glass shatters."), "gift": ("g7", "A gift for a new driver")}
