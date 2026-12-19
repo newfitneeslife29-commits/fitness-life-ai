@@ -2,12 +2,11 @@
 """Smart Ring · US · enero: anuncio estilo marca tecnológica premium.
 Clips nuevos de Higgsfield (fotograma clave con la foto real del anillo -> grok_video_v15_lite) + el clip del corredor
 que ya teníamos (ring/kaviro_ring_ad1.mp4). Voz en inglés americano (Hallie, ElevenLabs v4) + música electrónica.
-Precio real de la tienda: $79.99 · envío gratis · garantía 30 días · app gratis sin suscripción.
+Cierre de marca sin precio (KAVIRO · kavirostore.store); · envío gratis · garantía 30 días · app gratis sin suscripción.
 Uso: python3 montaje_anillo_us.py"""
 import os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); A = os.path.dirname(D)
 sys.path.insert(0, os.path.join(A, "reprecio")); sys.path.insert(0, os.path.join(A, "retinol-dic"))
-from reprecio import card_png
 from montaje import text_filter, B, XB, MED
 C = os.path.join(D, "clips"); TMP = os.path.join(D, "tmp"); os.makedirs(TMP, exist_ok=True)
 GRAD = os.path.join(A, "rompevidrios-ba", "grad.png")
@@ -38,7 +37,6 @@ SEGS = [
                                   T("Discover yours today.", 300, 2.3, 4.6, size=80)], [("control", 0.2), ("today", 2.4)]),
  ("CARD", 0, None, 4.4, None, []),
 ]
-CARD = ("FREE SHIPPING · 30-DAY GUARANTEE", ("Smart Ring", "Sleep · heart rate · steps", "$79.99"), [("No subscription", "$0/mo")])
 
 def run(c): subprocess.run(c, check=True)
 
@@ -50,14 +48,17 @@ def seg(i, src, ss, flt, dur, texts):
          "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-t", f"{dur}", out])
     return out
 
+BRAND = [T("K A V I R O", 330, 0.15, 9, size=120, font=B), T("SMART RING", 490, 0.5, 9, "small", size=44),
+         T("SHOP NOW  ·  kavirostore.store", 1640, 0.9, 9, "pill_accent", size=46),
+         T("Free shipping · 30-day guarantee", 1760, 1.2, 9, "small", size=38)]
+
 def card(i, dur):
-    title, hl, rows = CARD
-    png = os.path.join(TMP, "card.png"); card_png(title, hl, rows, png)
+    """cierre de marca (sin precio): última imagen de la toma final, oscurecida, con el nombre de la tienda"""
     out = os.path.join(TMP, f"s{i}.mp4")
-    # fondo: último instante de la toma final, oscurecido
-    run(["ffmpeg", "-y", "-v", "error", "-ss", "4.9", "-i", os.path.join(C, "r7_hero.mp4"), "-loop", "1", "-i", png, "-t", f"{dur}",
-         "-filter_complex", f"[0:v]{FULL},tpad=stop_mode=clone:stop_duration={dur},eq=brightness=-0.12,fps=30[b];"
-         "[1:v]format=rgba,fade=t=in:st=0:d=0.3:alpha=1[c];[b][c]overlay=0:'(H-h)/2+60',format=yuv420p[v]",
+    run(["ffmpeg", "-y", "-v", "error", "-ss", "4.9", "-i", os.path.join(C, "r7_hero.mp4"), "-i", GRAD, "-t", f"{dur}",
+         "-filter_complex", f"[0:v]{FULL},tpad=stop_mode=clone:stop_duration={dur},eq=brightness=-0.10,"
+         f"zoompan=z='1+0.0006*on':d=1:s=1080x1920:fps=30[b];[b][1:v]overlay=0:0,"
+         + ",".join(text_filter(*t) for t in BRAND) + ",format=yuv420p[v]",
          "-map", "[v]", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-t", f"{dur}", out])
     return out
 
