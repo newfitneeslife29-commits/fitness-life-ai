@@ -11,6 +11,11 @@ import { COACH_CHAT } from './store-shots.copy';
 
 const OUT = process.env.PROMO_OUT ?? path.join(os.tmpdir(), 'fitness-life-promo');
 const ONLY = process.env.PROMO_SCENES?.split(',');
+// PROMO_SLOW=2 plays the scenes (waits, scrolls, typing and CSS animations) at half speed
+// and records sharp screenshots instead of the screencast, whose frames are only 430 px
+// wide; the frame times are divided back so the recording plays at normal speed.
+const SLOW = Number(process.env.PROMO_SLOW ?? 1);
+const DPR = Number(process.env.PROMO_DPR ?? 3);
 // A Monday in the January challenge, at the classic 9:41.
 const NOW = new Date('2027-01-11T09:41:00');
 const SCREEN = { width: 430, height: 932 - 54 - 34 }; // iPhone 6.9" minus status and home bars
@@ -55,6 +60,8 @@ const COPY = {
         coachAnswer: 'Great choice for after training: 150 g grilled chicken, 1 cup of rice and veggies gives you about 45 g of protein and 600 kcal. You still have 1,350 kcal and 98 g of protein left today. 💪',
         coachSeen: /45 g of protein/,
         trainerSeen: /72\.5 kg/,
+        routineAsk: 'Create routine with AI', routineWish: '40 minutes of legs and glutes, easy on the knees', routineCreate: 'Create routine',
+        routineName: 'Legs & glutes, knee-friendly', routineNote: 'Hip-dominant moves and controlled range so your knees stay happy.',
         askTrainer: 'Ask your trainer…', askCoach: 'Type your question', days: 'Days of the week', fasting: 'Intermittent fasting', lastWeek: 'Last week',
     },
     es: {
@@ -85,6 +92,8 @@ const COPY = {
         coachAnswer: 'Buena elección para después de entrenar: 150 g de pollo a la plancha, 1 taza de arroz y verduras te dan unos 45 g de proteína y 600 kcal. Hoy todavía te quedan 1.350 kcal y 98 g de proteína. 💪',
         coachSeen: /45 g de proteína/,
         trainerSeen: /72,5 kg/,
+        routineAsk: 'Crear rutina con IA', routineWish: '40 minutos de piernas y glúteos, suave con las rodillas', routineCreate: 'Crear rutina',
+        routineName: 'Piernas y glúteos, cuidando rodillas', routineNote: 'Ejercicios de cadera y rango controlado para cuidar tus rodillas.',
         askTrainer: 'Pregúntale a tu entrenador…', askCoach: 'Escribe tu pregunta', days: 'Días de la semana', fasting: 'Ayuno intermitente', lastWeek: 'Semana pasada',
     },
 }[LANG];
@@ -179,8 +188,19 @@ const mockBackend = async (page: Page) => {
             const usage = { used: 4, limit: 300, premium: true, promo: true };
             if (body.action === 'status') return route.fulfill({ headers: cors, json: { usage } });
             // Like the real thing: a moment to think.
-            await new Promise(r => setTimeout(r, 1400));
+            await new Promise(r => setTimeout(r, 1400 * SLOW));
             if (body.action === 'photo' || body.action === 'estimate') return route.fulfill({ headers: cors, json: { ...PHOTO_ANSWER, usage } });
+            if (body.action === 'routine') {
+                const catalog: { id: string; name: string; muscle: string }[] = body.exercises ?? [];
+                const legs = catalog.filter(e => /glute|hip|leg|quad|ham|glúte|pierna|cadera|isquio|cuádr/i.test(`${e.muscle} ${e.name}`));
+                const pick = (legs.length >= 5 ? legs : catalog).slice(0, 5);
+                return route.fulfill({
+                    headers: cors, json: {
+                        name: COPY.routineName, note: COPY.routineNote, usage,
+                        exercises: pick.map((e, i) => ({ exerciseId: e.id, sets: i < 2 ? 4 : 3, repMin: 8, repMax: 12, restSec: i < 2 ? 90 : 60 })),
+                    },
+                });
+            }
             if (body.action === 'trainer') return route.fulfill({ headers: cors, json: { text: COACH_CHAT[LANG][1], usage } });
             return route.fulfill({ headers: cors, json: { text: COACH_ANSWER, usage } });
         }
@@ -190,7 +210,7 @@ const mockBackend = async (page: Page) => {
 
 const newPhone = async (browser: Browser, state: State | null, lang = COPY.locale) => {
     const context = await browser.newContext({
-        viewport: SCREEN, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: lang, colorScheme: 'dark', baseURL: 'http://localhost:4321',
+        viewport: SCREEN, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, locale: lang, colorScheme: 'dark', baseURL: 'http://localhost:4321',
     });
     const page = await context.newPage();
     await page.clock.setFixedTime(NOW);
@@ -239,7 +259,7 @@ const basePlan = async (browser: Browser): Promise<State> => {
 
 // ------------------------------------------------------------- the recording
 
-interface Recorder { cdp: CDPSession; frames: { file: string; t: number }[]; dir: string }
+interface Recorder { cdp: CDPSession; frames: { file: string; t: number }[]; dir: string; stop?: () => Promise<void> }
 
 const startRecording = async (page: Page, scene: string): Promise<Recorder> => {
     const dir = path.join(OUT, 'frames', scene);
@@ -247,6 +267,24 @@ const startRecording = async (page: Page, scene: string): Promise<Recorder> => {
     mkdirSync(dir, { recursive: true });
     const cdp = await page.context().newCDPSession(page);
     const rec: Recorder = { cdp, frames: [], dir };
+    if (SLOW > 1) {
+        // Screenshots as fast as they come, with the page slowed down so there are enough.
+        await cdp.send('Animation.enable');
+        await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW });
+        let on = true;
+        const loop = (async () => {
+            while (on) {
+                const t = Date.now() / 1000;
+                const buf = await page.screenshot({ type: 'jpeg', quality: 90, caret: 'initial' }).catch(() => null);
+                if (!buf) continue;
+                const file = `${String(rec.frames.length).padStart(5, '0')}.jpg`;
+                writeFileSync(path.join(dir, file), buf);
+                rec.frames.push({ file, t });
+            }
+        })();
+        rec.stop = async () => { on = false; await loop; };
+        return rec;
+    }
     cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
         const file = `${String(rec.frames.length).padStart(5, '0')}.jpg`;
         writeFileSync(path.join(dir, file), Buffer.from(data, 'base64'));
@@ -260,11 +298,11 @@ const startRecording = async (page: Page, scene: string): Promise<Recorder> => {
 // Frames with how long each one stays (an ffmpeg concat list).
 // The screencast's clock isn't the page's, so the last frame just stays 0.8 s.
 const stopRecording = async (rec: Recorder) => {
-    await rec.cdp.send('Page.stopScreencast').catch(() => {});
+    if (rec.stop) await rec.stop(); else await rec.cdp.send('Page.stopScreencast').catch(() => {});
     const lines = ['ffconcat version 1.0'];
     rec.frames.forEach((f, i) => {
         const next = rec.frames[i + 1]?.t;
-        lines.push(`file '${f.file}'`, `duration ${(next === undefined ? 0.8 : Math.max(0.001, next - f.t)).toFixed(4)}`);
+        lines.push(`file '${f.file}'`, `duration ${(next === undefined ? 0.8 : Math.max(0.001, (next - f.t) / SLOW)).toFixed(4)}`);
     });
     if (rec.frames.length) lines.push(`file '${rec.frames.at(-1)!.file}'`);
     writeFileSync(path.join(rec.dir, 'list.txt'), `${lines.join('\n')}\n`);
@@ -288,27 +326,28 @@ const scroll = async (page: Page, by: number, ms = 900) => {
             if (k < 1) requestAnimationFrame(step); else done();
         };
         requestAnimationFrame(step);
-    }), [by, ms] as const);
+    }), [by, ms * SLOW] as const);
 };
 
 const typeSlowly = async (page: Page, label: string, text: string) => {
     const box = page.getByLabel(label);
     await box.click();
-    await box.pressSequentially(text, { delay: 45 });
+    await box.pressSequentially(text, { delay: 45 * SLOW });
 };
 
 // Each scene: `prepare` gets to the screen (not recorded), `act` is recorded.
 interface Scene { prepare: (page: Page, state: State) => Promise<void>; act: (page: Page) => Promise<void> }
 const go = async (page: Page, to: string) => { await page.goto(`/#${to}`); await settle(page); };
+const wait = (page: Page, ms: number) => page.waitForTimeout(ms * SLOW);
 
 const SCENES: Record<string, Scene> = {
     home: {
         prepare: async page => { await go(page, '/'); },
-        act: async page => { await page.waitForTimeout(900); await scroll(page, 70, 900); await page.waitForTimeout(900); },
+        act: async page => { await wait(page, 900); await scroll(page, 70, 900); await wait(page, 900); },
     },
     premium: {
         prepare: async page => { await go(page, '/premium'); },
-        act: async page => { await page.waitForTimeout(600); await scroll(page, 520, 1400); await page.waitForTimeout(800); },
+        act: async page => { await wait(page, 600); await scroll(page, 520, 1400); await wait(page, 800); },
     },
     photo: {
         prepare: async page => { await go(page, '/nutricion'); },
@@ -319,10 +358,10 @@ const SCENES: Record<string, Scene> = {
             await dialog.locator('button').filter({ has: page.locator('svg.lucide-image') }).first().click();
             await (await chooser).setFiles(path.join(import.meta.dirname, 'fixtures', 'store-meal.jpg'));
             await dialog.locator('img[src^="blob:"]').waitFor();
-            await page.waitForTimeout(400);
+            await wait(page, 400);
             await dialog.locator('button.btn-primary').last().click();
             await dialog.getByText('248').first().waitFor();
-            await page.waitForTimeout(1300);
+            await wait(page, 1300);
         },
     },
     trainer: {
@@ -331,7 +370,7 @@ const SCENES: Record<string, Scene> = {
             await typeSlowly(page, COPY.askTrainer, COACH_CHAT[LANG][0]);
             await page.keyboard.press('Enter');
             await page.getByText(COPY.trainerSeen).first().waitFor({ timeout: 15_000 });
-            await page.waitForTimeout(1500);
+            await wait(page, 1500);
         },
     },
     coach: {
@@ -341,36 +380,36 @@ const SCENES: Record<string, Scene> = {
             await page.keyboard.press('Enter');
             await page.getByText(COPY.coachSeen).first().waitFor({ timeout: 15_000 });
             await page.getByText(COPY.coachSeen).first().scrollIntoViewIfNeeded();
-            await page.waitForTimeout(1500);
+            await wait(page, 1500);
         },
     },
     mealplan: {
         prepare: async page => {
             await go(page, '/nutricion');
             await page.getByRole('tablist', { name: COPY.days }).evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 230));
-            await page.waitForTimeout(300);
+            await wait(page, 300);
         },
         act: async page => {
-            await page.waitForTimeout(600);
+            await wait(page, 600);
             const tabs = page.getByRole('tablist', { name: COPY.days }).getByRole('tab');
-            for (const i of [2, 3, 4]) { await tabs.nth(i).click(); await page.waitForTimeout(550); }
+            for (const i of [2, 3, 4]) { await tabs.nth(i).click(); await wait(page, 550); }
             await scroll(page, 260, 900);
-            await page.waitForTimeout(500);
+            await wait(page, 500);
         },
     },
     shopping: {
         prepare: async page => { await go(page, '/nutricion/compras'); },
         act: async page => {
-            await page.waitForTimeout(500);
+            await wait(page, 500);
             const boxes = page.getByRole('checkbox');
-            for (const i of [0, 1, 2, 4]) { await boxes.nth(i).click().catch(() => {}); await page.waitForTimeout(380); }
+            for (const i of [0, 1, 2, 4]) { await boxes.nth(i).click().catch(() => {}); await wait(page, 380); }
             await scroll(page, 240, 900);
-            await page.waitForTimeout(400);
+            await wait(page, 400);
         },
     },
     fasting: {
         prepare: async page => { await go(page, '/nutricion'); await page.getByText(COPY.fasting).first().scrollIntoViewIfNeeded(); await scroll(page, 160, 10); },
-        act: async page => { await page.waitForTimeout(700); await scroll(page, 200, 1200); await page.waitForTimeout(900); },
+        act: async page => { await wait(page, 700); await scroll(page, 200, 1200); await wait(page, 900); },
     },
     guided: {
         prepare: async page => {
@@ -380,26 +419,63 @@ const SCENES: Record<string, Scene> = {
             await settle(page);
         },
         act: async page => {
-            await page.waitForTimeout(500);
+            await wait(page, 500);
             await page.locator('button').filter({ has: page.locator('svg.lucide-play') }).last().click();
-            await page.waitForTimeout(700);
+            await wait(page, 700);
             await page.locator('button.bg-snow.rounded-full').click().catch(() => {});
-            await page.waitForTimeout(1800);
+            await wait(page, 1800);
         },
     },
     programs: {
         prepare: async page => { await go(page, '/programas'); },
-        act: async page => { await page.waitForTimeout(500); await scroll(page, 700, 1700); await page.waitForTimeout(600); },
+        act: async page => { await wait(page, 500); await scroll(page, 700, 1700); await wait(page, 600); },
     },
     weekly: {
         prepare: async page => { await go(page, '/resumen'); },
         act: async page => {
-            await page.waitForTimeout(500);
+            await wait(page, 500);
             await page.getByRole('radio', { name: COPY.lastWeek }).click();
-            await page.waitForTimeout(900);
+            await wait(page, 900);
             await scroll(page, 360, 1300);
-            await page.waitForTimeout(700);
+            await wait(page, 700);
         },
+    },
+    airoutine: {
+        prepare: async page => { await go(page, '/entrenador'); },
+        act: async page => {
+            await wait(page, 500);
+            await page.getByRole('button', { name: new RegExp(COPY.routineAsk) }).first().click();
+            await wait(page, 700);
+            const box = page.locator('#routine-request');
+            await box.click();
+            await box.pressSequentially(COPY.routineWish, { delay: 40 * SLOW });
+            await wait(page, 300);
+            await page.getByRole('button', { name: COPY.routineCreate, exact: true }).click();
+            await page.getByText(COPY.routineName).first().waitFor({ timeout: 20_000 });
+            await wait(page, 900);
+            await page.getByRole('dialog').evaluate(d => { const s = [...d.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 20 && getComputedStyle(e).overflowY !== 'visible'); s?.scrollBy({ top: 260, behavior: 'smooth' }); });
+            await wait(page, 1400);
+        },
+    },
+    progress: {
+        prepare: async page => { await go(page, '/progreso'); },
+        act: async page => { await wait(page, 600); await scroll(page, 650, 1800); await wait(page, 800); },
+    },
+    exercise: {
+        prepare: async (page, state) => { await go(page, `/ejercicios/${state.routines.find((r: State) => r.id === state.plan.routineIds[0]).exercises[0].exerciseId}`); await wait(page, 1500); },
+        act: async page => { await wait(page, 1200); await scroll(page, 380, 1300); await wait(page, 900); },
+    },
+    challenges: {
+        prepare: async page => { await go(page, '/retos'); },
+        act: async page => { await wait(page, 600); await scroll(page, 520, 1500); await wait(page, 700); },
+    },
+    achievements: {
+        prepare: async page => { await go(page, '/logros'); },
+        act: async page => { await wait(page, 600); await scroll(page, 420, 1400); await wait(page, 700); },
+    },
+    activity: {
+        prepare: async page => { await go(page, '/actividad'); },
+        act: async page => { await wait(page, 600); await scroll(page, 420, 1400); await wait(page, 700); },
     },
 };
 

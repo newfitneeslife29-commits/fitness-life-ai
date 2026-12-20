@@ -20,7 +20,7 @@
   a { color: inherit; }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 0 8px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; text-decoration: none; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; text-decoration: none; white-space: nowrap; }
   .brand img { width: 40px; height: 40px; border-radius: 10px; }
   .langs { display: flex; gap: 6px; }
   .langs button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -107,9 +107,12 @@
 <script>
   const APP_STORE = 'https://apps.apple.com/app/id6822443646';
   const PLAY = 'https://play.google.com/store/apps/details?id=com.fitnesslife.app';
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
   const T = {
     es: {
-      title: 'Tu plan de fuerza, <span>listo en 1 minuto</span>',
+      title: 'Tu plan de fuerza, <span>listo en 1&nbsp;minuto</span>',
       lead: 'Rutinas para el gimnasio o para casa, entreno guiado con manos libres, nutrición sin complicarte y un entrenador con IA. Todo en una app.',
       web: 'O úsala ahora en el navegador →', free: 'Gratis para entrenar · Sin anuncios · En 15 idiomas',
       appStore: ['Descárgala en el', 'App Store'], play: ['Disponible en', 'Google Play'],
@@ -125,7 +128,7 @@
       ],
     },
     en: {
-      title: 'Your strength plan, <span>ready in 1 minute</span>',
+      title: 'Your strength plan, <span>ready in 1&nbsp;minute</span>',
       lead: 'Gym or home workouts, hands-free guided training, nutrition made simple and an AI coach. All in one app.',
       web: 'Or use it now in your browser →', free: 'Free to train · No ads · In 15 languages',
       appStore: ['Download on the', 'App Store'], play: ['Get it on', 'Google Play'],
@@ -141,7 +144,7 @@
       ],
     },
     pt: {
-      title: 'Seu plano de força, <span>pronto em 1 minuto</span>',
+      title: 'Seu plano de força, <span>pronto em 1&nbsp;minuto</span>',
       lead: 'Treinos na academia ou em casa, treino guiado com mãos livres, nutrição sem complicação e um coach com IA. Tudo em um app.',
       web: 'Ou use agora no navegador →', free: 'Grátis para treinar · Sem anúncios · Em 15 idiomas',
       appStore: ['Baixar na', 'App Store'], play: ['Disponível no', 'Google Play'],
@@ -170,10 +173,10 @@
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t[el.dataset.t]; });
     document.querySelectorAll('[data-shot]').forEach(img => { img.src = `descargar/${lang}-${img.dataset.shot}.jpg`; });
-    document.querySelectorAll('[data-stores]').forEach(el => {
-      el.innerHTML = `<a class="store" href="${APP_STORE}">${APPLE}<span><small>${t.appStore[0]}</small><b>${t.appStore[1]}</b></span></a>`
-        + `<a class="store" href="${PLAY}">${GPLAY}<span><small>${t.play[0]}</small><b>${t.play[1]}</b></span></a>`;
-    });
+    const apple = `<a class="store" href="${APP_STORE}">${APPLE}<span><small>${t.appStore[0]}</small><b>${t.appStore[1]}</b></span></a>`;
+    const play = `<a class="store" href="${PLAY}">${GPLAY}<span><small>${t.play[0]}</small><b>${t.play[1]}</b></span></a>`;
+    // Both stores always; the phone's own store first.
+    document.querySelectorAll('[data-stores]').forEach(el => { el.innerHTML = android ? play + apple : apple + play; });
     document.querySelector('[data-features]').innerHTML = t.features
       .map(([ico, h, p]) => `<div class="card"><div class="ico" aria-hidden="true">${ico}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
     document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -185,16 +188,13 @@
   render(pick());
 
   // Phones go to their own store. Coming from an ad (utm_source), straight
-  // there: every extra tap loses people. The web app link is for computers,
-  // so on a phone it doesn't pull people away from installing.
-  const ua = navigator.userAgent || '';
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const android = /Android/.test(ua);
+  // there: every extra tap loses people. Both store buttons stay on the page
+  // anyway, so anyone who lands here, or whose in-app browser blocks the
+  // jump, can still install. The web app link is for computers, so on a
+  // phone it doesn't pull people away from installing.
   if (ios || android) {
     document.querySelectorAll('.web').forEach(el => { el.hidden = true; });
-    const store = ios ? APP_STORE : PLAY;
-    document.querySelectorAll('[data-stores] .store').forEach(a => { if (a.href !== store) a.hidden = true; });
-    if (new URLSearchParams(location.search).has('utm_source')) location.replace(store);
+    if (new URLSearchParams(location.search).has('utm_source')) location.replace(ios ? APP_STORE : PLAY);
   }
 </script>
 </body>
