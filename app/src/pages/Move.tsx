@@ -1,5 +1,5 @@
-import { Bike, Check, ChevronLeft, ChevronRight, Footprints, Moon, Pencil, Play, Plus, Route, Smartphone, Trash2, Zap } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { Bike, Check, ChevronLeft, ChevronRight, Dumbbell, Footprints, Moon, Pencil, Play, Plus, Route, Smartphone, Trash2, Zap } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { confirm, toast } from '../components/feedback';
 import { HealthCard } from '../components/HealthCard';
@@ -11,7 +11,7 @@ import { localDay } from '../lib/activity';
 import { cardioKcal, distUnit, fromDist, pace, speed, stepsFor, toDist } from '../lib/cardio';
 import { fmtClock, fmtDate, fmtNumber, parseDecimal } from '../lib/format';
 import { healthRemembered } from '../lib/health';
-import { cardioTotals, enablePedometer, manualSleep, pedometerOn, pedometerSupported, sleepRating, stepGoalOf, stepsOn, syncMovement, walkPlanStatus } from '../lib/movement';
+import { activityOn, cardioTotals, enablePedometer, indoor, manualSleep, pedometerAskOnce, pedometerOn, pedometerSupported, sleepRating, stepGoalOf, stepsOn, syncMovement, walkPlanStatus } from '../lib/movement';
 import { isNative } from '../lib/native';
 import { weekStart } from '../lib/stats';
 import { actions, getState, useStore } from '../store/store';
@@ -193,6 +193,7 @@ const StepsCard = ({ onLog }: { onLog: () => void }) => {
     const meters = steps * ((state.profile?.heightCm ?? 0) ? (state.profile!.heightCm! * 0.415) / 100 : 0.75);
     const week = lastDays(7).map(day => ({ day, value: stepsOn(state, localDay(day)) }));
     const counting = isNative() && (healthRemembered() || pedometerOn());
+    const done = activityOn(state, today);
 
     const turnOnPedometer = async () => {
         if (await enablePedometer()) {
@@ -200,6 +201,14 @@ const StepsCard = ({ onLog }: { onLog: () => void }) => {
             toast(t('steps.counting'));
         } else toast(t('steps.denied'), 4000);
     };
+
+    // The first time on an iPhone with nothing counting steps, the phone asks
+    // for the motion permission right away: it keeps the last 7 days, so
+    // today's steps show up at once.
+    useEffect(() => {
+        if (!pedometerSupported() || healthRemembered() || pedometerOn() || !pedometerAskOnce()) return;
+        void enablePedometer().then(ok => (ok ? syncMovement() : undefined)).catch(() => undefined);
+    }, []);
 
     return (
         <div className="card overflow-hidden">
@@ -227,13 +236,27 @@ const StepsCard = ({ onLog }: { onLog: () => void }) => {
             <div className="px-4 pb-4">
                 <WeekBars values={week} goal={goal} color="bg-gradient-to-t from-orange-500 to-orange-500" label={v => fmtNumber(v)} />
             </div>
+            {done.length > 0 && (
+                <ul className="divide-y divide-line border-t border-line" aria-label={t('steps.today')}>
+                    {done.map(a => (
+                        <li key={a.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/20 text-orange-300">
+                                {a.type === 'workout' ? <Dumbbell size={16} /> : a.type === 'bike' ? <Bike size={16} /> : a.type === 'run' ? <Zap size={16} /> : <Footprints size={16} />}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate font-semibold">{a.type === 'workout' ? a.name || t('workout.free') : t(`cardio.kind.${a.type}`)}</span>
+                            <span className="shrink-0 tabular-nums text-white/60">
+                                {fmtClock(a.sec)}{a.distanceM >= 50 ? ` · ${fmtDist(a.distanceM, unit)}` : ''}{a.kcal ? ` · ${fmtNumber(a.kcal)} kcal` : ''}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
             {!counting && (
                 <div className="border-t border-line p-4 text-sm">
                     <p className="text-white/65">{isNative() ? t('steps.howToCount') : t('steps.webHint')}</p>
                     {pedometerSupported() && (
                         <>
-                            <p className="mt-3 text-white/65">{t('steps.usePhone')}</p>
-                            <button onClick={turnOnPedometer} className="btn-ghost mt-2 w-full"><Smartphone size={16} /> {t('common.next')}</button>
+                            <button onClick={turnOnPedometer} className="btn-primary mt-3 w-full"><Smartphone size={16} /> {t('steps.usePhone')}</button>
                         </>
                     )}
                 </div>
@@ -456,8 +479,12 @@ const CardioHistory = () => {
                                 {s.kind === 'bike' ? <Bike size={18} /> : s.kind === 'run' ? <Zap size={18} /> : <Footprints size={18} />}
                             </span>
                             <div className="min-w-0 flex-1">
-                                <p className="font-semibold tabular-nums">{fmtDist(s.distanceM, unit)} <span className="text-sm font-normal text-white/50">· {fmtClock(s.durationSec)}</span></p>
-                                <p className="text-xs text-white/50">{t(`cardio.kind.${s.kind}`)} · {fmtDate(s.startedAt)} · {cardioStat(s, unit)}{s.steps ? ` · ${t('cardio.steps', { n: fmtNumber(s.steps) })}` : ''}</p>
+                                {indoor(s) ? (
+                                    <p className="font-semibold tabular-nums">{fmtClock(s.durationSec)} <span className="text-sm font-normal text-white/50">· {fmtNumber(s.kcal)} kcal</span></p>
+                                ) : (
+                                    <p className="font-semibold tabular-nums">{fmtDist(s.distanceM, unit)} <span className="text-sm font-normal text-white/50">· {fmtClock(s.durationSec)}</span></p>
+                                )}
+                                <p className="text-xs text-white/50">{t(`cardio.kind.${s.kind}`)} · {fmtDate(s.startedAt)}{indoor(s) ? '' : ` · ${cardioStat(s, unit)}`}{s.steps ? ` · ${t('cardio.steps', { n: fmtNumber(s.steps) })}` : ''}</p>
                             </div>
                             <button onClick={() => remove(s)} aria-label={t('cardio.deleteTitle')} className="rounded p-1 text-white/35 hover:text-red-400"><Trash2 size={15} /></button>
                         </li>

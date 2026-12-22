@@ -4,7 +4,7 @@ import { localDay } from './activity';
 import { healthRemembered, readSleep, readStepDays } from './health';
 import { isIPhone, isNative } from './native';
 import { actions, useStore } from '../store/store';
-import type { AppState, CardioSession, SleepEntry, WalkPlanState } from '../store/types';
+import type { AppState, CardioKind, CardioSession, SleepEntry, WalkPlanState } from '../store/types';
 
 // Steps, sleep and the walking plan. Steps come from Apple Health / Health
 // Connect when connected, otherwise from the iPhone's motion sensor (it keeps
@@ -12,10 +12,23 @@ import type { AppState, CardioSession, SleepEntry, WalkPlanState } from '../stor
 
 export const DEFAULT_STEP_GOAL = 8000;
 const PEDOMETER_KEY = 'fitness-life:pedometer';
+const ASKED_KEY = 'fitness-life:pedometer-asked';
 
 const flag = {
     get: () => { try { return localStorage.getItem(PEDOMETER_KEY) === '1'; } catch { return false; } },
     set: () => { try { localStorage.setItem(PEDOMETER_KEY, '1'); } catch { /* asked again next time */ } },
+};
+
+// The motion permission is asked by itself once, the first time Activity is
+// opened on an iPhone without Health; after that only with the button.
+export const pedometerAskOnce = () => {
+    try {
+        if (localStorage.getItem(ASKED_KEY) === '1') return false;
+        localStorage.setItem(ASKED_KEY, '1');
+        return true;
+    } catch {
+        return false;
+    }
 };
 
 // The phone's own step counter can give past days only on iPhone (an iPad
@@ -79,6 +92,33 @@ export const stepsOn = (state: Pick<AppState, 'steps' | 'cardio'>, day: string) 
     if (saved > 0) return saved;
     return (state.cardio ?? []).filter(c => localDay(new Date(c.startedAt)) === day).reduce((n, c) => n + (c.steps ?? 0), 0);
 };
+
+// What was done on a day besides steps: workouts and rides don't add steps,
+// so they are listed on their own (time, distance when there is one, calories
+// when known), in the order they were done.
+export interface DayActivity {
+    id: string;
+    type: 'workout' | CardioKind;
+    name?: string;
+    at: string;
+    sec: number;
+    distanceM: number;
+    kcal: number | null;
+}
+
+export const activityOn = (state: Pick<AppState, 'sessions' | 'cardio'>, day: string): DayActivity[] => [
+    ...(state.sessions ?? []).filter(s => localDay(new Date(s.startedAt)) === day).map(s => ({
+        id: s.id, type: 'workout' as const, name: s.routineName, at: s.startedAt,
+        sec: Math.max(60, Math.round((Date.parse(s.endedAt) - Date.parse(s.startedAt)) / 1000)), distanceM: 0, kcal: null,
+    })),
+    ...(state.cardio ?? []).filter(c => localDay(new Date(c.startedAt)) === day).map(c => ({
+        id: c.id, type: c.kind, at: c.startedAt, sec: c.durationSec, distanceM: c.distanceM, kcal: c.kcal,
+    })),
+].sort((a, b) => a.at.localeCompare(b.at));
+
+// A ride with almost no GPS distance was on a stationary bike (or with the
+// GPS off): show its time instead of "0.00 km".
+export const indoor = (c: Pick<CardioSession, 'distanceM' | 'durationSec'>) => c.distanceM < 50 && c.durationSec >= 60;
 
 // ---------- Sleep ----------
 
