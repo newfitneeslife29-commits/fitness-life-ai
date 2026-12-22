@@ -30,10 +30,17 @@ def K(dur, price=False):                          # cierre de marca
 
 def card_texts(price):
     t = [T("K A V I R O", 330, 0.15, 9, size=120, font=B), T("SMART RING", 490, 0.5, 9, "small", size=44)]
-    if price: t.append(T("$79.99  ·  No monthly fee", 1530, 0.7, 9, "card", size=50))
+    if price: t.append(T(OFFER_CARD, 1530, 0.7, 9, "card", size=50))
     t += [T("SHOP NOW  ·  kavirostore.store", 1650, 0.9, 9, "pill_accent", size=46),
           T("Free shipping · 30-day guarantee", 1770, 1.2, 9, "small", size=38)]
     return t
+
+# Oferta mostrada en los cierres. Uso: OFERTA=2x python3 montaje_variantes.py  (salida con sufijo -2x)
+OFFER = os.environ.get("OFERTA", "")
+if OFFER == "2x":
+    OFFER_CARD, OFFER_BIG, OFFER_BIG_SIZE, OFFER_SUB, SUFFIX = "2 rings $119.99  ·  $60 each", "2 for $119.99.", 92, "No monthly fee.", "-2x"
+else:
+    OFFER_CARD, OFFER_BIG, OFFER_BIG_SIZE, OFFER_SUB, SUFFIX = "$79.99  ·  No monthly fee", "$79.99.", 110, "Paid once.", ""
 
 def run(c): subprocess.run(c, check=True)
 def path(src): return src if os.path.isabs(src) else next(p for p in (os.path.join(C, src), os.path.join(C1, src), os.path.join(F, src)) if os.path.exists(p))
@@ -68,7 +75,7 @@ VIDEOS = {
    V("r7_hero.mp4", 0.0, 3.0, [T("Premium smart rings:", 250, 0.1, 3.0, size=70), T("$299 or more.", 350, 0.6, 3.0, size=90)]),
    V("r3_sensor.mp4", 0.3, 2.8, [T("Some even charge", 250, 0.1, 2.8, size=74), T("a monthly fee.", 350, 0.4, 2.8, size=74)]),
    V("r6_phone.mp4", 0.0, 4.2, [T("This one:", 1340, 0.1, 4.2, size=74), T("free app,", 1440, 0.4, 4.2, size=90), T("no subscription.", 1550, 0.8, 4.2, size=90)], vo=[("app", 0.2)]),
-   V("clip2_macro.mp4", 0.4, 3.0, [T("$79.99.", 250, 0.1, 3.0, size=110), T("Paid once.", 390, 0.5, 3.0, size=82)]),
+   V("clip2_macro.mp4", 0.4, 3.0, [T(OFFER_BIG, 250, 0.1, 3.0, size=OFFER_BIG_SIZE), T(OFFER_SUB, 390, 0.5, 3.0, size=82)]),
    K(3.6, price=True)]),
  "A4-colores-tallas": (M1, True, [
    V("clip_colors.mp4", 0.0, 3.0, [T("Pick your color", 250, 0.1, 3.0, size=84)]),
@@ -107,7 +114,7 @@ VIDEOS = {
 
 def build(name):
     music, _, segs = VIDEOS[name]
-    price = not name.startswith("A2")   # A2 cierra solo con la marca, como el A1
+    price = OFFER == "2x" or not name.startswith("A2")   # A2 cierra solo con la marca (salvo con la oferta 2x)
     parts, vo, t0 = [], [], 0.0
     for i, s in enumerate(segs):
         parts.append(render(name, i, s, price)); vo += [(p, t0 + at) for p, at in s[6]]; t0 += s[3]
@@ -127,7 +134,7 @@ def build(name):
                "[md][voz1]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]"]
     else:
         fc.append("[mus]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]")
-    out = os.path.join(OUT, f"kaviro-anillo-{name}.mp4")
+    out = os.path.join(OUT, f"kaviro-anillo-{name}{SUFFIX}.mp4")
     run(["ffmpeg", "-y", "-v", "error"] + ins + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
          "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", f"{total}", out])
