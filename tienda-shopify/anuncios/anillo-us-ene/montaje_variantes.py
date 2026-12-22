@@ -93,8 +93,8 @@ VIDEOS = {
  "B2-3-razones": (M2, False, [
    V("r1_hook.mp4", 0.6, 2.4, [T("3 reasons to wear", 250, 0.05, 2.4, size=80), T("a ring, not a watch", 355, 0.3, 2.4, size=80)]),
    V("clip2_macro.mp4", 0.3, 2.8, [T("1", 230, 0.05, 2.8, "pill_accent", size=60), T("No screen.", 340, 0.15, 2.8, size=86), T("No buzzing.", 445, 0.4, 2.8, size=86)]),
-   V("clip3_night.mp4", 0.3, 2.8, [T("2", 230, 0.05, 2.8, "pill_accent", size=60), T("Light enough", 340, 0.15, 2.8, size=86), T("to sleep in", 445, 0.4, 2.8, size=86)]),
-   V("clip4_product.mp4", 0.3, 2.8, [T("3", 230, 0.05, 2.8, "pill_accent", size=60), T("More than a week", 340, 0.15, 2.8, size=80), T("per charge", 445, 0.4, 2.8, size=80)]),
+   V("r4_sleep.mp4", 0.3, 2.8, [T("2", 230, 0.05, 2.8, "pill_accent", size=60), T("Light enough", 340, 0.15, 2.8, size=86), T("to sleep in", 445, 0.4, 2.8, size=86)]),
+   V("r7_hero.mp4", 0.3, 2.8, [T("3", 230, 0.05, 2.8, "pill_accent", size=60), T("More than a week", 340, 0.15, 2.8, size=80), T("per charge", 445, 0.4, 2.8, size=80)]),
    V("r6_phone.mp4", 0.0, 2.8, [T("BONUS", 1340, 0.05, 2.8, "pill_accent", size=50), T("Free app.", 1450, 0.15, 2.8, size=86), T("No monthly fee.", 1555, 0.4, 2.8, size=86)]),
    K(3.4, price=True)]),
  "B3-en-la-mano": (M2, True, [
