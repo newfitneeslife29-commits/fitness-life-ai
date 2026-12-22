@@ -993,7 +993,9 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
     await sheet.getByLabel('Distancia (km)').fill('12,5');
     await sheet.getByLabel('Minutos').fill('40');
     await sheet.getByRole('button', { name: 'Guardar' }).click();
-    await expect(page.getByText('12,50 km')).toBeVisible();
+    // Today's list under the steps ring and the history both show it.
+    await expect(page.getByRole('list', { name: 'Hoy' }).getByText(/12,50 km/)).toBeVisible();
+    await expect(page.getByText('12,50 km').last()).toBeVisible();
     await expect(page.getByText(/18,8 km\/h/)).toBeVisible();
 
     // Sleep typed in.
@@ -1007,7 +1009,7 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
 
     // Everything stays.
     await page.reload();
-    await expect(page.getByText('12,50 km')).toBeVisible();
+    await expect(page.getByText('12,50 km').last()).toBeVisible();
     await expect(page.getByText('7,5 h').first()).toBeVisible();
 });
 
@@ -2839,6 +2841,30 @@ test('steps: log a past day by hand and see it in the history', async ({ page })
     await sheet.getByLabel('Pasos del día').fill('0');
     await sheet.getByRole('button', { name: 'Guardar pasos' }).click();
     await expect(yesterday).toContainText('–');
+});
+
+test('activity: today\'s workout and a stationary bike ride show under the steps, the ride by its time', async ({ page }) => {
+    await onboard(page);
+    await startPlan(page);
+    await page.evaluate(() => {
+        const key = 'fitness-life:v1';
+        const s = JSON.parse(localStorage.getItem(key)!);
+        const now = Date.now();
+        const iso = (minAgo: number) => new Date(now - minAgo * 60_000).toISOString();
+        s.cardio = [{ id: 'ride', kind: 'bike', startedAt: iso(12), endedAt: iso(2), durationSec: 600, distanceM: 0, kcal: 47, source: 'gps' }];
+        s.sessions = [{ id: 'leg', routineId: null, routineName: 'Pierna', startedAt: iso(60), endedAt: iso(20), sets: [] }, ...s.sessions];
+        localStorage.setItem(key, JSON.stringify(s));
+    });
+    await page.goto('/#/movimiento');
+    await page.reload();
+    const today = page.getByRole('list', { name: 'Hoy' });
+    await expect(today.getByRole('listitem')).toHaveCount(2);
+    await expect(today.getByRole('listitem').first()).toContainText('Pierna');
+    await expect(today.getByRole('listitem').first()).toContainText('40:00');
+    await expect(today.getByRole('listitem').last()).toContainText(/10:00 · 47 kcal/);
+    // In the history the indoor ride shows its time and calories, not "0.00 km · 0 km/h".
+    await expect(page.getByRole('paragraph').filter({ hasText: /^10:00\s*· 47 kcal$/ })).toBeVisible();
+    await expect(page.getByText(/0[.,]00 km/)).toHaveCount(0);
 });
 
 test('a finished 30-day challenge earns a store discount, and the streak protector covers one missed day', async ({ page, context }) => {

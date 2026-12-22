@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addPoint, cardioKcal, distanceM, movingSec, pace, stepsFor, toDist } from './cardio';
 import { sleepNights } from './health';
-import { manualSleep, stepGoalOf, stepsOn, walkPlanStatus } from './movement';
+import { activityOn, indoor, manualSleep, stepGoalOf, stepsOn, walkPlanStatus } from './movement';
 import { actions, getState, stepsStart } from '../store/store';
 import type { ActiveCardio, AppState } from '../store/types';
 
@@ -110,5 +110,23 @@ describe('steps from Health and the phone sensor', () => {
         actions.recordSteps({ '2026-10-02': 7000, '2026-10-21': 4000, '2026-10-22': 6000 });
         expect(getState().steps).toEqual({ '2026-10-21': 4000, '2026-10-22': 6000 });
         expect(getState().stepsFrom).toBe('2026-10-20');
+    });
+});
+
+describe('activity of the day', () => {
+    it('lists workouts and rides of that day in order, and spots indoor rides', () => {
+        const at = (h: number, m = 0) => new Date(2026, 11, 22, h, m).toISOString();
+        const state = {
+            sessions: [{ id: 'w', routineId: null, routineName: 'Pierna', startedAt: at(9), endedAt: at(9, 40), sets: [] }],
+            cardio: [
+                { id: 'b', kind: 'bike' as const, startedAt: at(8), endedAt: at(8, 10), durationSec: 600, distanceM: 0, kcal: 47, source: 'gps' as const },
+                { id: 'old', kind: 'walk' as const, startedAt: new Date(2026, 11, 21, 8).toISOString(), endedAt: at(8), durationSec: 600, distanceM: 900, kcal: 40, source: 'gps' as const },
+            ],
+        };
+        const list = activityOn(state, '2026-12-22');
+        expect(list.map(a => a.id)).toEqual(['b', 'w']);
+        expect(list[1]).toMatchObject({ type: 'workout', name: 'Pierna', sec: 2400, kcal: null });
+        expect(indoor(state.cardio[0])).toBe(true);
+        expect(indoor(state.cardio[1])).toBe(false);
     });
 });
