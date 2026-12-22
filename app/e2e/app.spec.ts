@@ -993,7 +993,9 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
     await sheet.getByLabel('Distancia (km)').fill('12,5');
     await sheet.getByLabel('Minutos').fill('40');
     await sheet.getByRole('button', { name: 'Guardar' }).click();
-    await expect(page.getByText('12,50 km')).toBeVisible();
+    // Today's list under the steps ring and the history both show it.
+    await expect(page.getByRole('list', { name: 'Hoy' }).getByText(/12,50 km/)).toBeVisible();
+    await expect(page.getByText('12,50 km').last()).toBeVisible();
     await expect(page.getByText(/18,8 km\/h/)).toBeVisible();
 
     // Sleep typed in.
@@ -1007,7 +1009,7 @@ test('movement: a walk of the walking plan with GPS, a ride by hand, steps and s
 
     // Everything stays.
     await page.reload();
-    await expect(page.getByText('12,50 km')).toBeVisible();
+    await expect(page.getByText('12,50 km').last()).toBeVisible();
     await expect(page.getByText('7,5 h').first()).toBeVisible();
 });
 
