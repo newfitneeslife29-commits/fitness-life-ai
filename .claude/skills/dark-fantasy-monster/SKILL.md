@@ -70,13 +70,33 @@ Canción conocida: `musica.externa`, como explica la otra Skill. No extraigas el
 
 ## Niveles
 
-Este estilo vive del agua en movimiento: menos de 2 clips se nota.
+**Empieza siempre por el nivel gratis**, salvo que el usuario pida otro. Los de pago generan con IA y se ven más reales.
 
 | Nivel | Material | Créditos aprox. |
 | --- | --- | --- |
-| prueba | 7 imágenes animadas. Sirve para decidir, no para publicar | 5,25 |
-| **eco** | 7 fotogramas + 2 clips | 15,25 |
+| **gratis** | Animación 3D propia con Blender, todo en movimiento real | 0 |
+| eco | 7 fotogramas + 2 clips | 15,25 |
 | pro | 7 fotogramas + 4 clips | 25,25 |
 | máximo | 7 fotogramas + 7 clips Kling 3.0 | desde 58 |
 
-El límite de gasto sin preguntar es de 16 créditos por video. Si el saldo no llega a *eco*, dilo y ofrece la prueba.
+El límite de gasto sin preguntar es de 16 créditos por video. Si el saldo no llega, dilo y haz el gratis.
+
+## Nivel gratis: animación 3D
+
+Ejemplo completo: [`escena3d/`](../../../dark-world/monstruos/2026-12-24_el-faro-que-respira/escena3d/). `mundo.py` trae mar,
+niebla, piel, dientes, ojo, barco, halos y cascadas; `escenas.py`, las tomas; `render.sh` lo rinde en cuatro procesos y se
+puede retomar.
+
+1. `uv venv -p 3.13 b3d && uv pip install -p b3d bpy scikit-image scipy`, en el directorio temporal (el paquete pesa 430 MB).
+2. Copia `escena3d/` al proyecto nuevo. Escribe otra función de criatura en lugar de `leviatan()` (volúmenes sumados con
+   `suma` y restados con `resta`), otro barco y otras tomas. No cambies solo el color: sería el mismo monstruo.
+3. Mira la criatura con `ver.py`. Luego saca un cuadro o dos de cada toma con `--ancho 360 --de N --a N+1` y míralos.
+   Corrige hasta que cada toma se entienda en miniatura.
+4. Lanza `render.sh` en segundo plano: cerca de una hora para 26 s a 608x1080 con 4 núcleos. Une los cuadros a 24 fps,
+   amplía a 1080x1920 y sigue con `st traer`, `st montar` y `st control`.
+
+Lecciones: las luces de una toma submarina van bajo la superficie, que tapa la luz; un halo se pone delante del ojo en la
+línea hacia la cámara; si la criatura no se ve, recórtala con claridad detrás antes de iluminarla de frente.
+
+Si el usuario pondrá una canción en la app, mide sus pausas en la grabación y haz caer ahí los cortes. Dile en qué punto
+de la canción debe empezar.
