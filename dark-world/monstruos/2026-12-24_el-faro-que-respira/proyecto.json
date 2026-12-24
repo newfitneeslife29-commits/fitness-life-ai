@@ -28,36 +28,52 @@
     {
       "id": "01",
       "fase": "hook",
-      "duracion": 2.9,
+      "duracion": 2.95,
       "movimiento": "fijo",
       "generar": "video",
       "descripcion": "Una luz fría en la niebla: se apaga y vuelve",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 1",
-      "fuente": null,
+      "fuente": "clips/01.mp4",
       "sfx": [
         {
           "tipo": "lamento",
           "en": 0.6,
           "ganancia": -12
         }
-      ]
+      ],
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.3
     },
     {
       "id": "02",
       "fase": "impacto",
-      "duracion": 3.0,
+      "duracion": 2.95,
       "movimiento": "fijo",
       "generar": "video",
       "descripcion": "El pesquero sigue el faro",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 2",
-      "fuente": null,
+      "fuente": "clips/02.mp4",
       "sfx": [
         {
           "tipo": "crujido",
           "en": 0.9,
           "ganancia": -11
         }
-      ]
+      ],
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.3
     },
     {
       "id": "03",
@@ -67,7 +83,7 @@
       "generar": "video",
       "descripcion": "Bajo el barco, la roca no tiene fondo",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 3",
-      "fuente": null,
+      "fuente": "clips/03.mp4",
       "sfx": [
         {
           "tipo": "burbujas",
@@ -81,17 +97,25 @@
         }
       ],
       "entrada": "inmersion",
-      "atmosfera": "plancton"
+      "atmosfera": "plancton",
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.4
     },
     {
       "id": "04",
       "fase": "intensidad",
-      "duracion": 3.4,
+      "duracion": 3.33,
       "movimiento": "fijo",
       "generar": "video",
       "descripcion": "La luz es un ojo: se abre, enfoca y parpadea",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 4",
-      "fuente": null,
+      "fuente": "clips/04.mp4",
       "sfx": [
         {
           "tipo": "latido",
@@ -108,17 +132,25 @@
           "en": 2.45,
           "ganancia": -9
         }
-      ]
+      ],
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.25
     },
     {
       "id": "05",
       "fase": "intensidad",
-      "duracion": 2.8,
+      "duracion": 2.75,
       "movimiento": "fijo",
       "generar": "video",
       "descripcion": "Los dientes, justo bajo el casco",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 5",
-      "fuente": null,
+      "fuente": "clips/05.mp4",
       "sfx": [
         {
           "tipo": "burbujas",
@@ -137,17 +169,25 @@
         }
       ],
       "entrada": "inmersion",
-      "atmosfera": "plancton"
+      "atmosfera": "plancton",
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.25
     },
     {
       "id": "06",
       "fase": "epico",
-      "duracion": 4.4,
+      "duracion": 4.33,
       "movimiento": "fijo",
       "generar": "video",
       "descripcion": "El islote se levanta",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 6",
-      "fuente": null,
+      "fuente": "clips/06.mp4",
       "sfx": [
         {
           "tipo": "ola",
@@ -164,17 +204,25 @@
           "en": 2.7,
           "ganancia": -6
         }
-      ]
+      ],
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.4
     },
     {
       "id": "07",
       "fase": "final",
-      "duracion": 5.8,
+      "duracion": 5.75,
       "movimiento": "fijo",
       "generar": "video",
       "descripcion": "Un farol a la deriva y muchas luces que parpadean a la vez",
       "prompt": "Animación 3D propia: escena3d/escenas.py, toma 7",
-      "fuente": null,
+      "fuente": "clips/07.mp4",
       "sfx": [
         {
           "tipo": "lamento",
@@ -186,7 +234,15 @@
           "en": 4.75,
           "ganancia": -12
         }
-      ]
+      ],
+      "origen": {
+        "herramienta": "Blender",
+        "modelo": "Cycles",
+        "ia": true,
+        "creditos": 0.0,
+        "licencia": "propia"
+      },
+      "exposicion": 1.3
     }
   ],
   "publicacion": {
