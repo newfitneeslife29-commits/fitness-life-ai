@@ -84,7 +84,7 @@ El límite de gasto sin preguntar es de 16 créditos por video. Si el saldo no l
 ## Nivel gratis: animación 3D
 
 Ejemplo completo: [`escena3d/`](../../../dark-world/monstruos/2026-12-24_el-faro-que-respira/escena3d/). `mundo.py` trae mar,
-niebla, piel, dientes, ojo, barco, halos y cascadas; `escenas.py`, las tomas; `render.sh` lo rinde en cuatro procesos y se
+niebla, piel, dientes, ojo, barco, halos y cascadas; `escenas.py`, las tomas; `render.sh` lo rinde y se
 puede retomar.
 
 1. `uv venv -p 3.13 b3d && uv pip install -p b3d bpy scikit-image scipy`, en el directorio temporal (el paquete pesa 430 MB).
@@ -92,7 +92,7 @@ puede retomar.
    `suma` y restados con `resta`), otro barco y otras tomas. No cambies solo el color: sería el mismo monstruo.
 3. Mira la criatura con `ver.py`. Luego saca un cuadro o dos de cada toma con `--ancho 360 --de N --a N+1` y míralos.
    Corrige hasta que cada toma se entienda en miniatura.
-4. Lanza `render.sh` en segundo plano: cerca de una hora para 26 s a 608x1080 con 4 núcleos. Une los cuadros a 24 fps,
+4. Lanza `render.sh` en segundo plano: con 4 núcleos cada cuadro a 608x1080 tarda unos 7 s; con SALTO 2 e interpolación, la mitad de tiempo. Une los cuadros a 24 fps,
    amplía a 1080x1920 y sigue con `st traer`, `st montar` y `st control`.
 
 Lecciones: las luces de una toma submarina van bajo la superficie, que tapa la luz; un halo se pone delante del ojo en la

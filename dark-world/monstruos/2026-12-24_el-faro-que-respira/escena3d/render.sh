@@ -1,7 +1,7 @@
 #!/bin/bash
-# render.sh PYTHON CARPETA: rinde todas las tomas por trozos, cuatro a la vez. Se puede cortar y repetir.
+# render.sh PYTHON CARPETA [SALTO]: rinde las tomas una tras otra (Cycles ya usa todos los núcleos; en paralelo tarda el doble).
+# Se puede cortar y repetir. Con SALTO 2 hace un cuadro de cada dos, para ver antes el resultado o interpolar los demás.
 aqui=$(cd "$(dirname "$0")" && pwd)
-for t in 1:72 2:72 3:86 4:84 5:70 6:108 7:142; do
-  n=${t%:*}; fin=${t#*:}
-  for ((a = 0; a < fin; a += 36)); do echo "$n $a $((a + 36 < fin ? a + 36 : fin))"; done
-done | xargs -P4 -L1 bash -c 'OMP_NUM_THREADS=1 "$0" -W ignore "$1"/escenas.py "$2" $3 --muestras 11 --de $4 --a $5 2>&1 | grep -E "Error|line |cuadro"' "$1" "$aqui" "$2"
+for n in 1 2 3 4 5 6 7; do
+  "$1" -W ignore "$aqui"/escenas.py "$2" $n --muestras 8 --salto "${3:-1}" 2>&1 | grep --line-buffered -E "Error|line |cuadro"
+done

@@ -257,7 +257,7 @@ def main():
     r.engine, c.device = "CYCLES", "CPU"
     r.resolution_x, r.resolution_y = a.ancho, a.ancho * 16 // 9 // 2 * 2
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = a.muestras, True, .03
-    c.max_bounces, c.glossy_bounces, c.diffuse_bounces, c.transparent_max_bounces = 3, 2, 1, 14
+    c.max_bounces, c.glossy_bounces, c.diffuse_bounces, c.transparent_max_bounces = 2, 2, 1, 14
     c.use_denoising, c.sample_clamp_indirect, r.use_persistent_data = True, 3, True
     s.view_settings.view_transform, s.view_settings.look = "AgX", "AgX - Medium High Contrast"
     s.view_settings.exposure = {3: 1.3, 5: 1.2}.get(a.toma, 1.0)
