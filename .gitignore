@@ -40,3 +40,9 @@ parques/apps/server/data
 
 # Ejemplo de configuración de las apps móviles de Parqués
 !parques/apps/web/.env.mobile.example
+
+# Dark World Studio: se guardan guion y textos, no el material pesado
+dark-world/**/clips/
+dark-world/**/audio/
+dark-world/**/*.mp4
+__pycache__/
