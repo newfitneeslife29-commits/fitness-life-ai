@@ -60,9 +60,10 @@ Arregla lo que `control` marque como FALLA antes de entregar.
 - `duracion`: aproximada. El montaje la ajusta para que los cortes caigan sobre el pulso de la música.
 - `movimiento`: fijo, acercar, alejar, vertigo, caida, subir, bajar, izquierda, derecha.
 - `sacudida`: 0 a 2 (1 = cámara en mano leve). Los golpes, truenos y olas sacuden la cámara solos.
-- `usa: "01"`: mismo clip que la escena 01. Cambia `desde` (segundo), `zoom` (1 a 2) y `velocidad` para que parezca
+- `usa: "01"`: mismo clip que la escena 01. Cambia `desde` (segundo), `zoom` (1 a 2), `centro` ([x, y] de 0 a 1, qué encuadra el zoom) y `velocidad` para que parezca
   otro plano. `velocidad` 0.6 a 0.75 da cámara lenta interpolada (suma cerca de medio minuto de render por segundo).
 - `atmosfera`: lluvia, nieve, ceniza, niebla (`atmosfera_fuerza` 0 a 1). `relampagos`: [segundos].
+- `exposicion`: 0.5 a 2; sube a 1.2 o 1.4 los planos con sombras cerradas, que en un móvil se pierden.
 - `entrada`: flash o negro. Sin nada, corte seco, que es lo normal. `foco`: 0 a 1, qué parte se conserva si el
   material es horizontal.
 - `sfx`: `{"tipo":"trueno","en":0.4,"ganancia":-8,"pan":0}`. Tipos: trueno, golpe, ola, crujido, subida, barrido,

@@ -21,7 +21,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -202,6 +204,7 @@ def problemas(p, ruta, con_fuentes=False):
         ver(isinstance(e.get("duracion"), (int, float)) and e["duracion"] >= .4, n + "duracion mínima 0.4 s")
         ver(e.get("movimiento", "fijo") in MOVIMIENTOS, n + f"movimiento debe ser uno de {MOVIMIENTOS}")
         ver(e.get("atmosfera") in [None, *ATMOSFERAS], n + f"atmosfera debe ser una de {ATMOSFERAS}")
+        ver(.5 <= e.get("exposicion", 1) <= 2, n + "exposicion debe estar entre 0.5 y 2")
         ver(1 <= e.get("zoom", 1) <= 2, n + "zoom debe estar entre 1 y 2")
         ver(.2 <= e.get("velocidad", 1) <= 4, n + "velocidad debe estar entre 0.2 y 4")
         if e.get("fuente"):
@@ -261,7 +264,15 @@ def pedidos(a):
 
 # ---------- material ----------
 def pedir(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "dark-world-studio/1.0"}), timeout=90)
+    pet = urllib.request.Request(url, headers={"User-Agent": "dark-world-studio/1.0"})
+    for intento in range(4):
+        try:
+            return urllib.request.urlopen(pet, timeout=90)
+        except urllib.error.HTTPError as e:
+            espera = e.headers.get("Retry-After") or "10"
+            if e.code != 429 or intento == 3 or not espera.isdigit() or int(espera) > 30:
+                raise
+            time.sleep(int(espera) + 1)
 
 
 def buscar(a):
@@ -270,6 +281,9 @@ def buscar(a):
              gsrsearch=f"filetype:video {a.texto}", prop="videoinfo", viprop="url|size|extmetadata")
     try:
         d = json.load(pedir("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)))
+    except urllib.error.HTTPError as e:
+        salir(f"Wikimedia respondió {e.code} ({e.reason})" + (f"; espera {e.headers.get('Retry-After') or '60'} s y repite una vez"
+              if e.code == 429 else ""))
     except OSError as e:
         salir(f"no llego a commons.wikimedia.org ({e}). Hay que permitir ese dominio y upload.wikimedia.org "
               "en la red del entorno.")
@@ -325,7 +339,7 @@ def traer(a):
 
 
 # ---------- imagen ----------
-def camara(mov, dur, imagen, sacudida, golpes, semilla, zoom=1):
+def camara(mov, dur, imagen, sacudida, golpes, semilla, zoom=1, centro=(.5, .5)):
     """Filtro `perspective` con zoom, desplazamiento y giro sub-píxel (sin los saltos de zoompan)."""
     p = f"clip(T/{dur:.4f}\\,0\\,1)"
     s = f"({p}*{p}*(3-2*{p}))"
@@ -346,9 +360,12 @@ def camara(mov, dur, imagen, sacudida, golpes, semilla, zoom=1):
     dy += f"+{amp}*(cos({f2}*6.283*T)+.6*sin({f1 * 2.9}*6.283*T+2))"
     giro += f"+{amp}*.8*sin({f1 * .9}*6.283*T)"
 
+    margen = .5 - .5 / zoom  # hasta dónde se puede descentrar sin ver el borde
+    cx, cy = (min(.5 + margen, max(.5 - margen, c)) for c in centro)
+
     def punto(sx, sy):
-        x = f"W*(.5+{dx})+({sx}*W/2*cos({giro})-({sy})*H/2*sin({giro}))/({z})"
-        y = f"H*(.5+{dy})+({sx}*W/2*sin({giro})+({sy})*H/2*cos({giro}))/({z})"
+        x = f"W*({cx}+{dx})+({sx}*W/2*cos({giro})-({sy})*H/2*sin({giro}))/({z})"
+        y = f"H*({cy}+{dy})+({sx}*W/2*sin({giro})+({sy})*H/2*cos({giro}))/({z})"
         return x, y
     partes = []
     for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
@@ -425,10 +442,12 @@ def plano(e, ruta, destino, dur, pre, tam, fps, golpes, tmp, rapido):
     vf += [f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos",
            f"crop={w}:{h}:(iw-ow)*{foco}:(ih-oh)/2", "setsar=1", "format=yuv444p"]
     mover = camara(e.get("movimiento", "fijo"), total, img, e.get("sacudida", 1), golpes, int(e["id"]) if e["id"].isdigit() else 1,
-                   e.get("zoom", 1))
+                   e.get("zoom", 1), e.get("centro", (.5, .5)))
     vf += [mover(fps, 0)]
     if ext != 1:
         vf.append(f"scale={W}:{H}:flags=lanczos")
+    if e.get("exposicion", 1) != 1:
+        vf.append(f"eq=gamma={e['exposicion']}")
     rayos = [r + pre for r in e.get("relampagos", [])]
     if rayos:
         brillo = "+".join(f".38*gte(t\\,{r})*exp(-16*max(0\\,t-{r}))+.3*gte(t\\,{r + .13})*exp(-9*max(0\\,t-{r + .13}))" for r in rayos)

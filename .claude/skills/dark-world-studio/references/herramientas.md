@@ -8,7 +8,7 @@ Comprobado el 2026-12-24. Los precios cambian: cotiza siempre con `estimate_*_co
 | Higgsfield (conector) | Funciona, gasta créditos de la cuenta | No, es el conector |
 | Kling 2.6, 3.0 | Funciona a través de Higgsfield | No |
 | Kling directo, Runway, ElevenLabs directo | Sin conectar. Cada uno pide su clave de pago | Sí |
-| Wikimedia Commons (metraje libre) | `st buscar`. La red tiene que permitir commons.wikimedia.org y upload.wikimedia.org | No |
+| Wikimedia Commons (metraje libre) | Funciona (`st buscar`). Mucho clima, volcanes y naturaleza de agencias públicas; poco material épico. Limita las peticiones: busca de una en una | No |
 
 Runway no está en Higgsfield. No hace falta para nada de lo que hace esta Skill.
 
