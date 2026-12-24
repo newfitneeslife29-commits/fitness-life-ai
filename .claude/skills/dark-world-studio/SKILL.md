@@ -71,6 +71,9 @@ Arregla lo que `control` marque como FALLA antes de entregar.
 - `ambiente`: oceano, viento, lluvia, fuego, bosque, vacio.
 - `musica.estilo`: viking, coros, guerra, oscura, terror, orquestal, suspenso. O `archivo` + `licencia`: los cortes se
   ajustan a sus golpes.
+- `musica.externa: "canción de artista"`: sin música, solo efectos. Es la vía cuando piden una canción conocida: no la
+  descargues ni la incrustes; se añade en la app al publicar, con la licencia de la plataforma. Las cuentas de empresa
+  solo pueden usar la biblioteca comercial.
 - `audio_clip`: dB a los que suena el audio propio del clip.
 - `color`: abismo, nordico, acero, brasa, ceniza, ninguno. `semilla`: cámbiala para otra música del mismo estilo.
 - `bucle`: segundos en que el final se funde con el principio.

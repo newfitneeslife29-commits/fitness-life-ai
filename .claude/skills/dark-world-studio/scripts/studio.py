@@ -177,12 +177,14 @@ def problemas(p, ruta, con_fuentes=False):
     def dentro(f):
         return isinstance(f, str) and (ruta / f).resolve().is_relative_to(ruta) and (ruta / f).is_file()
     ver(p.get("categoria") in CATEGORIAS, f"categoria debe ser una de {CATEGORIAS}")
+    ver(not (p.get("musica") or {}).get("externa") or not ((p["musica"].get("estilo")) or p["musica"].get("archivo")),
+        "musica.externa va sola: el video sale sin música para ponerla en la app")
     ver(p.get("color", "abismo") in COLORES, f"color debe ser uno de {list(COLORES)}")
     m = p.get("musica") or {}
     if m.get("archivo"):
         ver(dentro(m["archivo"]), f"no existe la música {m['archivo']} dentro del proyecto")
         ver(m.get("licencia"), "musica.licencia: di de dónde sale el archivo y qué licencia tiene")
-    else:
+    elif not m.get("externa"):
         ver(m.get("estilo") in ESTILOS, f"musica.estilo debe ser uno de {list(ESTILOS)}")
     escenas = p.get("escenas") or []
     if not escenas:
@@ -278,7 +280,7 @@ def pedir(url):
 def buscar(a):
     """Videos de Wikimedia Commons con licencia que permite uso comercial y edición (PD, CC0, CC BY)."""
     q = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=50,
-             gsrsearch=f"filetype:video {a.texto}", prop="videoinfo", viprop="url|size|extmetadata")
+             gsrsearch=f"filetype:video ({a.texto})", prop="videoinfo", viprop="url|size|extmetadata")
     try:
         d = json.load(pedir("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)))
     except urllib.error.HTTPError as e:
@@ -610,6 +612,8 @@ def publicar(a):
     if ia:
         md += ["- Activa la etiqueta de contenido creado con IA: YouTube, TikTok, Instagram y Facebook la piden cuando algo sintético parece real."]
     md += ["- No lo presentes como grabación real de un suceso.",
+           f"- Música: este video va SIN música. Al publicar, pulsa «Añadir sonido» y elige: {p['musica']['externa']}."
+           if p["musica"].get("externa") else
            f"- Música: {(p['musica'].get('licencia') or 'original, sintetizada por el estudio')}.", "", "## Procedencia"]
     md += [f"- Escena {e['id']}: " + ", ".join(f"{k} {x}" for k, x in e["origen"].items()) for e in p["escenas"]]
     (ruta / "salida" / "publicacion.md").write_text("\n".join(md) + "\n")
