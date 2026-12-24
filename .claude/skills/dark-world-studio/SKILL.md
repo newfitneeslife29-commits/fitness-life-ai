@@ -1,6 +1,6 @@
 ---
 name: dark-world-studio
-description: Crea videos verticales 9:16 de 15 a 35 segundos, cinematográficos, oscuros y épicos (océanos violentos, vikingos y paisaje nórdico, vértigo, naturaleza aterradora, misterio y terror) para YouTube Shorts, Reels y TikTok. Hace el proceso entero, con idea, guion, imágenes y clips, música y efectos originales, color, montaje, control de calidad y textos de publicación. Úsala cuando el usuario pida un video, short, reel o TikTok oscuro, épico, de terror, de tormentas, mar, vikingos, abismos, volcanes o lugares abandonados, o pida ideas virales de ese estilo.
+description: Crea videos verticales 9:16 de 15 a 35 segundos, cinematográficos, oscuros y épicos (océanos violentos, vikingos y paisaje nórdico, vértigo, naturaleza aterradora, misterio y terror) para YouTube Shorts, Reels y TikTok. Hace el proceso entero, con idea, guion, imágenes y clips, música y efectos originales, color, montaje, control de calidad y textos de publicación. Úsala cuando el usuario pida un video, short, reel o TikTok oscuro, épico, de terror, de tormentas, mar, vikingos, abismos, volcanes o lugares abandonados, o pida ideas virales de ese estilo. Si el centro es un monstruo o criatura, usa dark-fantasy-monster.
 ---
 
 # Dark World Cinematic Studio
@@ -62,20 +62,20 @@ Arregla lo que `control` marque como FALLA antes de entregar.
 - `sacudida`: 0 a 2 (1 = cámara en mano leve). Los golpes, truenos y olas sacuden la cámara solos.
 - `usa: "01"`: mismo clip que la escena 01. Cambia `desde` (segundo), `zoom` (1 a 2), `centro` ([x, y] de 0 a 1, qué encuadra el zoom) y `velocidad` para que parezca
   otro plano. `velocidad` 0.6 a 0.75 da cámara lenta interpolada (suma cerca de medio minuto de render por segundo).
-- `atmosfera`: lluvia, nieve, ceniza, niebla (`atmosfera_fuerza` 0 a 1). `relampagos`: [segundos].
+- `atmosfera`: lluvia, nieve, ceniza, niebla, plancton (`atmosfera_fuerza` 0 a 1). `relampagos`: [segundos].
 - `exposicion`: 0.5 a 2; sube a 1.2 o 1.4 los planos con sombras cerradas, que en un móvil se pierden.
-- `entrada`: flash o negro. Sin nada, corte seco, que es lo normal. `foco`: 0 a 1, qué parte se conserva si el
+- `entrada`: flash, negro o inmersion. Sin nada, corte seco, que es lo normal. `foco`: 0 a 1, qué parte se conserva si el
   material es horizontal.
 - `sfx`: `{"tipo":"trueno","en":0.4,"ganancia":-8,"pan":0}`. Tipos: trueno, golpe, ola, crujido, subida, barrido,
-  latido, eco. O `archivo` dentro del proyecto.
-- `ambiente`: oceano, viento, lluvia, fuego, bosque, vacio.
-- `musica.estilo`: viking, coros, guerra, oscura, terror, orquestal, suspenso. O `archivo` + `licencia`: los cortes se
+  latido, eco, rugido, lamento, burbujas. O `archivo` dentro del proyecto.
+- `ambiente`: oceano, viento, lluvia, fuego, bosque, vacio, submarino.
+- `musica.estilo`: viking, coros, guerra, oscura, terror, orquestal, suspenso, abismal (voces graves). O `archivo` + `licencia`: los cortes se
   ajustan a sus golpes.
 - `musica.externa: "canción de artista"`: sin música, solo efectos. Es la vía cuando piden una canción conocida: no la
   descargues ni la incrustes; se añade en la app al publicar, con la licencia de la plataforma. Las cuentas de empresa
   solo pueden usar la biblioteca comercial.
 - `audio_clip`: dB a los que suena el audio propio del clip.
-- `color`: abismo, nordico, acero, brasa, ceniza, ninguno. `semilla`: cámbiala para otra música del mismo estilo.
+- `color`: abismo, nordico, acero, brasa, ceniza, abisal, ninguno. `semilla`: cámbiala para otra música del mismo estilo.
 - `bucle`: segundos en que el final se funde con el principio.
 - `publicacion`: titulo, descripcion, texto (primer comentario), hashtags. Se puede afinar por plataforma con una clave
   `youtube-shorts`, `facebook-reels`, `instagram-reels` o `tiktok`. Consejos en [references/viral.md](references/viral.md).

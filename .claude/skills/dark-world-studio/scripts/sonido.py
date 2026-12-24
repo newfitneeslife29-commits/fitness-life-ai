@@ -25,15 +25,19 @@ ESTILOS = {
                        capas=dict(dron=-17, coro=-12, tambores=-6, cuerdas=-11, metales=-8)),
     "suspenso":   dict(bpm=90, raiz=34.65, acordes=[[0, 7, 12, 13], [1, 8, 13, 14]],
                        capas=dict(dron=-10, coro=-18, latido=-9, cuerdas=-13, metales=-13)),
+    # Voces graves de hombre a capela y tambor lento. La melodía (semitonos, dos pulsos por nota) es propia.
+    "abismal":    dict(bpm=76, raiz=36.71, acordes=[[0, 7, 12, 15], [0, 7, 10, 14], [-4, 3, 8, 12], [-2, 5, 10, 14]],
+                       melodia=[7, 7, 5, 7, 10, 9, 7, None, 5, 3, 5, 2, 0, -2, 0, None], octava_coro=1, apertura=-15,
+                       capas=dict(dron=-15, coro=-9, voz=-4, tambores=-5, metales=-12)),
 }
 
 # Qué suena en cada fase (multiplicador por capa) y qué densidad tienen los tambores.
 FASES = {
-    "hook":       dict(dron=.9, coro=.35, metales=0, tambores=0, cuerdas=0, latido=.7, densidad=0),
-    "impacto":    dict(dron=.8, coro=.45, metales=0, tambores=.55, cuerdas=.0, latido=.8, densidad=1),
-    "intensidad": dict(dron=.9, coro=.65, metales=.35, tambores=.8, cuerdas=.75, latido=1, densidad=2),
-    "epico":      dict(dron=1, coro=1.0, metales=1, tambores=1, cuerdas=1, latido=1, densidad=3),
-    "final":      dict(dron=.7, coro=.5, metales=0, tambores=0, cuerdas=0, latido=.6, densidad=0),
+    "hook":       dict(voz=0.35, dron=.9, coro=.35, metales=0, tambores=0, cuerdas=0, latido=.7, densidad=0),
+    "impacto":    dict(voz=0.7, dron=.8, coro=.45, metales=0, tambores=.55, cuerdas=.0, latido=.8, densidad=1),
+    "intensidad": dict(voz=0.9, dron=.9, coro=.65, metales=.35, tambores=.8, cuerdas=.75, latido=1, densidad=2),
+    "epico":      dict(voz=1, dron=1, coro=1.0, metales=1, tambores=1, cuerdas=1, latido=1, densidad=3),
+    "final":      dict(voz=0.5, dron=.7, coro=.5, metales=0, tambores=0, cuerdas=0, latido=.6, densidad=0),
 }
 
 
@@ -196,6 +200,12 @@ def _vacio(d, rng):
         + .25 * normal(filtrar(rng.standard_normal(n), 380, 420, 6)) * lento(n, .25, rng) ** 2
 
 
+def _submarino(d, rng):
+    n = _n(d)
+    presion = normal(filtrar(rng.standard_normal(n), 25, 95)) * (.65 + .35 * lento(n, .3, rng))
+    return presion + .3 * normal(filtrar(rng.standard_normal(n), 120, 420)) * lento(n, .5, rng) ** 2
+
+
 def _trueno(d, rng):
     d = d or 5
     t = _t(d)
@@ -255,6 +265,42 @@ def _latido(d, rng):
     return normal(out)
 
 
+def _rugido(d, rng):
+    d = d or 3.5
+    t = _t(d)
+    n = len(t)
+    tono = (34 + 40 * np.sin(np.pi * np.minimum(1, t / d) ** .6)) * (1 + .12 * (lento(n, 9, rng) - .5))
+    fase = 2 * np.pi * np.cumsum(tono) / SR
+    garganta = sum(np.sin(k * fase + rng.random() * 6) / k ** .7 for k in range(1, 26))
+    aspero = .45 + .55 * np.abs(np.sin(fase / 2 + 2 * lento(n, 14, rng)))  # pliegues que baten
+    x = normal(garganta) * aspero + .5 * normal(filtrar(rng.standard_normal(n), 150, 1600)) * lento(n, 12, rng)
+    x = normal(filtrar(x, 30, 700)) + .55 * normal(filtrar(x, 380, 900, 3)) + .25 * normal(filtrar(x, 1300, 2200, 3))
+    return np.tanh(1.8 * x) * env(n, .25, d * .55)
+
+
+def _lamento(d, rng):
+    """Llamada lejana bajo el agua."""
+    d = d or 5
+    t = _t(d)
+    p = t / d
+    f = 62 * 2 ** (.9 * np.sin(np.pi * p ** .7) + .06 * np.sin(2 * np.pi * 3.1 * t) * p)
+    fase = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * fase) / k ** 1.4 for k in range(1, 9)) * env(len(t), d * .3, d * .45)
+    return reverb(np.array([x, x]), rng, 4, .9).mean(0)
+
+
+def _burbujas(d, rng):
+    d = d or 2
+    out = np.zeros(_n(d))
+    for _ in range(int(26 * d)):
+        u = _t(rng.uniform(.02, .07))
+        f0 = rng.uniform(280, 1500)
+        b = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 9 * u)) / SR) * np.exp(-u * 60) * rng.uniform(.2, 1)
+        i = int((rng.random() ** 1.5) * (len(out) - len(b)))
+        out[i:i + len(b)] += b
+    return out + .5 * np.max(np.abs(out)) * normal(filtrar(rng.standard_normal(len(out)), 60, 500)) * np.exp(-_t(d) * 3)
+
+
 def _eco(d, rng):
     d = d or 4
     t = _t(d)
@@ -268,9 +314,10 @@ def _eco(d, rng):
 
 
 AMBIENTES = {"oceano": _oceano, "viento": _viento, "lluvia": _lluvia, "fuego": _fuego, "bosque": _bosque,
-             "vacio": _vacio}
+             "vacio": _vacio, "submarino": _submarino}
 EFECTOS = {"trueno": _trueno, "golpe": _golpe, "ola": _ola, "crujido": _crujido, "subida": _subida,
-           "barrido": _barrido, "latido": _latido, "eco": _eco}
+           "barrido": _barrido, "latido": _latido, "eco": _eco,
+           "rugido": _rugido, "lamento": _lamento, "burbujas": _burbujas}
 
 
 # ---------- mezcla ----------
@@ -347,10 +394,19 @@ def musica(estilo, escenas, total, semilla):
         if g:
             for i, s in enumerate(acorde):
                 vocal = "a" if fase_en(t0 + compas / 2)["densidad"] == 3 and i > 1 else "o" if i else "u"
-                poner(tono, cantores(hz(s, 2), compas + .8, rng, vocal), t0, g * .42, (-.6, .6, -.25, .3)[i % 4])
+                poner(tono, cantores(hz(s, cfg.get("octava_coro", 2)), compas + .8, rng, vocal), t0, g * .42, (-.6, .6, -.25, .3)[i % 4])
         g = nivel("metales", t0 + .01)
         if g:
             poner(tono, braam(hz(acorde[0], 1), compas, rng), t0, g * .8)
+
+    melodia = cfg.get("melodia", [])
+    for i in range(int(total / (2 * pulso)) if melodia else 0):
+        t0, s = i * 2 * pulso, melodia[i % len(melodia)]
+        if s is None:
+            continue
+        for desvio, pan in ((0, 0), (-12, -.35), (.05, .35)):  # solista, bajo profundo y doblaje
+            poner(tono, cantores(hz(s + desvio, 2), 2 * pulso + .5, rng, "oau"[i % 3]), t0,
+                  nivel("voz", t0 + .01) * (.8 if desvio == 0 else .5), pan)
 
     # percusión y cuerdas por pulso
     patrones = {1: "T.......t.......", 2: "T...t.t.T...t.tt", 3: "T.t.T.ttT.t.TtTt"}
@@ -378,8 +434,8 @@ def musica(estilo, escenas, total, semilla):
     for a, b, f in escenas:
         if f != previa:
             if f == "hook":
-                poner(tono, braam(hz(0, 1), min(4, total), rng), a, db(-5))
-                poner(perc, _golpe(0, rng), a, db(-3))
+                poner(tono, braam(hz(0, 1), min(4, total), rng), a, db(-5 + cfg.get("apertura", 0)))
+                poner(perc, _golpe(0, rng), a, db(-3 + cfg.get("apertura", 0)))
             elif f == "epico":
                 d = min(a, compas)
                 poner(tono, _subida(d, rng), a - d, db(-9))

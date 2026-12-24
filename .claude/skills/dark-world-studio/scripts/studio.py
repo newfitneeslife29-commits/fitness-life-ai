@@ -11,6 +11,7 @@
   studio.py control  P                                control de calidad y hoja de contactos
   studio.py publicar P                                copias por plataforma y textos
   studio.py lista                                     todos los proyectos
+  studio.py usados                                    criaturas, barcos y escenarios que ya salieron
 """
 import argparse
 import datetime
@@ -29,10 +30,11 @@ import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
-CATEGORIAS = ["dark-ocean", "viking-nordic", "extreme-vertigo", "terrifying-nature", "dark-mystery"]
+CATEGORIAS = ["dark-ocean", "viking-nordic", "extreme-vertigo", "terrifying-nature", "dark-mystery", "monstruos"]
 FASES = ["hook", "impacto", "intensidad", "epico", "final"]
 MOVIMIENTOS = ["fijo", "acercar", "alejar", "vertigo", "caida", "subir", "bajar", "izquierda", "derecha"]
-ATMOSFERAS = ["lluvia", "nieve", "ceniza", "niebla"]
+ATMOSFERAS = ["lluvia", "nieve", "ceniza", "niebla", "plancton"]
+ENTRADAS = {"flash": ("white", .16), "negro": ("black", .3), "inmersion": ("0x02080c", .35)}
 IMAGENES = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEOS = {".mp4", ".mov", ".webm", ".mkv", ".ogv", ".m4v"}
 PLATAFORMAS = {  # bitrate máximo de video y textos
@@ -43,13 +45,14 @@ PLATAFORMAS = {  # bitrate máximo de video y textos
 }
 # use_case decide el modelo de imagen y su precio: film_story sale al doble que estos (medido el 2026-12-24).
 USO = {"dark-ocean": "nature_animals", "viking-nordic": "nature_animals", "extreme-vertigo": "places",
-       "terrifying-nature": "nature_animals", "dark-mystery": "places"}
+       "terrifying-nature": "nature_animals", "dark-mystery": "places", "monstruos": "nature_animals"}
 PLANTILLAS = {
     "dark-ocean": ("viking", "oceano", "abismo"),
     "viking-nordic": ("viking", "oceano", "nordico"),
     "extreme-vertigo": ("suspenso", "viento", "acero"),
     "terrifying-nature": ("orquestal", "viento", "brasa"),
     "dark-mystery": ("terror", "vacio", "ceniza"),
+    "monstruos": ("abismal", "oceano", "abisal"),
 }
 # Color: contraste, curva por canal y tinte de sombras/luces.
 COLORES = {
@@ -62,6 +65,8 @@ COLORES = {
     "brasa": "eq=contrast=1.08:saturation=1.0,curves=r='0/0 .5/.51 1/1':g='0/0 .5/.475 1/.985':b='0/.006 .5/.455 1/.94',"
              "colorbalance=bs=.015:rh=.03:bh=-.03",
     "ceniza": "eq=contrast=1.07:saturation=.45,curves=r='0/.003 .5/.475 1/.985':g='0/.006 .5/.49 1/.985':b='0/.005 .5/.475 1/.95'",
+    "abisal": "eq=contrast=1.06:saturation=.7,curves=r='0/0 .5/.44 1/.97':g='0/.003 .5/.485 1/1':b='0/.008 .5/.515 1/1',"
+              "colorbalance=rs=-.02:gs=.004:bs=.014:rh=-.01",
     "ninguno": "null",
 }
 
@@ -208,6 +213,7 @@ def problemas(p, ruta, con_fuentes=False):
         ver(e.get("atmosfera") in [None, *ATMOSFERAS], n + f"atmosfera debe ser una de {ATMOSFERAS}")
         ver(.5 <= e.get("exposicion", 1) <= 2, n + "exposicion debe estar entre 0.5 y 2")
         ver(1 <= e.get("zoom", 1) <= 2, n + "zoom debe estar entre 1 y 2")
+        ver(e.get("entrada") in [None, *ENTRADAS], n + f"entrada debe ser una de {list(ENTRADAS)}")
         ver(.2 <= e.get("velocidad", 1) <= 4, n + "velocidad debe estar entre 0.2 y 4")
         if e.get("fuente"):
             ver(dentro(e["fuente"]), n + f"no existe {e['fuente']} dentro del proyecto")
@@ -220,7 +226,15 @@ def problemas(p, ruta, con_fuentes=False):
         return mal
     linea = cortes(p, ruta)
     total = linea[-1][1]
-    ver(15 <= total <= 35, f"dura {total:.1f} s; debe estar entre 15 y 35")
+    minimo = 20 if p["categoria"] == "monstruos" else 15
+    ver(minimo <= total <= 35, f"dura {total:.1f} s; debe estar entre {minimo} y 35")
+    if p["categoria"] == "monstruos":
+        for campo in ("criatura", "barco", "escenario", "biblia"):
+            ver(p.get(campo), f"falta '{campo}'")
+        for otro, q in otros(ruta):
+            for campo in ("criatura", "barco", "escenario"):
+                ver(not p.get(campo) or p[campo].strip().lower() != str(q.get(campo, "")).strip().lower(),
+                    f"{campo} '{p.get(campo)}' ya salió en {otro}: inventa algo distinto")
     hook = [f for _, f, fase, _ in linea if fase == "hook"]
     ver(not hook or hook[-1] <= 3, "el hook pasa de 3 s: acórtalo")
     if con_fuentes and not mal:
@@ -230,6 +244,18 @@ def problemas(p, ruta, con_fuentes=False):
                 ver(hay >= b - a - .05, f"escena {e['id']}: el clip da {hay:.1f} s y hacen falta {b - a:.1f} s "
                                         "(baja velocidad, desde o duracion)")
     return mal
+
+
+def otros(ruta):
+    for f in sorted(estudio().glob("*/*/proyecto.json")):
+        if f.parent.resolve() != ruta:
+            yield f.parent.name, json.loads(f.read_text())
+
+
+def usados(_):
+    for nombre, q in otros(None):
+        if q.get("criatura"):
+            print(f"{nombre}: {q['criatura']} | {q.get('barco')} | {q.get('escenario')}")
 
 
 def exigir(p, ruta, con_fuentes=False):
@@ -251,14 +277,24 @@ def pedidos(a):
     exigir(p, ruta)
     out = dict(imagenes=[], videos=[])
     for e in p["escenas"]:
-        if e.get("fuente") or e.get("usa"):
+        animar = e.get("generar") == "video"
+        clave = e.get("fuente") if e.get("fuente") and es_imagen(e["fuente"]) else None
+        if e.get("usa") or (e.get("fuente") and not (animar and clave)):
             continue
-        if e.get("generar", "imagen") == "video":
-            q = dict(model="kling2_6", duration=5, sound=False, aspect_ratio="9:16", prompt=e["prompt"])
+        prompt = e["prompt"]
+        if animar and (clave or not e.get("prompt_clip")):
+            # Con el fotograma clave ya aprobado se pide el clip a partir de él.
+            q = dict(model="kling2_6", duration=5, sound=False, aspect_ratio="9:16", prompt=e.get("prompt_clip") or prompt)
+            if clave and e["origen"].get("trabajo"):
+                q["medias"] = [dict(role="start_image", value=e["origen"]["trabajo"])]
             out["videos"].append(dict(index=int(e["id"]), params={**q, **e.get("parametros", {})}))
-        else:
-            q = dict(model="auto", use_case=USO[p["categoria"]], resolution="2k", aspect_ratio="9:16", prompt=e["prompt"])
-            out["imagenes"].append(dict(index=int(e["id"]), params={**q, **e.get("parametros", {})}))
+            continue
+        q = dict(model="auto", use_case=USO[p["categoria"]], resolution="2k", aspect_ratio="9:16", prompt=prompt)
+        if e.get("con_criatura"):
+            q["prompt"] = f"{prompt} The creature: {p['biblia']}"
+            if p.get("referencia"):  # job_id de la imagen que fija su aspecto
+                q["medias"] = [dict(role="image_references", value=p["referencia"])]
+        out["imagenes"].append(dict(index=int(e["id"]), params=q))
     print(json.dumps(out, ensure_ascii=False, indent=2))
     print(f"costo orientativo: {len(out['imagenes']) * .75 + len(out['videos']) * 5:g} créditos "
           "(confírmalo con estimate_*_cost)", file=sys.stderr)
@@ -329,6 +365,8 @@ def traer(a):
         tmp.unlink()
         raise
     tmp.replace(destino)
+    if e.get("fuente") and es_imagen(e["fuente"]) and not es_imagen(destino):
+        e["imagen_inicial"] = e["origen"]  # el clip sale de ese fotograma: se conserva su procedencia
     e["fuente"] = f"clips/{destino.name}"
     e["origen"] = {k: v for k, v in dict(herramienta=a.herramienta, modelo=a.modelo, trabajo=a.trabajo, ia=not a.real,
                                          creditos=a.creditos, licencia=a.licencia, autor=a.autor,
@@ -385,10 +423,10 @@ def capa_atmosfera(tipo, dur, fps, destino, semilla):
     pr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{W}x{H}", "-r",
                            str(fps), "-i", "-", "-c:v", "libx264", "-crf", "14", "-preset", "veryfast", "-pix_fmt",
                            "yuv420p", str(destino)], stdin=subprocess.PIPE)
-    n = {"lluvia": 520, "nieve": 330, "ceniza": 150, "niebla": 0}[tipo]
+    n = {"lluvia": 520, "nieve": 330, "ceniza": 150, "niebla": 0, "plancton": 190}[tipo]
     prof = rng.random(n) ** 2 * .8 + .2  # 1 = cerca
     x, y, f = rng.random(n) * W, rng.random(n) * H, rng.random(n) * 6.28
-    vx, vy = {"lluvia": (-260, 2100), "nieve": (-170, 150), "ceniza": (60, -45), "niebla": (0, 0)}[tipo]
+    vx, vy = {"lluvia": (-260, 2100), "nieve": (-170, 150), "ceniza": (60, -45), "niebla": (0, 0), "plancton": (-16, 22)}[tipo]
     if tipo == "niebla":  # ruido suave periódico que se desplaza a dos velocidades
         def textura(corte):
             r = np.fft.rfft2(rng.standard_normal((H, W * 2)))
@@ -411,7 +449,7 @@ def capa_atmosfera(tipo, dur, fps, destino, semilla):
             for s in range(largo):  # la lluvia deja estela
                 xi = (px + vx / vy * s * 2 * prof).astype(int) % W
                 yi = (py + s * 2 * prof).astype(int) % H
-                b = prof * (70 if tipo == "lluvia" else 210)
+                b = prof * {"lluvia": 70, "plancton": 95}.get(tipo, 210)
                 np.maximum.at(cuadro, (yi, xi), b)
                 if tipo != "lluvia":
                     cerca = prof > .45
@@ -461,9 +499,9 @@ def plano(e, ruta, destino, dur, pre, tam, fps, golpes, tmp, rapido):
         entrada += ["-i", capa]
         cadena += (f",format=gbrp[b];[1:v]scale={W}:{H}:flags=bicubic,gblur=sigma={W / 900:.2f},format=gbrp[a];"
                    f"[b][a]blend=all_mode=screen:all_opacity={e.get('atmosfera_fuerza', .7)}:shortest=1")
-    if e.get("entrada") in ("flash", "negro"):
-        color = "white" if e["entrada"] == "flash" else "black"
-        cadena += f",fade=t=in:st={pre}:d={.16 if color == 'white' else .3}:color={color}"
+    if e.get("entrada"):
+        color, seg = ENTRADAS[e["entrada"]]
+        cadena += f",fade=t=in:st={pre}:d={seg}:color={color}"
     cadena += ",format=yuv420p[v]"
     ff(*entrada, "-filter_complex", cadena, "-map", "[v]", "-frames:v", round(total * fps), "-r", fps, "-an",
        "-c:v", "libx264", "-crf", 20 if rapido else 10, "-preset", "ultrafast" if rapido else "veryfast", destino)
@@ -502,7 +540,7 @@ def montar(a):
         for i, (ini, fin, fase, e) in enumerate(linea):
             extra = pre if i == 0 else 0
             golpes = [extra] if fase in ("hook", "epico", "final") and fase != fase_previa else []
-            golpes += [s.get("en", 0) + extra for s in e.get("sfx", []) if s.get("tipo") in ("golpe", "trueno", "ola")]
+            golpes += [s.get("en", 0) + extra for s in e.get("sfx", []) if s.get("tipo") in ("golpe", "trueno", "ola", "rugido")]
             d = tmp / f"{i:02d}.mp4"
             print(f"escena {e['id']} ({fase}, {fin - ini:.2f} s)", flush=True)
             tareas.append(hilos.submit(plano, e, ruta, d, fin - ini, extra, tam, fps, golpes, tmp, a.borrador))
@@ -649,6 +687,7 @@ def main():
     sub = ap.add_subparsers(dest="orden", required=True)
     sub.add_parser("revisar").set_defaults(f=revisar)
     sub.add_parser("lista").set_defaults(f=lista)
+    sub.add_parser("usados").set_defaults(f=usados)
     x = sub.add_parser("nuevo")
     x.add_argument("--titulo", required=True)
     x.add_argument("--categoria", required=True, choices=CATEGORIAS)

@@ -1,0 +1,219 @@
+{
+  "titulo": "El faro que respira",
+  "categoria": "monstruos",
+  "fecha": "2026-12-24",
+  "idea": "Un pesquero perdido sigue la luz de un faro. El faro no está sobre una roca: la luz es un ojo. Al final se apaga, y en la niebla se encienden muchas más.",
+  "fps": 24,
+  "resolucion": [
+    1080,
+    1920
+  ],
+  "semilla": 7,
+  "color": "abisal",
+  "bucle": 0.5,
+  "musica": {
+    "estilo": "abismal",
+    "ganancia": 0
+  },
+  "ambiente": [
+    {
+      "tipo": "oceano",
+      "ganancia": -15
+    },
+    {
+      "tipo": "submarino",
+      "ganancia": -17
+    }
+  ],
+  "escenas": [
+    {
+      "id": "01",
+      "fase": "hook",
+      "duracion": 2.4,
+      "movimiento": "acercar",
+      "generar": "imagen",
+      "descripcion": "Una luz fría en la niebla",
+      "prompt": "Vertical film still seen from water level by someone floating in a black sea at night. Far ahead one single cold white light glows through heavy fog, high above the horizon line, its reflection broken across slow oily swells. A blurred wave edge covers the bottom of the lens. No moon visible, no land, no boat. Navy blue sky, black water, 35mm lens, fine grain. No text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "lamento",
+          "en": 0.3,
+          "ganancia": -13
+        }
+      ],
+      "prompt_clip": "The camera floats at water level, rising and dipping with slow heavy swells that briefly wash over the lens. The distant light stays still and dims, then brightens once.",
+      "atmosfera": "niebla"
+    },
+    {
+      "id": "02",
+      "fase": "impacto",
+      "duracion": 3.2,
+      "movimiento": "alejar",
+      "generar": "imagen",
+      "descripcion": "El pesquero sigue el faro",
+      "prompt": "Vertical film still, extreme scale. A small weathered wooden fishing boat with one warm lantern at the bow, tiny in the lower third, drifts toward a black rocky islet in fog. On top of the islet a cold white light shines like a lighthouse lamp. The sea is flat and black. Shot from low on the water, 85mm lens, telephoto compression, layered fog. Navy, black and grey palette, fine grain. No text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "crujido",
+          "en": 0.8,
+          "ganancia": -12
+        }
+      ],
+      "atmosfera": "niebla"
+    },
+    {
+      "id": "03",
+      "fase": "impacto",
+      "duracion": 3.2,
+      "movimiento": "bajar",
+      "generar": "imagen",
+      "descripcion": "Bajo el barco, la roca no tiene fondo",
+      "prompt": "Vertical underwater film still, almost black. Looking up from below at the small hull silhouette of a wooden fishing boat, tiny at the top of frame, against faint green moonlit surface. Beside it the rocky islet continues downward without end, narrowing into an enormous ridged neck that disappears into the deep. Suspended particles, green-black water, one shaft of cold light. 24mm lens, fine grain. No text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "burbujas",
+          "en": 0,
+          "ganancia": -10
+        },
+        {
+          "tipo": "lamento",
+          "en": 1,
+          "ganancia": -10
+        }
+      ],
+      "con_criatura": true,
+      "entrada": "inmersion",
+      "atmosfera": "plancton"
+    },
+    {
+      "id": "04",
+      "fase": "intensidad",
+      "duracion": 3.6,
+      "movimiento": "acercar",
+      "generar": "video",
+      "descripcion": "La luz es un ojo",
+      "prompt": "Vertical film still, extreme close-up at night. A gigantic round milky eye fills the upper half of the frame, glowing cold white, thin vertical pupil, set in wet barnacle-crusted black hide with water running down the folds. The small wooden fishing boat with its lantern floats right in front of it, narrower than the iris, lit by the glow. Shot from water level, 100mm lens, shallow fog. Fine grain. No text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "latido",
+          "en": 0.2,
+          "ganancia": -7
+        },
+        {
+          "tipo": "latido",
+          "en": 1.6,
+          "ganancia": -5
+        },
+        {
+          "tipo": "crujido",
+          "en": 2.2,
+          "ganancia": -10
+        }
+      ],
+      "prompt_clip": "The heavy wet eyelid slides slowly open and the vertical pupil narrows toward the boat. Water pours off the folds of skin. The small boat rocks gently and keeps its shape. The camera pushes in very slowly.",
+      "con_criatura": true
+    },
+    {
+      "id": "05",
+      "fase": "intensidad",
+      "duracion": 3,
+      "movimiento": "derecha",
+      "generar": "imagen",
+      "descripcion": "Los dientes, justo bajo la superficie",
+      "prompt": "Vertical split-level film still, half above and half below the waterline at night. Above: fog and the lantern of the small fishing boat. Below, taking most of the frame: a wide lipless jaw with long uneven translucent needle teeth, slightly open, just under the hull, fading into green-black water. Lit only by the cold glow from above. 24mm lens, water droplets on the lens, fine grain. No text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "burbujas",
+          "en": 0,
+          "ganancia": -12
+        },
+        {
+          "tipo": "latido",
+          "en": 1,
+          "ganancia": -5
+        }
+      ],
+      "con_criatura": true,
+      "entrada": "inmersion",
+      "atmosfera": "plancton"
+    },
+    {
+      "id": "06",
+      "fase": "epico",
+      "duracion": 5,
+      "movimiento": "alejar",
+      "generar": "video",
+      "descripcion": "El islote se levanta",
+      "prompt": "Vertical film still, monumental scale, night. The rocky islet has risen: a colossal head and ridged neck tower out of the black sea, hundreds of meters high, waterfalls pouring from kelp and barnacles, one glowing white eye near the top cutting a beam through the fog. The wooden fishing boat with its lantern is a speck at its base. Shot from far away at water level, 135mm lens, telephoto compression. Navy and black palette, fine grain. No text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "ola",
+          "en": 0.1,
+          "ganancia": -5
+        },
+        {
+          "tipo": "rugido",
+          "en": 0.7,
+          "ganancia": -3
+        },
+        {
+          "tipo": "ola",
+          "en": 2.6,
+          "ganancia": -7
+        }
+      ],
+      "prompt_clip": "The colossal head keeps rising slowly and heavily out of the sea, sheets of water falling from it for the whole shot, its beam of light sweeping through the fog. The tiny boat is pushed back by the swell and keeps its shape. The camera bobs at water level.",
+      "con_criatura": true
+    },
+    {
+      "id": "07",
+      "fase": "final",
+      "duracion": 3.4,
+      "movimiento": "acercar",
+      "generar": "imagen",
+      "descripcion": "Muchas luces",
+      "prompt": "Vertical film still seen from water level at night, quiet. A floating broken lantern, still lit, small in the lower third of a flat black sea. Behind it in deep fog, dozens of cold white lights at different heights and distances glow like a coastline of lighthouses, each reflected on the water. Navy and black palette, 35mm lens, fine grain. No boat, no people, no text, no logos.",
+      "fuente": null,
+      "sfx": [
+        {
+          "tipo": "lamento",
+          "en": 0.4,
+          "ganancia": -12
+        }
+      ],
+      "atmosfera": "niebla"
+    }
+  ],
+  "publicacion": {
+    "titulo": "Nunca sigas esa luz",
+    "descripcion": "Un barco perdido encuentra un faro que no sale en ningún mapa. Ficción creada con IA.",
+    "texto": "¿En qué segundo te diste cuenta de lo que era el faro?",
+    "hashtags": [
+      "talasofobia",
+      "monstruomarino",
+      "leviatan",
+      "terror",
+      "fantasiaoscura"
+    ],
+    "youtube-shorts": {
+      "hashtags": [
+        "shorts",
+        "talasofobia",
+        "monstruomarino",
+        "leviatan",
+        "terror"
+      ]
+    }
+  },
+  "criatura": "Leviatán con forma de islote cuyo ojo luce como un faro",
+  "barco": "Pesquero de madera con un farol",
+  "escenario": "Bajío con niebla en una noche sin viento",
+  "biblia": "A living leviathan mistaken for a rocky islet. Broad flat skull like a basalt reef, slate-black hide crusted with barnacles, limpets and hanging kelp, deep parallel scars. One single huge round eye high on the brow, milky white with a thin vertical pupil, glowing cold like a lighthouse lamp. Long uneven translucent needle teeth in a wide lipless jaw. The eye alone is wider than the fishing boat.",
+  "referencia": null
+}
