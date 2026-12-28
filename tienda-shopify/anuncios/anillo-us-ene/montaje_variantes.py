@@ -97,6 +97,21 @@ VIDEOS = {
    V("r7_hero.mp4", 0.3, 2.8, [T("3", 230, 0.05, 2.8, "pill_accent", size=60), T("More than a week", 340, 0.15, 2.8, size=80), T("per charge", 445, 0.4, 2.8, size=80)]),
    V("r6_phone.mp4", 0.0, 2.8, [T("BONUS", 1340, 0.05, 2.8, "pill_accent", size=50), T("Free app.", 1450, 0.15, 2.8, size=86), T("No monthly fee.", 1555, 0.4, 2.8, size=86)]),
    K(3.4, price=True)]),
+ # B2 con otro gancho: mismo cuerpo y cierre que B2 (el ganador), solo cambian los primeros 2.4 s
+ "B2b-precio": (M2, False, [
+   V("clip4_product.mp4", 0.2, 2.4, [T("Why pay $299+", 250, 0.05, 2.4, size=90), T("for a smart ring?", 355, 0.3, 2.4, size=80)]),
+   V("clip2_macro.mp4", 0.3, 2.8, [T("1", 230, 0.05, 2.8, "pill_accent", size=60), T("No screen.", 340, 0.15, 2.8, size=86), T("No buzzing.", 445, 0.4, 2.8, size=86)]),
+   V("r4_sleep.mp4", 0.3, 2.8, [T("2", 230, 0.05, 2.8, "pill_accent", size=60), T("Light enough", 340, 0.15, 2.8, size=86), T("to sleep in", 445, 0.4, 2.8, size=86)]),
+   V("r7_hero.mp4", 0.3, 2.8, [T("3", 230, 0.05, 2.8, "pill_accent", size=60), T("More than a week", 340, 0.15, 2.8, size=80), T("per charge", 445, 0.4, 2.8, size=80)]),
+   V("r6_phone.mp4", 0.0, 2.8, [T("BONUS", 1340, 0.05, 2.8, "pill_accent", size=50), T("Free app.", 1450, 0.15, 2.8, size=86), T("No monthly fee.", 1555, 0.4, 2.8, size=86)]),
+   K(3.4, price=True)]),
+ "B2c-reloj": (M2, False, [
+   V("clip3_night.mp4", 0.2, 2.4, [T("Still sleeping", 250, 0.05, 2.4, size=86), T("in a smartwatch?", 355, 0.3, 2.4, size=86)]),
+   V("clip2_macro.mp4", 0.3, 2.8, [T("1", 230, 0.05, 2.8, "pill_accent", size=60), T("No screen.", 340, 0.15, 2.8, size=86), T("No buzzing.", 445, 0.4, 2.8, size=86)]),
+   V("r4_sleep.mp4", 0.3, 2.8, [T("2", 230, 0.05, 2.8, "pill_accent", size=60), T("Light enough", 340, 0.15, 2.8, size=86), T("to sleep in", 445, 0.4, 2.8, size=86)]),
+   V("r7_hero.mp4", 0.3, 2.8, [T("3", 230, 0.05, 2.8, "pill_accent", size=60), T("More than a week", 340, 0.15, 2.8, size=80), T("per charge", 445, 0.4, 2.8, size=80)]),
+   V("r6_phone.mp4", 0.0, 2.8, [T("BONUS", 1340, 0.05, 2.8, "pill_accent", size=50), T("Free app.", 1450, 0.15, 2.8, size=86), T("No monthly fee.", 1555, 0.4, 2.8, size=86)]),
+   K(3.4, price=True)]),
  "B3-en-la-mano": (M2, True, [
    V("ad_unboxing.mp4", 6.9, 3.6, [T("Slips on", 250, 0.1, 3.6, size=90), T("in seconds", 355, 0.4, 3.6, size=90)], flt=UNBOX),
    V("ad_unboxing.mp4", 10.4, 3.4, [T("Feels like", 250, 0.1, 3.4, size=90), T("a normal ring", 355, 0.4, 3.4, size=90)], flt=UNBOX),
