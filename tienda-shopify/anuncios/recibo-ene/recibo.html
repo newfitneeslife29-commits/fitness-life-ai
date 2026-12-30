@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#FF5A36;font-family:Inter;color:#0B1220;position:relative}
+#hook{position:absolute;left:80px;right:80px;top:270px;font:800 104px/1.02 "Inter Display",Inter;letter-spacing:-3px}
+#clip{position:absolute;left:0;right:0;top:0;height:1530px;overflow:hidden}
+#paper{position:absolute;left:80px;width:920px;background:#FFFEFA;padding:0 46px;font:700 45px/82px "DejaVu Sans Mono";top:0}
+#paper:before{content:"";position:absolute;left:0;right:0;top:-18px;height:19px;background:linear-gradient(135deg,transparent 50%,#FFFEFA 50%) 0 0/28px 19px,linear-gradient(225deg,transparent 50%,#FFFEFA 50%) 0 0/28px 19px}
+.l{display:flex;height:82px;white-space:nowrap;align-items:center}.l i{flex:1;margin:0 14px;border-bottom:5px dotted #b9b6ad;height:14px}
+.r{height:46px;display:flex;align-items:center}.r:before{content:"";width:100%;border-top:5px dashed #0B1220}
+.big{height:150px;font-size:76px;letter-spacing:-2px;justify-content:space-between}.brand{height:130px;font:800 84px/130px Inter;letter-spacing:10px;justify-content:center}
+.c{justify-content:center}.o{color:#D2371A}
+#slot{position:absolute;left:44px;right:44px;top:1512px;height:36px;border-radius:18px;background:#0B1220}
+#end{position:absolute;inset:0;background:#FF5A36;visibility:hidden}
+#end h1{position:absolute;left:80px;right:80px;top:270px;font:800 108px/1.02 "Inter Display",Inter;letter-spacing:-3.5px}
+.ph{position:absolute;top:656px;width:440px;height:654px;object-fit:cover;border-radius:28px}
+#price{position:absolute;left:80px;right:80px;top:1356px;font:800 66px/1.1 Inter;letter-spacing:-1.5px}
+#sub{position:absolute;left:80px;right:80px;top:1438px;font:600 42px/1.35 Inter}
+#fine{position:absolute;left:80px;right:80px;top:1506px;font:500 28px/1.3 Inter}
+</style>
+<div id="hook">A receipt for everything you're not getting.</div>
+<div id="clip"><div id="paper"></div></div><div id="slot"></div>
+<div id="end"><h1>The gadget for people who are done with gadgets.</h1>
+<img class="ph" style="left:80px" src="ring-black.jpg"><img class="ph" style="right:80px" src="ring-gold.jpg">
+<div id="price">2 smart rings, $119.99</div><div id="sub">Free shipping · kavirostore.store</div><div id="fine">Wellness accessory. Not a medical device.</div></div>
+<script>
+const L=[['brand','KAVIRO'],['c','SMART RING x2'],['r'],['','SCREEN','NONE'],['','BUZZING','NONE'],['','MONTHLY FEE','$0.00'],['','APP','$0.00'],['','SHIPPING','$0.00'],['r'],['','SLEEP','INCLUDED'],['','STEPS','INCLUDED'],['','HEART RATE','INCLUDED'],['r'],['','RING 1','$79.99'],['','RING 2','$79.99'],['o','2-RING OFFER','-$39.99'],['big','TOTAL','$119.99']];
+paper.innerHTML=L.map(([c,a,b])=>c=='r'?'<div class="r"></div>':`<div class="l ${c}"><span>${a}</span>${b?(c=='big'?'':'<i></i>')+`<span>${b}</span>`:''}</div>`).join('')+'<div style="height:40px"></div>';
+const els=[...paper.children],bot=els.map(e=>e.offsetTop+e.offsetHeight);bot[16]+=40;
+// tiempo de inicio de cada linea
+let t0=0.9;const T=L.map(([c],i)=>{if(i<2)return -1;const v=t0;t0+=c=='r'?0.22:(i>=13?0.62:0.66);return v});window.T=T;window.CUT=t0+1.9;window.DUR=CUT+4.2;
+const ez=x=>x<0?0:x>1?1:1-Math.pow(1-x,2);
+window.seek=t=>{let h=bot[1];for(let i=2;i<L.length;i++)h+=(bot[i]-bot[i-1])*ez((t-T[i])/0.34);
+let up=t>CUT-0.35?Math.pow((t-CUT+0.35)/0.35,2)*1700:0;paper.style.top=(1530-h-up)+'px';end.style.visibility=t>=CUT?'visible':'hidden';};seek(0);
+</script>
