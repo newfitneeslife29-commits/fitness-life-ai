@@ -2,7 +2,7 @@
 
 Configuración › Políticas → pulsa cada política → borra lo que haya → pega el texto en inglés de abajo → **Guardar**.
 
-Decisiones aplicadas: devoluciones 30 días solo por producto dañado, defectuoso o equivocado · envío gratis · entrega 7–15 días hábiles a EE. UU.
+Decisiones aplicadas: cambio de talla gratis y devoluciones por producto dañado, defectuoso o equivocado, 30 días · envío gratis · entrega 7–15 días hábiles a EE. UU.
 
 ---
 
@@ -22,8 +22,11 @@ To start a claim, email us at kavirostore.official@gmail.com with:
 
 In most cases you won't need to send the item back. If we do ask you to return it, we will cover the return shipping cost.
 
+Free size exchange
+If your ring doesn't fit, we'll exchange the size for free, one time per ring. Email us within 30 days of delivery with your order number and the size you need, and we'll send you the right size with free shipping. In most cases you won't need to send the first ring back. If we do ask you to return it, we will cover the return shipping cost.
+
 Items we can't accept for return
-Because our products ship directly from our partner suppliers, we don't accept returns for change of mind, wrong size or color chosen by the customer, or items that have been used, washed or damaged after delivery. Please check product details and size charts before ordering.
+We don't accept returns for change of mind, color chosen by the customer, or items damaged after delivery. This does not affect the free size exchange above.
 
 Lost or late orders
 If your tracking shows no movement for an extended time, or your order hasn't arrived within 30 business days of shipping, contact us and we'll investigate with the carrier. If the package is confirmed lost, we will reship your order or issue a full refund.
