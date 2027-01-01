@@ -260,7 +260,20 @@ try {
       })),
     });
   }
-  ok('disponible en todos los países');
+  // Países excluidos (por defecto China continental: allí los juegos necesitan licencia oficial).
+  const exclude = (process.env.EXCLUDE_TERRITORIES || 'CHN').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+  const avId = (await get(`/v1/apps/${app.id}/appAvailabilityV2`)).data.id;
+  const tas = await all(`/v2/appAvailabilities/${avId}/territoryAvailabilities?include=territory&limit=200`);
+  let removed = [];
+  for (const ta of tas) {
+    const terr = ta.relationships?.territory?.data?.id;
+    const want = !exclude.includes(terr);
+    if (ta.attributes.available !== want) {
+      await patch(`/v1/territoryAvailabilities/${ta.id}`, { data: { type: 'territoryAvailabilities', id: ta.id, attributes: { available: want } } });
+      if (!want) removed.push(terr);
+    }
+  }
+  ok(`disponible en ${tas.length - exclude.length} países${exclude.length ? ' (sin ' + exclude.join(', ') + ')' : ''}${removed.length ? ' · quitado ahora: ' + removed.join(', ') : ''}`);
 } catch (e) {
   warn('Disponibilidad: ' + e.message);
 }

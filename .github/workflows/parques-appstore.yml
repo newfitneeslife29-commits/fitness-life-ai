@@ -9,6 +9,22 @@ on:
         description: 'inspect | listing | submit'
         required: true
         default: inspect
+      review_first_name:
+        description: 'Contacto para la revisión: nombre'
+        required: false
+      review_last_name:
+        description: 'Contacto: apellido'
+        required: false
+      review_phone:
+        description: 'Contacto: teléfono con +indicativo'
+        required: false
+      review_email:
+        description: 'Contacto: correo'
+        required: false
+      exclude_territories:
+        description: 'Países a quitar (códigos separados por coma, ej. CHN)'
+        required: false
+        default: CHN
 
 concurrency:
   group: parques-appstore
@@ -23,10 +39,11 @@ jobs:
       KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
       ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
       PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
-      REVIEW_FIRST_NAME: ${{ vars.PARQUES_REVIEW_FIRST_NAME }}
-      REVIEW_LAST_NAME: ${{ vars.PARQUES_REVIEW_LAST_NAME }}
-      REVIEW_PHONE: ${{ vars.PARQUES_REVIEW_PHONE }}
-      REVIEW_EMAIL: ${{ vars.PARQUES_REVIEW_EMAIL }}
+      REVIEW_FIRST_NAME: ${{ inputs.review_first_name || vars.PARQUES_REVIEW_FIRST_NAME }}
+      REVIEW_LAST_NAME: ${{ inputs.review_last_name || vars.PARQUES_REVIEW_LAST_NAME }}
+      REVIEW_PHONE: ${{ inputs.review_phone || vars.PARQUES_REVIEW_PHONE }}
+      REVIEW_EMAIL: ${{ inputs.review_email || vars.PARQUES_REVIEW_EMAIL }}
+      EXCLUDE_TERRITORIES: ${{ inputs.exclude_territories }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
