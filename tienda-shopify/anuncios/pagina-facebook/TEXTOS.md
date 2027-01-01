@@ -28,7 +28,7 @@ Retinol + collagen + hyaluronic acid in one rich, silky day & night cream for so
 
 ### 02 · Anillo inteligente (02-anillo.mp4)
 Your health, right on your finger 💍
-The smart ring tracks your heart rate, steps and sleep 24/7. No bulky watch, no screen, no monthly subscription. Charges in its own case and lasts over a week with regular use.
+The smart ring tracks your heart rate, steps and sleep 24/7. No bulky watch, no screen, no monthly subscription. Charges in its own case and lasts several days on a charge.
 
 Black · Silver · Gold: $59.83
 🚚 Free shipping · 30-day guarantee
