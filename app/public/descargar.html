@@ -194,7 +194,11 @@
   // phone it doesn't pull people away from installing.
   if (ios || android) {
     document.querySelectorAll('.web').forEach(el => { el.hidden = true; });
-    if (new URLSearchParams(location.search).has('utm_source')) location.replace(ios ? APP_STORE : PLAY);
+    const q = new URLSearchParams(location.search);
+    // On Android the ad's utm_* go on as Play's install referrer, so Play
+    // Console (User acquisition) shows how many installs each campaign brought.
+    const utm = [...q].filter(([k]) => k.startsWith('utm_')).map(([k, v]) => `${k}=${v}`).join('&');
+    if (q.has('utm_source')) location.replace(ios ? APP_STORE : `${PLAY}&referrer=${encodeURIComponent(utm)}`);
   }
 </script>
 </body>
